@@ -140,9 +140,8 @@
     ${button('close',icon('close',22),'mini','','aria-label="Close"')}</div><div class="inside">${body}</div>`;
     if(!panel.open)panel.showModal();
     panel.scrollTop=0;
-    const mark=panel.querySelector('details[open] mark, .bodytext mark');
+    const mark=panel.querySelector('.bodytext mark')||panel.querySelector('.record-fields mark');
     if(mark)requestAnimationFrame(()=>{if(!mark.isConnected)return;
-      const pre=mark.closest('pre');if(pre)pre.scrollTop=Math.max(0,mark.offsetTop-70);
       if(mark.getBoundingClientRect().bottom>innerHeight-80)mark.scrollIntoView({block:'center'});
     });
   }

@@ -367,19 +367,117 @@ function main(s,g){
     </main></div>`;
 }
 
-function markedJSON(value,paths,path='',depth=0) {
-  const mark=paths.includes(path);
-  const indent='  '.repeat(depth), pad=indent+'  ';
-  let out;
-  if(value && typeof value==='object'){
-    const list=Array.isArray(value);
-    const lines=Object.entries(value).map(([k,v])=>{
-      const key=path?path+'.'+k:k;
-      return pad+(list?'':e(JSON.stringify(k))+': ')+markedJSON(v,paths,key,depth+1);
+// Format the selected version's recorded values. A structured record is
+// never presented as a quotation, a model answer or a rounded chart label.
+const listOf=value=>Array.isArray(value)?value:value==null?[]:[value];
+const scalar=v=>['string','number','boolean'].includes(typeof v)?String(v):'';
+const coded=v=>scalar(v)||scalar(v?.text)||scalar(v?.display)||
+  scalar(listOf(v?.coding).find(c=>c?.display)?.display)||scalar(v?.coding?.[0]?.code)||scalar(v?.code);
+const concepts=v=>listOf(v).map(coded).filter(Boolean).join(', ');
+const quantity=q=>scalar(q?.value)?[scalar(q.comparator)+q.value,scalar(q.unit)||scalar(q.code)].filter(Boolean).join(' '):'';
+const limits=r=>[quantity(r?.low),quantity(r?.high)].filter(Boolean).length===2?
+  quantity(r.low)+' – '+quantity(r.high):quantity(r?.low)?'Low '+quantity(r.low):quantity(r?.high)?'High '+quantity(r.high):'';
+function reading(r){
+  if(!r)return '';
+  const ratio=r.valueRatio;
+  return quantity(r.valueQuantity)||scalar(r.valueString)||coded(r.valueCodeableConcept)||
+    (typeof r.valueBoolean==='boolean'?(r.valueBoolean?'Yes':'No'):'')||scalar(r.valueInteger)||
+    limits(r.valueRange)||(quantity(ratio?.numerator)&&quantity(ratio?.denominator)?
+      quantity(ratio.numerator)+' / '+quantity(ratio.denominator):'')||
+    scalar(r.valueDateTime)||scalar(r.valueTime)||(coded(r.dataAbsentReason)?'Unavailable · '+coded(r.dataAbsentReason):'');
+}
+function readableFields(r,d,selected,stale,quote){
+  const rows=[];
+  const paths=new Set(selected?.paths||d.paths);
+  const show=(label,value,key,cl='',important=paths.has(key),detail='')=>{
+    if(!value)return;
+    const highlight=!stale&&!quote&&important;
+    rows.push('<div'+(cl?' class="'+cl+'"':'')+'><dt>'+e(label)+'</dt><dd>'+
+      (highlight?'<mark>'+e(value)+'</mark>':e(value))+
+      (detail?'<small>'+e(detail)+'</small>':'')+'</dd></div>');
+  };
+  function measurement(label,item){
+    const exact=reading(item),q=item.valueQuantity;
+    const display=q&&!q.comparator&&Number.isFinite(q.value)?
+      quantity({...q,value:Measurements.approximate(q.value)}):exact;
+    show(label,display,'','reading-value',true,exact!==display?'As recorded · '+exact:'');
+  }
+  const when=v=>scalar(v)?format(scalar(v).split('T')[0],true):'';
+  const other=ExtraFHIR.types.includes(d.type);
+  // Additional resource types have a path-backed display for each distinct
+  // row (e.g. a single risk prediction or questionnaire answer).
+  if(other){
+    d.parts.forEach((item,i)=>{
+      const match=selected?.id===d.key+'#'+i;
+      show(d.parts.length===1?'Recorded entry':'Entry '+(i+1),item.text,'',match?'selected-entry':'',match);
     });
-    out=(list?'[':'{')+'\n'+lines.join(',\n')+'\n'+indent+(list?']':'}');
-  }else out=e(JSON.stringify(value));
-  return mark?'<mark>'+out+'</mark>':out;
+  }else{
+    if(d.type==='Observation'){
+      measurement('Result',r);
+      for(const part of listOf(r.component)){
+        if(!part)continue;
+        measurement(coded(part.code)||'Component',part);
+        for(const range of listOf(part.referenceRange))show('Reference range',limits(range)||scalar(range?.text),'');
+      }
+      for(const range of listOf(r.referenceRange))show('Reference range',limits(range)||scalar(range?.text),'');
+      show('Interpretation',concepts(r.interpretation),'interpretation');
+    }
+    if(d.type==='Patient'){
+      show('Date of birth',when(r.birthDate),'birthDate');
+      show('Gender',scalar(r.gender),'gender');
+    }
+    show('Status',scalar(r.status),'status','field-status');
+    show('Clinical status',coded(r.clinicalStatus),'clinicalStatus','field-status');
+    show('Verification',coded(r.verificationStatus),'verificationStatus');
+    show('Document status',scalar(r.docStatus),'docStatus');
+    show('Category',concepts(r.category),'category','field-category',true);
+    show('Started',when(r.onsetDateTime||r.onsetPeriod?.start||r.effectivePeriod?.start||r.period?.start),'onsetDateTime');
+    show('Ended',when(r.abatementDateTime||r.abatementPeriod?.end||r.effectivePeriod?.end||r.period?.end||r.performedPeriod?.end),'abatementDateTime');
+    if(d.type==='Encounter'){
+      show('Reason',concepts(r.reasonCode),'reasonCode');
+      show('Care team',listOf(r.participant).map(p=>scalar(p?.individual?.display)).filter(Boolean).join(', '),'participant');
+      show('Provider',scalar(r.serviceProvider?.display),'serviceProvider');
+      show('Location',listOf(r.location).map(p=>scalar(p?.location?.display)).filter(Boolean).join(', '),'location');
+    }
+    if(d.type==='MedicationRequest'||d.type==='MedicationStatement'){
+      show('Medication',coded(r.medicationCodeableConcept)||scalar(r.medicationReference?.display),'medicationCodeableConcept','',true);
+      show('Intent',scalar(r.intent),'intent');
+      show('Prescriber',scalar(r.requester?.display),'requester');
+      show('Reported by',scalar(r.informationSource?.display),'informationSource');
+      for(const dose of listOf(r.dosage))show('Directions',scalar(dose?.text),'dosage');
+    }
+    for(const reaction of listOf(r.reaction)){
+      show('Reaction',concepts(reaction?.manifestation),'reaction');
+      show('Severity',scalar(reaction?.severity),'reaction');
+    }
+    if(d.type==='Procedure'||d.type==='Immunization'){
+      show('Site',concepts(r.bodySite||r.site),'site');
+      show('Dose',quantity(r.doseQuantity),'doseQuantity');
+      show('Outcome',coded(r.outcome),'outcome');
+    }
+    if(d.type==='CarePlan'){
+      show('Intent',scalar(r.intent),'intent');
+      for(const item of listOf(r.activity))show('Planned activity',scalar(item?.detail?.description)||coded(item?.detail?.code),'activity');
+    }
+    if(d.type==='DiagnosticReport'){
+      show('Reported by',listOf(r.performer).map(x=>scalar(x?.display)).filter(Boolean).join(', '),'performer');
+      show('Conclusion',concepts(r.conclusionCode),'conclusionCode');
+    }
+    if(d.type==='DocumentReference')show('Description',r.description!==d.title?scalar(r.description):'','description');
+    if(d.type==='ClinicalImpression')show('Description',scalar(r.description),'description');
+  }
+  return rows.length?'<dl class="record-fields" aria-label="Recorded values">'+rows.join('')+'</dl>':'';
+}
+function passageLabel(path){
+  if(path==='conclusion')return 'Report conclusion';
+  if(path==='summary')return 'Clinical summary';
+  if(path.startsWith('presentedForm.'))return 'Report text';
+  if(path.startsWith('content.'))return 'Attachment text';
+  if(path.startsWith('dosageInstruction.'))return 'Dosage instructions';
+  if(path.startsWith('section.'))return 'Document section';
+  if(path.startsWith('note.'))return 'Note';
+  if(path==='description')return 'Description';
+  return 'Source passage';
 }
 function evidence(n,entry,vi,span,smart=false) {
   const row=n.row, index=vi??row.current;
@@ -401,40 +499,41 @@ function evidence(n,entry,vi,span,smart=false) {
   const supplied=span&&(!span.source||span.source===n.key||span.source===n)
     &&(span.version==null||span.version===index)&&(!span.id||span.id===wanted);
   const f=span?(supplied?span:null):selected;
-  const exact=f&&Number.isInteger(f.start)&&Number.isInteger(f.end)&&f.start>=0&&f.end>f.start&&
+  const mismatch=entry!=null&&(!selected||!f||span&&(
+    (f.text!=null&&f.text!==selected.text)||(f.focus!=null&&f.focus!==selected.focus)||
+    (f.start??null)!==(selected.start??null)||(f.end??null)!==(selected.end??null)));
+  const exact=!mismatch&&f&&Number.isInteger(f.start)&&Number.isInteger(f.end)&&f.start>=0&&f.end>f.start&&
     f.end<=d.body.length&&d.body.slice(f.start,f.end)===f.text&&(!mention(f)||f.text.includes(f.focus));
-  const stale=(span&&!supplied)||(entry!=null&&!f)||((f?.start!=null||mention(f))&&!exact);
+  const stale=(span&&!supplied)||mismatch||((f?.start!=null||mention(f))&&!exact);
   const fields=exact?d.spans.filter(x=>x.start<f.end&&x.end>f.start):[];
-  const paths=stale?[]:fields.length?fields.map(x=>x.path):f?.paths||selected?.paths||d.paths;
+  const recorded=readableFields(r,d,selected,stale,exact);
+  const narrative=r.text?.div&&r.text?.status!=='empty'?SourceBody.markup(r.text.div):'';
   const converted=d.spans.some(x=>x.format==='text/html'||x.format==='application/xhtml+xml');
   const excerpt=exact?e(d.body.slice(0,f.start))+'<mark>'+focused(f.text,mention(f)?f.focus:'')+'</mark>'+e(d.body.slice(f.end)):e(d.body);
   const detail=exact&&mention(f)?`<h3>Selected mention</h3><b>${e(f.focus)}</b>
     <p>${qualifier(f)}<small>${line(e(topic(f)),dt(f.date),'AI · '+e(f.model||'model unavailable'))}</small></p>`:'';
   const entryList=entries.length?`<h3>Source entries · ${entries.length}</h3>${entries.map(x=>button('source',entryContent(x),'entry fact',x.id,'data-version="'+index+'"'+(x.id===wanted?' aria-current="true"':''))).join('')}`:'';
-  const leadWithEntries=!f&&!stale&&(n.type==='RiskAssessment'||requestType(n.type));
+  const body=d.body?`<h3>${converted?'Text from the source':'Original text'}</h3>
+    ${converted?'<small>HTML formatting has been removed for readability.</small>':''}
+    <div class="bodytext">${excerpt}</div>${exact?`<small>${line(e(topic(f)),...new Set(fields.map(x=>passageLabel(x.path))),f.date?dt(f.date):'','characters '+(f.start+1)+'–'+f.end)}</small>`:''}`:'';
   const rev=row.versions.length>1?`<label>Source version<select id="version" data-key="${e(n.key)}">${row.versions.map(({raw},i)=>`<option value="${i}" ${i===index?'selected':''}>${i+1} · ${e(raw.meta?.lastUpdated||raw.meta?.versionId||'Import '+(i+1))} ${i===row.current?'(current)':''}</option>`).join('')}</select></label>`:'';
-  return `<div class="srcmeta">${tag(e(d.kind))} ${dt(d.date)} ${d.state?' · '+e(d.state):''}</div>
-    <h2>${e(d.title)}</h2><div class="muted key">${e(d.key)}</div>${rev}
+  return `<div class="srcmeta">${tag(e(d.kind))} ${dt(d.date)}</div>
+    <h2>${e(d.title)}</h2>${rev}
     ${d.inactive||!active?'<div class="warning">This version is excluded from current facts.</div>':''}
+    ${stale?'<div class="warning">This citation could not be verified against the selected source version. Run the search again.</div>':''}
+    ${detail}
+    ${exact?body+recorded:recorded+body}
+    ${narrative&&narrative.trim()!==d.body.trim()?`<h3>Record narrative</h3><div class="bodytext">${e(narrative)}</div>`:''}
+    ${!d.body&&!narrative&&d.type==='DocumentReference'?'<div class="warning">No readable inline text. Only metadata is shown.</div>':''}
     ${active && !['Patient','Encounter'].includes(n.type)?`<div class="relation">${e(status(n))}
       ${n.visits.map(v=>button('visit','Open encounter '+icon('next',14),'inline',v.key)).join('')}
       ${!smart&&!ChartGraph.declared(r)&&!n.priorPatient?button('assign',icon('link',15)+(n.owner?'Change link':'Link to patient'),'inline',n.key):''}</div>`:''}
     ${active?extraction(n):''}
-    ${stale?'<div class="warning">This citation could not be verified against the selected source version. Run the search again.</div>':''}
-    ${detail}
-    ${leadWithEntries?entryList:''}
-    ${d.body?`<h3>${converted?'Text from the source':'Original text'}</h3>
-      ${converted?'<small>HTML formatting has been removed. See the original FHIR fields below.</small>':''}
-      <div class="bodytext">${excerpt}</div>${exact?`<small>${e(topic(f)||'Source passage')} · ${dt(f.date)} · characters ${f.start+1}–${f.end}</small>
-      ${fields.length&&d.type!=='Note'?'<small>'+fields.map(x=>e(x.path)).join(' · ')+'</small>':''}`:''}`:''}
-    ${!d.body && d.type==='DocumentReference'?'<div class="warning">No readable inline text. Only metadata is shown.</div>':''}
-    <details ${!d.body || f&&!exact&&!stale?'open':''}><summary>${d.type==='Note'?'Original entry':'FHIR source'}${paths.length?' · highlighted fields':''}</summary>
-      <pre>${markedJSON(r,paths)}</pre></details>
     ${active&&n.type==='Encounter'?button('visit','Open encounter '+icon('arrow'),'inline',n.key):''}
     ${active&&n.results.length?'<h3>Linked results</h3>'+n.results.flatMap(o=>o.facts).map(f=>fact(f)).join(''):''}
     ${active&&n.type==='DiagnosticReport'&&n.results.length<(n.r.result?.length||0)?'<div class="warning">Some referenced observations are unavailable.</div>':''}
     ${active&&n.reports.length?'<h3>Linked reports</h3>'+n.reports.map(o=>doc(o)).join(''):''}
-    ${leadWithEntries?'':entryList}
+    ${entries.length===1&&!d.body&&recorded?'':entryList}
     `;
 }
 function visitPanel(v) {

@@ -171,6 +171,16 @@ dialog .network{max-height:60vh}
 .inside .actions{align-items:center;justify-content:space-between}
 .srcmeta{color:var(--muted);font-size:13px;margin-bottom:12px}
 .srcmeta .tag{margin-right:6px}
+.record-fields{margin:16px 0 12px;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.record-fields>div{display:grid;grid-template-columns:minmax(96px,34%) minmax(0,1fr);align-items:baseline;gap:12px;padding:11px 16px}
+.record-fields>div+div{border-top:1px solid var(--line)}
+.record-fields dt{font-size:13px;color:#4b6860;font-weight:600}
+.record-fields dd{margin:0;color:var(--ink);font-size:15px;font-weight:650;overflow-wrap:anywhere;white-space:pre-wrap}
+.record-fields .reading-value,.record-fields .selected-entry{background:#f2f9f6;padding-block:16px}
+.record-fields .reading-value dd{font-size:clamp(18px,3.9vw,22px);line-height:1.4;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.record-fields .reading-value small{margin-top:6px}
+.record-fields mark{background:#ffedaa;border-radius:4px;padding:0 3px;-webkit-box-decoration-break:clone}
+@media(max-width:400px){.record-fields>div{grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 12px}}
 .bodytext{font:17px/1.85 Georgia,serif;padding:18px 20px;background:#f8f9f7;border:1px solid #edf0ea;white-space:pre-wrap;border-radius:12px;margin:10px 0}
 details{border-block:1px solid var(--line);padding:14px 0;margin:20px 0}
 summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--green)}

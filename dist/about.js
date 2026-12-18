@@ -22,7 +22,7 @@
     },
     visit: {
       label: 'How different sources can describe one visit',
-      description: 'In this fictional example, a visit has a report and a note. The report links to a measurement with a value and unit. The note supports a quoted passage. Both lead back to their original fields.',
+      description: 'In this fictional example, a visit has a report and a note. Follow a citation to check a measurement linked to the report or read a passage in the original note.',
       code: `flowchart LR
   V("Visit") --> R("Lab report")
   V --> N("Visit note")
@@ -160,8 +160,8 @@
     const walkthrough = hosted ? `
       <section class="card about-step">
         <span class="eyebrow">Captioned video</span>
-        <h2><a href="./Clearleaf-demo.mp4?v=portal" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough</a></h2>
-        <p>See the sandbox connection, follow a result to its source and explore aggregate research questions. The video uses fictional data and a stock narration voice.</p>
+        <h2><a href="./Clearleaf-feedback.mp4?v=readable" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough</a></h2>
+        <p>See the sandbox connection, follow a result to its source and explore aggregate research questions. The video uses fictional data and AI narration.</p>
       </section>` : '';
     const storage = hosted
       ? 'On this hosted site the chart and search index stay in browser memory. A key entered for one answer lasts for that request. In <b>Data &amp; settings</b>, <b>Enable AI for this tab</b> uses a temporary key to extract eligible synthetic text automatically and to answer questions. Sign out to clear it.'
@@ -198,8 +198,8 @@
         <p>A visit can link to a report and a note. The report can point to an individual measurement that the note also describes. Check the collection date, value, units and reference before counting two tests.</p>
         ${figure('visit')}
         <div class="about-points">
-          <div><h3>Structured fields</h3><p>Open <b>FHIR source</b> to inspect the recorded fields. A report’s <code>result</code> reference can link to an Observation with a value and unit.</p></div>
-          <div><h3>Written notes</h3><p>Compare a highlighted passage with nearby sentences. “Possible” and “denies” change the meaning. For HTML, positions refer to the displayed plain text.</p></div>
+          <div><h3>Recorded values</h3><p>The graph may round a measurement. <b>Source evidence</b> highlights the exact recorded number and unit. Check the date, status and category when available.</p></div>
+          <div><h3>Written notes</h3><p>Read the highlighted passage in the original note. Words like “possible” and “denies” change the meaning. For HTML, positions refer to the displayed plain text.</p></div>
           <div><h3>Linked visits</h3><p>Open the encounter to see the other records linked to that visit. Fixed rules select entries for summaries, so relevant details can be omitted.</p></div>
         </div>
         <details><summary>What does the evidence table contain?</summary>

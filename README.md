@@ -1,6 +1,6 @@
 # Clearleaf · Patient portal
 
-**[Open Clearleaf at https://jhffmn82.github.io/clearleaf/](https://jhffmn82.github.io/clearleaf/)** · [Source](https://github.com/jhffmn82/clearleaf) · [Captioned walkthrough](https://jhffmn82.github.io/clearleaf/Clearleaf-demo.mp4) · [Time-coded transcript](https://github.com/jhffmn82/clearleaf/blob/main/docs/Clearleaf-transcript.md) · [Recording plan](DEMO.md)
+**[Open Clearleaf at https://jhffmn82.github.io/clearleaf/](https://jhffmn82.github.io/clearleaf/)** · [Source](https://github.com/jhffmn82/clearleaf) · [Captioned walkthrough](https://jhffmn82.github.io/clearleaf/Clearleaf-feedback.mp4?v=readable) · [Time-coded transcript](https://github.com/jhffmn82/clearleaf/blob/main/docs/Clearleaf-feedback.vtt) · [Recording plan](DEMO.md)
 
 Use synthetic data only. The deployed app opens one SMART-authorized patient chart. No installation, OpenRouter key or separate launcher setup is required to connect, inspect records or search.
 
@@ -9,7 +9,7 @@ Use synthetic data only. The deployed app opens one SMART-authorized patient cha
 1. Open the [deployed app](https://jhffmn82.github.io/clearleaf/) in a current browser with tab session storage enabled. Select **Connect my health records**.
 2. Clearleaf opens the **SMART Health IT R4 sandbox** in **patient standalone** mode. The public settings in [Requirement 3](#requirement-3-smart-workflow-and-settings) are built in. Stay in the same tab, select a fictional patient, sign in there and approve read access if prompted.
 3. The sandbox returns to Clearleaf. Check the patient’s identity on **Overview**. Open **Data & settings** for retrieval status and SMART configuration. Compare the requested permissions with those granted when the server reports them.
-4. Open **All sources**, select a record and expand **FHIR source**. Compare the displayed date, value and unit with the original fields. Try **Encounters**, **Documents** and **Evidence table** to see how the same chart is organized. An empty category is possible.
+4. Open **All sources** and select a record. **Source evidence** shows the original note text or a measurement with readable labels for date, status and category when available. Explore **Encounters**, **Documents** and **Evidence table** to see the same chart organized by visit, document or fact. Some categories may be empty.
 5. Select **Sign out** to return to the welcome page. Repeat the launch to change patients or recover from expiry. If a redirect fails, reopen the exact starting URL and keep the same host and directory.
 
 ## Requirement 1: Working app and clear purpose
@@ -37,7 +37,7 @@ Clearleaf helps a patient answer “Which visit explains this test result?” It
 | `patient/ClinicalImpression.read` | Show assessment summaries and notes |
 | `patient/Composition.read` | Read document sections and nested text |
 
-[PatientScope](dist/patient-scope.js) checks patient references, including nested references. [PatientIndex.sync()](dist/patient-index.js#L67-L90) replaces the current snapshot on successful refresh. [ChartGraph.build()](dist/graph.js#L159-L204) links records within that patient’s chart. A `DiagnosticReport.result` reference connects to an Observation. The `encounter` field or `DocumentReference.context.encounter` connects a source to its visit. When available, open a report in **Documents** and select an entry under **Linked results** to compare its value with the original fields.
+[PatientScope](dist/patient-scope.js) checks patient references, including nested references. [PatientIndex.sync()](dist/patient-index.js#L67-L90) replaces the current snapshot on successful refresh. [ChartGraph.build()](dist/graph.js#L159-L204) links records within that patient’s chart. A `DiagnosticReport.result` reference connects to an Observation. The `encounter` field or `DocumentReference.context.encounter` connects a source to its visit. In **Documents**, open a report and choose a measurement under **Linked results** when available. **Source evidence** highlights the exact recorded number and unit even when the graph rounds the value.
 
 ## Requirement 3: SMART workflow and settings
 
@@ -107,7 +107,7 @@ Open [the local patient portal](http://127.0.0.1:4176/) and follow the reviewer 
 
 ### Reproduce the narrated examples with a local model
 
-The [walkthrough](https://jhffmn82.github.io/clearleaf/Clearleaf-demo.mp4) uses an ElevenLabs stock narrator and the local edition. It shows a real run with [llama.cpp b13435](https://github.com/ggml-org/llama.cpp/releases/tag/b13435) and [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf). These optional downloads are separate from the app. Follow the model license. Keep all three services on loopback and use synthetic data only.
+The [walkthrough](https://jhffmn82.github.io/clearleaf/Clearleaf-feedback.mp4?v=readable) uses ElevenLabs narration and the local edition. It shows a real run with [llama.cpp b13435](https://github.com/ggml-org/llama.cpp/releases/tag/b13435) and [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf). These optional downloads are separate from the app. Follow the model license. Keep all three services on loopback and use synthetic data only.
 
 1. With `llama-server` on your path, run this command from the directory containing the downloaded model. Keep the terminal open.
 

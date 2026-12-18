@@ -191,8 +191,10 @@
     panel.innerHTML=`<div class="bar">${stack.length>1?button('back',icon('back',16)+'Back','inline'):'<span>'+e(label)+'</span>'}
       ${button('close',icon('close',22),'mini','','aria-label="Close"')}</div><div class="inside">${body}</div>`;
     if(!panel.open)panel.showModal();panel.scrollTop=0;
-    const mark=panel.querySelector('details[open] mark,.bodytext mark');
-    if(mark)requestAnimationFrame(()=>{if(mark.isConnected)mark.scrollIntoView({block:'center'});});
+    const mark=panel.querySelector('.bodytext mark')||panel.querySelector('.record-fields mark');
+    if(mark)requestAnimationFrame(()=>{
+      if(mark.isConnected&&mark.getBoundingClientRect().bottom>innerHeight-75)mark.scrollIntoView({block:'center'});
+    });
   }
   function push(page,id='',version,x){
     const [key,i]=id.split('#'),g=s.chart,n=g?.nodes.get(key);

@@ -140,5 +140,5 @@
     if (r?.resourceType === 'Note' && typeof r.text === 'string') return r.text;
     return fields(r).map(entry => entry.text).join('\n\n');
   }
-  globalThis.SourceBody = Object.freeze({ fields, read });
+  globalThis.SourceBody = Object.freeze({ fields, read, markup });
 })();

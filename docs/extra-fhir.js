@@ -62,8 +62,8 @@
   const supported = r => typeof r?.resourceType === 'string' && Object.hasOwn(rules, r.resourceType);
   const array = a => Array.isArray(a) ? a : [];
   const words = s => s ? s.split(' ') : [];
-  // Walk only named fields, expanding arrays into the dot paths used in
-  // markedJSON, for example item.0.productOrService or prediction.1.outcome.
+  // Walk only named fields, retaining the exact source positions for each
+  // repeated entry, for example item.0.productOrService or prediction.1.outcome.
   function walk(value, paths, visit) {
     function descend(v, names, path) {
       if (v == null) return;
