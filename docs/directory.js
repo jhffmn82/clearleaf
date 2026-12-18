@@ -51,7 +51,7 @@
     return `<section class="hero"><div>
       <span class="eyebrow">${s.smart ? 'SMART Health IT' : s.stats?.workspace==='synthea'?'Synthea · May 2019':'Workspace'}</span>
       <h1>Patients</h1>
-      <span class="bio" id="dir-count" role="status">${count(s.smart?1:s.directory?.total??list.length, 'patient')}</span><span class="pages-links"><a href="https://github.com/jhffmn82/clearleaf" target="_blank" rel="noopener noreferrer">View source on GitHub</a></span>
+      <span class="bio" id="dir-count" role="status">${count(s.smart?1:s.directory?.total??list.length, 'patient')}</span><span class="pages-links"><button type="button" class="primary pages-watch" data-a="pages-video"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1L13 7L2 13Z" fill="currentColor"/></svg>Watch demo</button><a href="https://github.com/jhffmn82/clearleaf" target="_blank" rel="noopener noreferrer">View source on GitHub</a></span>
     </div></section>
     ${!s.smart&&s.stats?.cohortPatients?`<nav class="workspace-tabs" aria-label="Synthetic workspace">
       <a href="./" ${s.stats.workspace==='demo'?'aria-current="page"':''}>Demo charts</a>

@@ -1,12 +1,12 @@
 # Clearleaf · Seven-minute recording plan
 
-Record your screen and microphone in OBS Studio. A camera is optional. Aim for six to eight minutes. The full uploaded video must be **10 minutes or less**. Rehearse the workflow and explain it in your own words. The README supports the demonstration, and the recording itself must show requirements 1–5.
+Record your screen and microphone in OBS Studio. A camera is optional. Aim for six to eight minutes. The full uploaded video must be **under 10 minutes**. Rehearse the workflow and explain it in your own words. The README supports the demonstration, and the recording itself must show requirements 1–5.
 
 ## Before you record
 
 - Follow the [launch instructions](README.md). Start `node serve.cjs`, open [the local portal](http://127.0.0.1:4176/) and wait for the demo charts to finish indexing. Keep the server running. These recording steps use the local edition. The loopback URL works only on the host computer.
 - Find a synthetic sandbox patient with at least one encounter and a report with linked results. Rehearse with that patient. Keep a separate tab with the fictional examples ready to show missing data.
-- An earlier build completed a live SMART launch for **Mr. Adalberto Hartmann**. The sandbox returned a March 31, 2021 lipid panel, 22 encounters, 16 reports and 200 observations. The expanded launch with ClinicalImpression and Composition has yet to be tested live. Rehearse and confirm the returned data before recording. The [text audit](TEXT-AUDIT.md) covers a separate public sample.
+- An earlier build completed a live SMART launch for **Mr. Adalberto Hartmann**. The sandbox returned a March 31, 2021 lipid panel, 22 encounters, 16 reports and 200 observations. A December 18, 2026 live launch on GitHub Pages for the fictional Mr. Abdul Koepp returned 16 encounters, five diagnostic reports and 99 observations. All 13 searches succeeded, including ClinicalImpression and Composition, both empty. To show a real return to the app, run this in the recording. Rehearse and confirm the returned data before recording. The [text audit](TEXT-AUDIT.md) covers a separate public sample.
 - Open [wiki-smart.js](dist/wiki-smart.js) at `settings`, `connect()`, `authorizedClient()`, `complete()` and `search()`. Open [graph.js](dist/graph.js) at `build()`. Increase the font size so the code is readable in the recording.
 - Capture the app content and editor. Hide the address bar during redirects, notifications, personal tabs and credential prompts. Keep network logs, browser storage, passwords, keys, authorization codes and tokens off screen. Test your microphone and replay a short sample.
 - Use local search throughout. Choose a browser profile with no saved OpenRouter key. Leave all key fields empty and skip remote extraction and answer generation. Only mocked provider responses have been tested.

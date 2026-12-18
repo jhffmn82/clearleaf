@@ -410,6 +410,12 @@
     if(a!=='menu')$('aside')?.classList.remove('open');
     switch(a){
       case 'menu':$('aside').classList.toggle('open');break;
+      case 'pages-video':
+        go('about').then(()=>{
+          const video=$('#pages-demo');
+          if(video){video.focus({preventScroll:true});video.scrollIntoView({block:'center'});}
+        });
+        break;
       case 'go':if(id==='sources')sourceList();else go(id);break;
       case 'source-kind':sourceList(id);break;
       case 'source-page':updateSources(Number(id),true);break;

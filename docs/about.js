@@ -143,9 +143,13 @@
       </div>
 
       <section class="card pages-info">
-      <div class="heading"><h2>Browser demo</h2><a href="https://github.com/jhffmn82/clearleaf" target="_blank" rel="noopener noreferrer">View source on GitHub</a></div>
+      <div class="heading"><h2>Watch the Clearleaf demo</h2><a href="https://github.com/jhffmn82/clearleaf" target="_blank" rel="noopener noreferrer">View source on GitHub</a></div>
       <p>This browser edition starts with two fictional charts. Search and imports run in your browser. Reloading clears added records. Use synthetic data only.</p>
-      
+      <video id="pages-demo" controls playsinline preload="metadata" aria-label="Clearleaf walkthrough with captions" tabindex="0">
+      <source src="Clearleaf-demo.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="Clearleaf-demo.vtt">
+      <a href="Clearleaf-demo.mp4">Open the Clearleaf walkthrough</a>
+      </video><small class="pages-caption">Narration preview · Microsoft Zira synthetic voice · <a href="Clearleaf-demo.vtt">Read the English captions</a></small>
       <p>The walkthrough covers the full local edition. SQLite storage, the Python search worker and batch note extraction require the local server. The browser edition searches up to 12 charts by keyword across the directory and can compare up to 96 records by meaning within one chart.</p>
     </section>
       <section class="card about-step">

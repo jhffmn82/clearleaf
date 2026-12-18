@@ -1,6 +1,6 @@
 # Clearleaf · Patient wiki
 
-**[Open the browser demo](https://jhffmn82.github.io/clearleaf/)** · [Source on GitHub](https://github.com/jhffmn82/clearleaf)
+**[Open the browser demo](https://jhffmn82.github.io/clearleaf/)** · [Source on GitHub](https://github.com/jhffmn82/clearleaf) · [Watch the walkthrough](docs/Clearleaf-demo.mp4) · [Captions](docs/Clearleaf-demo.vtt)
 
 The browser edition in [docs/](docs/) starts with two hand-authored fictional patients. Imports and edits last until reload. The directory and keyword files derive solely from the [authored examples](dist/wiki-sample.js). The local edition adds SQLite, Python ranking and batch note extraction. Both editions are educational prototypes for synthetic data only.
 
@@ -93,7 +93,7 @@ In [wiki-smart.js](dist/wiki-smart.js), `complete()` obtains the authorized pati
 
 The adapter checks ownership through `subject.reference` or, for allergies and immunizations, `patient.reference`. [The chart builder](dist/graph.js) uses `encounter`, `DocumentReference.context.encounter` and `DiagnosticReport.result` to connect visits, documents and results. For example, a report can reference several measurements that each carry their own value and unit.
 
-**Verification scope.** A previous build completed a live SMART sandbox launch. The current request for Patient plus 13 related resource types adds ClinicalImpression and Composition. A live launch with both new scopes remains untested. The [text audit](TEXT-AUDIT.md) describes a separate read-only inventory of the public sandbox and local examples. Its counts do not predict which records one authorized patient will return.
+**Verification scope.** On December 18, 2026 the GitHub Pages app completed a live SMART sandbox launch. A patient read and all 13 related searches succeeded, including ClinicalImpression and Composition. The selected fictional patient returned 151 related records, including 16 encounters and 99 observations. ClinicalImpression and Composition each returned zero entries. Disconnect restored the demo directory. The [text audit](TEXT-AUDIT.md) describes a separate read-only inventory of the public sandbox and local examples. Its counts do not predict which records one authorized patient will return.
 
 ## Requirement 3 — SMART workflow and settings
 
@@ -198,7 +198,7 @@ Both extraction and answer generation have been tested with mocked provider resp
 
 On GitHub Pages, search within a chart runs in the browser with up to 96 vector candidates. Cross-patient search shortlists up to 12 charts by keywords. Session changes disappear at reload. The local version supports persistent batches and full ThreadAtlas retrieval. **About** shows the ingestion path, source relationships and retrieval steps using bundled [Mermaid](dist/vendor/MERMAID-LICENSE.txt) diagrams. The diagrams illustrate the pipeline. The index statistics on a local server reflect its current database.
 
-## Requirement 6: Not applicable
+## Requirement 6 — Not applicable
 
 Clearleaf provides record review only. It does not create an IPS, a SMART Health Link, a QR code or a recipient-facing sharing workflow.
 

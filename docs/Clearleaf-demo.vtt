@@ -1,0 +1,577 @@
+WEBVTT
+
+1
+00:00:00.208 --> 00:00:06.792
+Maya Sullivan has a question. Her December lab
+review says her LDL cholesterol went down.
+
+2
+00:00:06.792 --> 00:00:12.208
+Which two results did the writer compare,
+and where can she check them?
+
+3
+00:00:12.208 --> 00:00:16.083
+This is Clearleaf, a patient wiki that brings visits,
+
+4
+00:00:16.083 --> 00:00:18.917
+documents, and individual results together.
+
+5
+00:00:18.917 --> 00:00:22.583
+Maya and everyone in this walkthrough are fictional.
+
+6
+00:00:22.958 --> 00:00:28.542
+Start in Patients. This small demonstration
+workspace has two example charts.
+
+7
+00:00:28.542 --> 00:00:33.292
+Maya Sullivan has several visits
+and a series of lab reports.
+
+8
+00:00:33.292 --> 00:00:36.042
+Eli Brooks has a shorter history.
+
+9
+00:00:36.042 --> 00:00:41.875
+Search by name or identifier, then check
+the details before opening a chart.
+
+10
+00:00:41.875 --> 00:00:46.958
+That choice also determines whose
+evidence appears in a patient search.
+
+11
+00:00:47.333 --> 00:00:49.167
+In Maya’s encounter timeline,
+
+12
+00:00:49.167 --> 00:00:53.833
+the annual wellness visit appears on
+December twelfth, twenty twenty-six.
+
+13
+00:00:53.833 --> 00:00:59.208
+The timeline places short pieces of evidence
+beside the visit that connects them.
+
+14
+00:00:59.208 --> 00:01:04.125
+Selecting a visit opens its linked
+records. We’ll start with a document
+
+15
+00:01:04.125 --> 00:01:09.042
+called December lab review and come
+back to the panel in a moment.
+
+16
+00:01:09.417 --> 00:01:12.708
+Here’s the sentence we were looking for.
+
+17
+00:01:12.708 --> 00:01:17.792
+LDL was 133 milligrams per deciliter,
+down from 139 in August.
+
+18
+00:01:17.792 --> 00:01:23.750
+Those numbers appear together. The highlight
+leads back to the original passage,
+
+19
+00:01:23.750 --> 00:01:27.417
+where we can check which reading came first.
+
+20
+00:01:27.417 --> 00:01:32.375
+We still need to confirm both
+numbers against the lab results.
+
+21
+00:01:32.750 --> 00:01:39.042
+This Mermaid diagram shows how the pieces fit.
+Start with the December visit in green.
+
+22
+00:01:39.042 --> 00:01:44.042
+One branch leads to the review note
+and the sentence we just read.
+
+23
+00:01:44.042 --> 00:01:48.375
+The other leads to a lipid
+panel and its LDL observation.
+
+24
+00:01:48.375 --> 00:01:53.667
+Two sources describe the same December
+measurement. Count that measurement once.
+
+25
+00:01:54.042 --> 00:01:57.417
+The lipid panel is a FHIR DiagnosticReport.
+
+26
+00:01:57.417 --> 00:02:01.208
+Its result field contains references to observations.
+
+27
+00:02:01.208 --> 00:02:07.083
+Follow the LDL reference and the source
+view shows the underlying Observation.
+
+28
+00:02:07.083 --> 00:02:12.083
+We can check its date, status,
+recorded value, and unit.
+
+29
+00:02:12.083 --> 00:02:19.042
+The structured result confirms 133 milligrams
+per deciliter, exactly as the review note said.
+
+30
+00:02:19.417 --> 00:02:23.250
+In Results and vitals, select LDL cholesterol.
+
+31
+00:02:23.250 --> 00:02:28.792
+The chart groups compatible observations
+using their measurement codes, units,
+
+32
+00:02:28.792 --> 00:02:35.458
+and available method and body site information.
+Each point opens its own source.
+
+33
+00:02:35.458 --> 00:02:40.167
+August twenty-first shows 139.
+December twelfth shows 133.
+
+34
+00:02:40.167 --> 00:02:47.083
+That answers Maya’s question while leaving
+interpretation of the change to her care team.
+
+35
+00:02:47.458 --> 00:02:51.000
+The example charts live in the demo workspace.
+
+36
+00:02:51.000 --> 00:02:57.417
+Clearleaf also supports a patient launching
+the SMART Health IT sandbox through Connect SMART.
+
+37
+00:02:57.417 --> 00:03:03.083
+We’ll walk through the adapter code.
+The issuer identifies the FHIR server.
+
+38
+00:03:03.083 --> 00:03:08.542
+The public client identifier tells
+the sandbox which app is requesting access.
+
+39
+00:03:08.542 --> 00:03:11.250
+It grants no permission by itself.
+
+40
+00:03:11.625 --> 00:03:19.167
+The scope list starts with launch patient, which
+asks the server to establish patient context.
+
+41
+00:03:19.167 --> 00:03:23.500
+Patient read provides identity.
+Encounter supplies visits,
+
+42
+00:03:23.500 --> 00:03:28.292
+Observation supplies measurements,
+and DiagnosticReport connects results.
+
+43
+00:03:28.292 --> 00:03:31.625
+Conditions, allergies, procedures, immunizations,
+
+44
+00:03:31.625 --> 00:03:35.167
+and medication records supply chart categories.
+
+45
+00:03:35.167 --> 00:03:38.875
+Care plans and document resources add context.
+
+46
+00:03:38.875 --> 00:03:42.625
+The server decides which permissions to grant.
+
+47
+00:03:43.000 --> 00:03:48.000
+The app builds its return address from
+the directory where it’s running.
+
+48
+00:03:48.000 --> 00:03:51.167
+That address must match the allowed redirect.
+
+49
+00:03:51.167 --> 00:03:55.375
+The client library discovers
+the authorization and token endpoints.
+
+50
+00:03:55.375 --> 00:04:01.042
+Clearleaf creates a random state value
+for this browser tab, then calls authorize.
+
+51
+00:04:01.042 --> 00:04:06.375
+The library redirects the patient
+to the sandbox with a proof key challenge.
+
+52
+00:04:06.750 --> 00:04:12.667
+After the patient authorizes access,
+the server redirects back with a temporary code.
+
+53
+00:04:12.667 --> 00:04:15.208
+Clearleaf checks the returned state.
+
+54
+00:04:15.208 --> 00:04:21.708
+The library’s ready function exchanges the code
+and its matching verifier for an access token.
+
+55
+00:04:21.708 --> 00:04:26.708
+The adapter checks the expected server
+and token expiry before continuing.
+
+56
+00:04:26.708 --> 00:04:29.375
+Credentials stay out of the chart.
+
+57
+00:04:29.750 --> 00:04:34.833
+The adapter reads the selected patient
+and checks the returned identifier.
+
+58
+00:04:34.833 --> 00:04:38.667
+It requests related resources in pages of one hundred,
+
+59
+00:04:38.667 --> 00:04:43.917
+using that same patient identifier.
+The client sends the access token.
+
+60
+00:04:43.917 --> 00:04:47.250
+Clearleaf checks ownership and next page links.
+
+61
+00:04:47.250 --> 00:04:53.542
+If a search fails midway, it marks the results
+as partial so gaps remain visible.
+
+62
+00:04:53.917 --> 00:05:00.042
+Back in the local workspace, Add records
+accepts text, Markdown, and FHIR JSON.
+
+63
+00:05:00.042 --> 00:05:06.333
+This example starts with an explicit patient
+identifier, followed by a name and date.
+
+64
+00:05:06.333 --> 00:05:11.958
+An identifier can create a placeholder
+chart before the Patient resource arrives.
+
+65
+00:05:11.958 --> 00:05:17.792
+A name alone is insufficient. Leave
+the key blank here to import locally.
+
+66
+00:05:18.167 --> 00:05:21.833
+The first diagram on About follows the import.
+
+67
+00:05:21.833 --> 00:05:24.667
+Written text becomes searchable passages.
+
+68
+00:05:24.667 --> 00:05:27.875
+Structured FHIR fields supply facts directly.
+
+69
+00:05:27.875 --> 00:05:31.292
+The dotted path is optional model extraction.
+
+70
+00:05:31.292 --> 00:05:34.875
+The service connects records in a patient graph,
+
+71
+00:05:34.875 --> 00:05:38.708
+builds the search index, and publishes a chart.
+
+72
+00:05:38.708 --> 00:05:42.792
+The source remains searchable
+even while extraction waits.
+
+73
+00:05:43.167 --> 00:05:48.375
+Suppose a page of after-visit instructions
+arrives without a usable patient reference.
+
+74
+00:05:48.375 --> 00:05:52.250
+It stays in the Library,
+separate from patient searches.
+
+75
+00:05:52.250 --> 00:05:56.792
+A reviewer can inspect the source
+before linking it to a chart.
+
+76
+00:05:56.792 --> 00:06:01.208
+A date or an exercise mentioned
+in the text might look familiar,
+
+77
+00:06:01.208 --> 00:06:04.625
+but neither establishes who the document belongs to.
+
+78
+00:06:05.000 --> 00:06:09.792
+Consider a separate October
+example. A report arrives first.
+
+79
+00:06:09.792 --> 00:06:16.708
+The referenced visit and lab result arrive later,
+and Clearleaf connects them by identifier.
+
+80
+00:06:16.708 --> 00:06:21.125
+A correction changes the LDL value from 138 to 136.
+
+81
+00:06:21.125 --> 00:06:25.208
+The source version selector
+lets us compare both received
+
+82
+00:06:25.208 --> 00:06:29.833
+versions without treating
+the correction as another blood draw.
+
+83
+00:06:30.208 --> 00:06:36.125
+On the local server, Extract notes lists
+eligible records and their processing status.
+
+84
+00:06:36.125 --> 00:06:39.583
+Generating categorized mentions
+from prose requires explicit
+
+85
+00:06:39.583 --> 00:06:43.750
+permission to send the selected
+synthetic text to OpenRouter.
+
+86
+00:06:43.750 --> 00:06:50.500
+The service holds the key in memory for that run.
+Long notes may take several requests.
+
+87
+00:06:50.500 --> 00:06:54.292
+Failed jobs keep their sources and can be retried.
+
+88
+00:06:54.667 --> 00:07:00.542
+Consider Eli’s wrist report. It says no
+acute fracture or dislocation was seen.
+
+89
+00:07:00.542 --> 00:07:04.750
+Extracting the word fracture
+alone would reverse the meaning.
+
+90
+00:07:04.750 --> 00:07:09.583
+Clearleaf checks proposed quotes
+and highlighted phrases against the source.
+
+91
+00:07:09.583 --> 00:07:15.208
+It also records who a statement concerns
+and whether it’s negated or uncertain.
+
+92
+00:07:15.208 --> 00:07:19.125
+Even an exact quotation can carry an incorrect label.
+
+93
+00:07:19.500 --> 00:07:24.250
+Now let’s ask how Maya’s LDL changed
+between August and December.
+
+94
+00:07:24.250 --> 00:07:30.125
+This diagram shows retrieval augmented
+generation. One path looks for matching words.
+
+95
+00:07:30.125 --> 00:07:35.333
+Another looks for passages with similar
+meaning. The rankings come together,
+
+96
+00:07:35.333 --> 00:07:40.500
+then the search follows chart links
+to bring related evidence into view.
+
+97
+00:07:40.500 --> 00:07:43.250
+We can review that evidence locally.
+
+98
+00:07:43.625 --> 00:07:47.375
+In the local version, SQLite ranks keyword matches.
+
+99
+00:07:47.375 --> 00:07:52.417
+A bundled embedding model represents
+short text windows as numerical vectors.
+
+100
+00:07:52.417 --> 00:07:57.917
+ThreadAtlas combines the two rankings
+and follows links up to two steps away.
+
+101
+00:07:57.917 --> 00:08:02.375
+This can connect a question about
+cholesterol to a visit note,
+
+102
+00:08:02.375 --> 00:08:07.083
+a report, and a measurement.
+A high rank suggests relevance.
+
+103
+00:08:07.458 --> 00:08:12.000
+Ask AI opens a preview of the question
+and selected evidence.
+
+104
+00:08:12.000 --> 00:08:17.583
+Check the patient, date, units,
+and wording first. We can stop here.
+
+105
+00:08:17.583 --> 00:08:20.917
+Choosing Generate answer would send the question and
+
+106
+00:08:20.917 --> 00:08:25.000
+excerpts to OpenRouter for a draft
+with numbered citations.
+
+107
+00:08:25.000 --> 00:08:30.708
+That request is separate from note extraction.
+Each citation still deserves review.
+
+108
+00:08:31.083 --> 00:08:34.083
+Ask all patients changes the search scope.
+
+109
+00:08:34.083 --> 00:08:39.000
+A question about wrist injuries can
+bring Eli’s records into the preview.
+
+110
+00:08:39.000 --> 00:08:43.750
+The app balances evidence across charts
+represented in a limited ranking.
+
+111
+00:08:43.750 --> 00:08:48.208
+Unassigned Library documents stay
+out. Some patients may be missed,
+
+112
+00:08:48.208 --> 00:08:53.875
+so this view cannot tell us how many
+people in the directory have a condition.
+
+113
+00:08:54.250 --> 00:08:57.375
+Eli’s Allergies page illustrates another limit.
+
+114
+00:08:57.375 --> 00:09:03.125
+There are no matching records here.
+That tells us what the chart contains.
+
+115
+00:09:03.125 --> 00:09:08.083
+It cannot establish that Eli has
+no allergies. A missing document,
+
+116
+00:09:08.083 --> 00:09:13.542
+a restricted permission, or an incomplete
+response could leave the same gap.
+
+117
+00:09:13.542 --> 00:09:17.042
+Always check the sources and the search scope.
+
+118
+00:09:17.417 --> 00:09:21.458
+Clearleaf is an educational
+prototype for synthetic data.
+
+119
+00:09:21.458 --> 00:09:24.417
+Local imports persist on the computer.
+
+120
+00:09:24.417 --> 00:09:29.958
+Connected sandbox records stay in memory
+unless you explicitly save a copy.
+
+121
+00:09:29.958 --> 00:09:35.792
+Keep keys and tokens private. For Maya,
+the useful outcome is concrete.
+
+122
+00:09:35.792 --> 00:09:40.167
+She can find the December sentence,
+verify both measurements,
+
+123
+00:09:40.167 --> 00:09:43.833
+and return to the visits that documented them.
