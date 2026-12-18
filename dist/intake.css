@@ -14,25 +14,28 @@
 .job-auth{margin:18px 0 14px;padding:17px 18px;border-radius:12px;background:#f4f8f6;border:1px solid var(--line)}
 .inside .job-auth p{font-size:13px;margin:6px 0}
 .inside .job-auth label{margin:10px 0 7px}
-.inside .job-auth .check{align-items:flex-start;font-weight:600;margin:14px 0 0}
-.job-auth .check input{flex-shrink:0}
-#job-progress,#job-selected{font-size:13px;color:var(--muted)}
+#job-progress,#job-page{font-size:13px;color:var(--muted)}
 .job-nav,.job-nav>div{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .job-nav{margin:10px 0}
 #jobs .inline{font-size:13px}
 #job-list{max-height:min(42vh,425px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px}
-#jobs .job-row{display:grid;grid-template-columns:18px 1fr auto;align-items:start;gap:12px;margin:0;padding:14px;font-size:14px}
-.job-row input[type=checkbox]{margin-top:2px}
+#jobs .job-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;margin:0;padding:14px;font-size:14px}
 .job-row+.job-row{border-top:1px solid var(--line)}
 .job-row small{font-size:12px;font-weight:500;display:block;margin-top:3px}
 .job-row small:empty{display:none}
-.job-row:has(:enabled){cursor:pointer}
-.job-row:has(:enabled):hover{background:#f7faf9}
-.job-row:has(:checked){background:#f1f9f6}
 .job-empty{padding:10px 16px}
 #job-message:not(:empty){background:var(--light);color:var(--green);padding:10px 14px;border-radius:9px;font-size:13px}
 #jobs button:disabled{opacity:.55;cursor:default}
 #jobs .actions button{margin:0}
 @media(max-width:1030px){.dir-tools:has(.job-launch){flex-wrap:wrap}.dir-tools:has(.job-launch) .dir-search{flex-basis:100%;max-width:none}}
 @media(max-width:730px){.dir-tools:has(.job-launch) .dir-search{flex-basis:42px}}
-@media(max-width:510px){.job-summary{grid-template-columns:repeat(2,1fr)}.job-summary strong{display:inline;margin-right:8px;font-size:16px}#jobs .job-row{gap:8px;padding:11px;grid-template-columns:18px minmax(0,1fr)}.job-state{grid-column:2;justify-self:start}.job-auth{padding:14px}}
+@media(max-width:510px){.job-summary{grid-template-columns:repeat(2,1fr)}.job-summary strong{display:inline;margin-right:8px;font-size:16px}#jobs .job-row{gap:8px;padding:11px;grid-template-columns:minmax(0,1fr)}.job-state{grid-column:1;justify-self:start}.job-auth{padding:14px}}
+#jobs [hidden]{display:none!important}
+.job-saved{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--light);color:var(--green);font-size:14px;padding:14px 16px;border-radius:12px}
+#job-scope{font-size:14px}
+#job-message:empty{display:none}
+#jobs .actions{flex-wrap:wrap;gap:12px;margin:15px 0}
+#job-log{padding:12px 0;margin:15px 0 0}
+#job-log summary{font-weight:700;color:var(--green);cursor:pointer}
+.job-row{overflow-wrap:anywhere}
+#job-run{white-space:normal}

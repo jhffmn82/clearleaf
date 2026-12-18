@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Cohort explorer · Clearleaf</title>
+  <link rel="icon" href="leaf.svg">
+  <link rel="stylesheet" href="research.css">
+  <script defer src="cohort-counts.js"></script>
+  <script defer src="research.js"></script>
+  <script defer src="research-ask.js"></script>
+</head>
+<body>
+  <header class="top"><nav class="wrap" aria-label="Clearleaf">
+    <a class="brand" href="./"><img src="leaf.svg" width="34" height="34" alt="">Clearleaf</a>
+    <span class="section">Research</span>
+    <a class="return" href="./"><span aria-hidden="true">←</span> Back to app</a>
+  </nav></header>
+  <main class="wrap">
+    <p id="loading" role="status">Loading aggregate tables…</p>
+    <noscript>This explorer requires JavaScript to read the bundled aggregate counts.</noscript>
+    <div id="analysis" hidden>
+      <section class="intro">
+        <div class="eyebrow">Synthea · Synthetic data only</div>
+        <h1>Cohort explorer</h1>
+        <p>Explore <strong id="total"></strong> indexed rows across <strong id="population"></strong> fictional patient charts.
+          This separate snapshot excludes SMART imports and shows aggregate counts only.</p>
+      </section>
+      <div id="research-ask"></div>
+      <section class="card filters" aria-labelledby="filter-title">
+        <div class="line"><h2 id="filter-title">Explore the index</h2>
+          <button type="button" data-query="all" class="reset">All indexed rows</button>
+        </div>
+        <div class="examples" aria-label="Example queries">
+          <button data-query="facts">Facts by category</button>
+          <button data-query="medicines">Medication sources</button>
+          <button data-query="measurements">Results in 2020–26</button>
+          <button data-query="undated">Passages outside date bands</button>
+        </div>
+        <div id="controls">
+          <label>Indexed kind<select id="kind"><option value="">All kinds</option></select></label>
+          <label>FHIR source type<select id="source"><option value="">All source types</option></select></label>
+          <label>Fact category<select id="category"><option value="">All categories</option></select></label>
+          <label>Evidence year<select id="period"><option value="">All years</option></select></label>
+        </div>
+      </section>
+      <section id="metrics" aria-label="Matching records" aria-live="polite" aria-atomic="true">
+        <div><span>Indexed rows</span><strong id="rows"></strong><small id="fraction"></small></div>
+        <div><span>Distinct patients</span><strong id="patients"></strong><small id="share"></small></div>
+        <div><span>FHIR source types</span><strong id="types"></strong><small>Types with matching rows</small></div>
+        <div><span>Rows in date bands</span><strong id="dated"></strong><small id="gap"></small></div>
+      </section>
+      <section class="card chart" aria-labelledby="chart-title">
+        <div class="line">
+          <h2 id="chart-title">Distribution</h2>
+          <div class="switches">
+            <label>Group by<select id="group">
+              <option value="category">Fact category</option><option value="source">FHIR source type</option>
+              <option value="kind">Indexed kind</option><option value="period">Evidence year</option>
+            </select></label>
+            <label>Rank by<select id="metric">
+              <option value="rows">Rows</option><option value="patients">Patients</option>
+            </select></label>
+          </div>
+        </div>
+        <p id="empty" hidden>No matching rows. Choose another source type or select All indexed rows.</p>
+        <div id="results">
+          <table>
+            <thead><tr><th id="heading" scope="col"></th><th aria-label="Relative size"></th>
+              <th scope="col">Rows</th><th scope="col">Patients</th></tr></thead>
+            <tbody id="distribution"></tbody>
+          </table>
+          <div class="line more"><small id="visible"></small><button id="more" hidden>Show more</button></div>
+        </div>
+        <p class="note">Each patient counts once in the total and once per matching group. Patients can appear in several groups, so adding group counts can overstate the total. Multiple rows can describe one event.</p>
+      </section>
+      <details class="card query">
+        <summary>Reproduce this query in SQLite</summary>
+        <p>These controls read precomputed counts. Run the equivalent SQL against the same local <code>data/synthea.sqlite</code> snapshot to verify the figures. New imports or extraction jobs can change the index.</p>
+        <div class="line">
+          <label>Show SQL for<select id="sql-mode"><option value="total">Totals</option><option value="groups">Distribution</option></select></label>
+          <span id="copied" role="status"></span><button id="copy" class="outline">Copy SQL</button>
+        </div>
+        <pre tabindex="0"><code id="query"></code></pre>
+      </details>
+      <section class="method">
+        <div>
+          <h2>How to read these counts</h2>
+          <p>Facts include structured entries and extracted mentions. Other rows represent visit narratives, source passages or chart abstracts. A recorded mention can describe family history, uncertainty or a denial. These counts cannot establish diagnoses or prevalence.</p>
+          <p>Year bands use the first evidence date on each row. Abstracts, missing years and years outside 1900–2026 are unclassified. The evidence date can differ from the visit date.</p>
+        </div>
+        <div>
+          <h2>Review the underlying evidence</h2>
+          <p>This public view has no patient browser. The full local edition supports patient-level retrieval and AI answers with citations. With the Synthea database installed, run <code>node serve.cjs --workspace</code> and open <code>http://127.0.0.1:4177/?workspace=synthea</code>.</p>
+          <p>Use fictional data only. Review every generated claim against its sources.</p>
+        </div>
+      </section>
+      <footer>Clearleaf research · Synthea 5-2019 cohort · Snapshot generated <span id="as-of"></span></footer>
+    </div>
+  </main>
+</body>
+</html>

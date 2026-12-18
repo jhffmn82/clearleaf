@@ -49,7 +49,7 @@
     const list = people(s);
     const { button } = Views;
     return `<section class="hero"><div>
-      <span class="eyebrow">${s.smart ? 'SMART Health IT' : s.stats?.workspace==='synthea'?'Synthea · May 2019':'Workspace'}</span>
+      <span class="eyebrow">${s.smart ? 'SMART Health IT' : s.stats?.workspace==='synthea'?'Local research · Synthea':'Local research · Demo charts'}</span>
       <h1>Patients</h1>
       <span class="bio" id="dir-count" role="status">${count(s.smart?1:s.directory?.total??list.length, 'patient')}</span>
     </div></section>
@@ -67,13 +67,13 @@
         </label>
         <div class="dir-actions">
           ${button('go', icon('folder', 17) + 'Library', 'outline', 'library')}
-          ${s.smart ? button('leave', 'Disconnect SMART', 'outline')+(globalThis.Portal?.staticMode?'':button('copy-smart','Index sandbox records','primary'))
+          ${s.smart ? button('leave', 'Disconnect SMART', 'outline')
             : button('importpatient', icon('plus', 17) + 'Add records', 'primary')}
         </div>
       </div>
       <p class="dir-scope">${icon(s.smart ? 'shield' : 'info', 17)}<span>${s.smart
-        ? 'SMART access is limited to the patient authorized in this session. Disconnect to return to your synthetic workspace.'
-        : 'Documents with patient IDs create or update charts automatically. Unassigned documents stay in the Library.'}</span></p>
+        ? 'SMART access is limited to the patient authorized in this session.'
+        : 'Synthetic data only. Imports persist on this computer. Patient IDs determine chart ownership. Unassigned records stay in Library.'}</span></p>
       <ul id="dir-list">${list.map(person => row(person, person.pid === s.pid)).join('')}</ul>
       <div id="dir-empty" class="empty" ${list.length ? 'hidden' : ''}>${icon('search', 24)}
         <span>${list.length ? 'No patients match. Try a different name or ID.' : 'No patient charts available.'}</span>

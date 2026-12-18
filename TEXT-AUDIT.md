@@ -2,7 +2,9 @@
 
 **December 17–18, 2026 · Synthetic data only**
 
-The local workspace had **22 records with prose among 99 sources**. Start with the 11 clinical documents and two standalone notes for narrative search. Seven of the eight report conclusions repeat structured lab values. Counting each mention as another test would overstate the number of measurements.
+This audit covers the separate local research workspace and a public Synthea bulk download. The [patient portal](https://jhffmn82.github.io/clearleaf/) reads only the single SMART-authorized chart. The [cohort explorer](https://jhffmn82.github.io/clearleaf/research.html) publishes aggregates from the bulk dataset. Its indexed rows include facts, passages, visit narratives and chart abstracts, so row counts can differ from the source counts below.
+
+The local demo workspace had **22 records with prose among 99 sources**. Start with the 11 clinical documents and two standalone notes for narrative search. Seven of the eight report conclusions repeat structured lab values. Counting each mention as another test would overstate the number of measurements.
 
 In the public sandbox sample, **81 of 625 patients** had readable text in at least one of four inspected source types. Most text consisted of short comments or rendered fields. A readable HTML table can repeat data already stored in structured records.
 
@@ -14,7 +16,7 @@ The archive kept 40,945 claims and 604 imaging studies with patient references o
 
 **23,389 sources across 340 patients have text eligible for extraction.** This includes 19,142 short appointment descriptions. The length column counts bodies of at least 500 characters to help locate longer material. 35 patients have at least one such source. Length alone says nothing about clinical content. The extraction queue measures eligibility, independently of whether a language model has processed a record.
 
-For review, open a local Synthea chart, then choose **All sources** and a source type. In **Patients → Extract notes** the source filter can narrow the queue to ClinicalImpression, RiskAssessment, ServiceRequest or another type. Raw text and structured fields have different provenance. Publisher readiness depends on background embeddings, and the counts below describe the completed import only.
+For review, start [the local research workspace](README.md#local-research-workspace) with the Synthea database installed. Open a chart, then choose **All sources** and a source type. **Patients → Extract notes → Processing history** shows the status of individual sources. Extraction runs across eligible notes in the workspace. The counts below describe the completed import, independently of model processing.
 
 | Resource type | Archived | Linked to chart | Text eligible | ≥500 chars | Patients with text |
 |---|---:|---:|---:|---:|---:|
@@ -71,7 +73,7 @@ For review, open a local Synthea chart, then choose **All sources** and a source
 | Task | 1,055 | 1,055 | 387 | 1 | 55 |
 | **Total** | 247,597 | 196,920 | 23,389 | 102 | 340 |
 
-## Local workspace
+## Local research workspace · demo charts
 
 The [built-in examples](dist/wiki-sample.js) contain 97 sources. Maya Sullivan has 16 text-bearing records and Eli Brooks has four. Two additional notes brought the observed workspace to 99 sources and 22 text-bearing records. A fresh workspace can differ if the consultation example has not been imported.
 

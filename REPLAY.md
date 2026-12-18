@@ -1,5 +1,7 @@
 # Testing out-of-order record arrivals
 
+This test exercises the local research workspace’s versioned import ledger. The patient portal replaces its single authorized snapshot on refresh and has no manual intake.
+
 Clearleaf processed the same **104 events** in their original order and eight shuffled orders. Each run started with an empty database. All nine runs produced matching patient and searchable record content. Four shuffled runs received the corrected LDL result first. All nine retained the original 138 mg/dL and displayed the correction of **136 mg/dL** as current.
 
 ## Repeat the test
@@ -32,7 +34,7 @@ The script uses a Fisher–Yates shuffle with fixed seeds 7, 19, 42, 101, 2718, 
 | Evidence | 135 citation occurrences tied to the current source version, including 22 exact text spans |
 | Repeated import | The duplicate left the source ledger, directory, records, graph nodes, counters and queues unchanged |
 
-The script compares SHA-256 hashes of the directory in patient ID order and search records in patient and record ID order. It excludes internal row numbers. It verifies each citation’s version against the current source before removing that arrival-dependent ordinal from the hash. For example, a correction is version index 0 if it arrived first and 1 if it arrived second. Text offsets must recover the exact quote from the original note or decoded attachment.
+The script compares SHA-256 hashes of the directory in patient ID order and search records in patient and record ID order. It excludes internal row numbers. It verifies each citation’s version against the current source before removing that arrival-dependent ordinal from the hash. For example, a correction is version index 0 if it arrived first and 1 if it arrived second. Text offsets must recover the exact quote from the original note or decoded body. For HTML, the offsets refer to displayed plain text after markup removal.
 
 ## Building the wiki after intake
 

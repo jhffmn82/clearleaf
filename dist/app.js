@@ -1,44 +1,39 @@
+// Private synthetic research workspace. The patient portal has its own controller.
 (() => {
   'use strict';
-  const {main,results,visitPanel,evidence,network,e,format,button,tag,empty,dt,initial,doc,fact,src}=Views;
-  const {build,name,categories}=ChartGraph;
+  const {main,visitPanel,evidence,network,e,button,dt,doc}=Views;
+  const {build,name}=ChartGraph;
   const $=q=>document.querySelector(q);
   const app=$('#app'),panel=$('#panel'),toast=$('#toast');
 
   const {api,hydrate}=Portal;
-  const s={page:'patients',query:'',pid:'',rows:[],smart:false,coverage:[],stored:true};
-  let stack=[],generation=0,timer,syncing=0,viewer=null,request=null,answerState=null,filterTimer,lookup=0,chartToken=0;
+  const s={page:'patients',query:'',pid:'',rows:[],smart:false};
+  let stack=[],generation=0,timer,viewer=null,request=null,answerState=null,filterTimer,lookup=0,chartToken=0;
   function notify(message) {
     clearTimeout(timer);toast.textContent=message;toast.hidden=false;
     timer=setTimeout(()=>toast.hidden=true,4600);
   }
   const current=()=>s.page==='library'?s.library:s.chart;
-  const choices=(items,selected)=>items.map(([id,label])=>`<option value="${e(id)}" ${id===selected?'selected':''}>${e(label)}</option>`).join('');
   function discard(){
     generation++;lookup++;chartToken++;clearTimeout(filterTimer);request?.abort();request=null;answerState=null;
   }
   function render(){
     discard();app.innerHTML=main(s,current());
     if($('#cohortAsk'))$('#cohortAsk').innerHTML=AskView.home(s);
-    if(!s.smart&&!Portal.staticMode&&s.page==='patients')$('.dir-actions [data-a=importpatient]')?.insertAdjacentHTML('beforebegin',Intake.button(s.stats?.extractions));
+    if(!Portal.staticMode&&s.page==='patients')$('.dir-actions [data-a=importpatient]')?.insertAdjacentHTML('beforebegin',Intake.button(s.stats?.extractions));
     if(s.query)runSearch().catch(()=>{if($('#matches'))$('#matches').textContent='Search unavailable. Check the local server.';});
-    if(s.page==='about'){
-      if(s.stats&&!s.smart){
-        const box=$('#about-metrics')||$('main .intro');
-        box.insertAdjacentHTML('beforeend','<div id="portal-status">'+statsLine()+'</div>');
-      }
-      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>About.render(),{once:true});
-      else About.render();
+    if(s.page==='about'&&s.stats){
+      $('#about-metrics')?.insertAdjacentHTML('beforeend','<div id="portal-status">'+statsLine()+'</div>');
     }
   }
   function statsLine(){
     const m=s.stats;
-    if(Portal.staticMode)return `<section class="card"><h2>Browser edition</h2><p>${m.patients} synthetic charts. This GitHub Pages edition searches a static snapshot in the browser. Your added records last for this tab. SQLite, the Python worker and batch extraction run only in the downloadable local edition.</p></section>`;
     return Intake.status(m)+`<section class="card"><h2>${icon('source')}SQLite index</h2><p>${m.patients} patients · ${m.fact} facts · ${m.cell} narratives · ${m.chunk} passages · ${m.abstract} abstracts</p>
       <small>${m.pending} records awaiting vectors · ${m.unpublished} wiki pages awaiting publication · ${m.python?'ThreadAtlas worker connected':'Keyword fallback'}</small></section>`;
   }
-  function extractionStatus(counts){
-    if(s.smart||!s.stats||JSON.stringify(counts)===JSON.stringify(s.stats.extractions))return;
+  function extractionStatus(counts,saved,canSaveKey){
+    if(s.stats){s.stats.keySaved=saved;s.stats.canSaveKey=canSaveKey;}
+    if(!s.stats||JSON.stringify(counts)===JSON.stringify(s.stats.extractions))return;
     s.stats.extractions=counts;
     const launcher=app.querySelector('.dir-actions .job-launch');
     if(launcher)launcher.outerHTML=Intake.button(counts);
@@ -48,16 +43,13 @@
       api('status').then(stats=>{if(box.isConnected){s.stats=stats;box.innerHTML=statsLine();}}).catch(()=>{});
     }
   }
-  function rebuild(){
-    s.chart=build(s.rows,s.pid);s.library=build(s.rows,'');s.patient=s.chart.patient.r;
-  }
   function close(){
     panel.close();panel.innerHTML='';stack=[];panel.className='';viewer=null;
   }
   async function directory(q='',after=''){
     const id=++lookup;
     const result=await api('directory',{q,after,limit:30});
-    if(id!==lookup||s.smart||s.page!=='patients')return;
+    if(id!==lookup||s.page!=='patients')return;
     s.directory=result;s.cursor=after;s.filter=q;
     if($('#dir-list')){
       const template=document.createElement('template');template.innerHTML=Directory.html(s);
@@ -69,14 +61,14 @@
   async function go(page,query='',asking=false){
     discard();close();const id=generation;
     s.page=page;s.query=query.trim();s.asking=asking;
-    if(!s.smart&&!s.query&&['patients','about','library'].includes(page)){
+    if(!s.query&&['patients','about','library'].includes(page)){
       try{
         const [stats,dir,library]=await Promise.all([api('status'),api('directory'),page==='library'?api('chart',{pid:''}):null]);
-        if(id!==generation||s.smart)return;
+        if(id!==generation)return;
         s.stats=stats;s.directory=dir;s.filter='';s.cursor='';
         if(library){s.rows=library.rows;s.library=build(s.rows,'');}
       }catch{
-        if(id===generation)app.innerHTML=`<main class="launch"><div class="brand"><i class="leaf"></i>Clearleaf</div><div class="card"><h2>Start the SQLite service</h2><p>Run <code>node serve.cjs</code> in the extracted source folder, then open <a href="http://127.0.0.1:4176/">Clearleaf on port 4176</a>.</p>${button('go','Retry','primary','patients')}</div></main>`;
+        if(id===generation)app.innerHTML=`<main class="launch"><div class="brand"><i class="leaf"></i>Clearleaf</div><div class="card"><h2>Open the research workspace</h2><p>Run <code>node serve.cjs --workspace</code> in the project folder, then open <a href="http://127.0.0.1:4177/">Clearleaf on port 4177</a>. The Synthea tab requires its own database.</p>${button('go','Retry','primary','patients')}</div></main>`;
         return;
       }
     }
@@ -103,11 +95,11 @@
   }
   async function checkIndex(control){
     const {pid}=s,id=chartToken;
-    if(!s.chart?.provisional||s.smart)return;
+    if(!s.chart?.provisional)return;
     control.disabled=true;
     try{
       const page=await api('wiki',{pid});
-      if(id!==chartToken||!control.isConnected||s.smart)return;
+      if(id!==chartToken||!control.isConnected)return;
       if(!page.ready||page.provisional||page.graph?.provisional)return notify('Indexing is still in progress.');
       setChart(page,pid);
       render();
@@ -116,12 +108,7 @@
     finally{control.disabled=false;}
   }
   async function choose(pid){
-    if(s.smart){
-      if(s.pid&&s.pid!==pid)return;
-      s.pid=pid;rebuild();return go('overview');
-    }
     close();discard();const id=chartToken;
-    WikiVectors.clear();
     try{
       let page=await api('wiki',{pid});
       if(id!==chartToken)return;
@@ -135,17 +122,12 @@
       if(!page.ready)throw Error();
       setChart(page,pid);s.series=0;
       go('overview');
-    }catch{if(id===chartToken){go('patients');notify('Chart unavailable or still indexing. Check About for progress.');}}
-  }
-  function demo(){
-    syncing++;WikiVectors.clear();
-    Object.assign(s,{smart:false,pid:'',failure:false,syncing:false,coverage:[],granted:'',rows:[],chart:null,patient:null});
-    go('patients').then(openExtractionLink);
+    }catch{if(id===chartToken){go('patients');notify('Chart unavailable or still indexing. Check Workspace status for progress.');}}
   }
   function openExtractionLink(){
-    if(location.hash!=='#openrouter'||Portal.staticMode||s.smart||s.syncing||WikiSmart.active())return;
+    if(location.hash!=='#openrouter'||Portal.staticMode)return;
     history.replaceState(null,'',location.pathname+location.search);
-    if(!$('#jobs'))push('extractions','Choose the synthetic notes to extract, then paste your key below. It is cleared when you start.');
+    if(!$('#jobs'))push('extractions');
     const field=$('#job-key');
     field?.scrollIntoView({block:'center'});
     field?.focus();
@@ -173,20 +155,36 @@
   }
 
   function settings(){
-    const info=WikiSmart.settings;
-    return `<h2>Data & settings</h2><h3>${s.smart?'SMART Health IT · R4':'Synthetic workspace'}</h3>
-      <p>${s.smart?'Read-only. Clearleaf checks for updates every three minutes while this tab is visible. Imports and snapshots last until reload or disconnect.':'Fictional records are indexed and stored in the local SQLite workspace.'}</p>
-      ${s.smart?button('leave',icon('exit')+'Disconnect SMART','outline'):button('connect',icon('connect')+'Connect SMART','primary')}
-      ${s.smart?`<h3>Last check · ${e(s.checked)}</h3><p>Counts reflect the last request. Earlier records stay in this session if a later search omits them.</p>${s.coverage.map(x=>`<div class="coverage">${e(x.type)}<span>${x.count} · ${e(x.status)}</span></div>`).join('')}`:''}
-      <details><summary>SMART configuration</summary><p>Patient standalone · authorization code with PKCE</p>
-      <h4>FHIR base URL</h4><code>${e(info.iss)}</code><h4>Public client ID</h4><code>${e(info.clientId)}</code>
-      <h4>Redirect URI</h4><code>${location.protocol==='file:'?'Requires HTTP or HTTPS':e(info.redirectUri)}</code>
-      <h4>Requested scopes</h4><code>${e(info.scope)}</code>${s.smart?'<h4>Granted scopes</h4><code>'+e(s.granted||'Not returned')+'</code>':''}</details>
-      <h3>About this prototype</h3><p>Use synthetic data only. No clinical advice. Missing records cannot rule out a condition or allergy. An order does not establish medication use.</p>
-      <p>Search runs locally. Optional answers send the selected evidence and question to OpenRouter. Note extraction sends synthetic note text to OpenRouter only with explicit authorization. SMART transfers queue eligible notes locally.</p>
-      `;
+    const saved=s.stats?.keySaved;
+    return `<h2>Data & settings</h2><h3>Local research · ${Portal.cohort?'Synthea':'Demo charts'}</h3>
+      <p>Use synthetic data only. This single-user SQLite workspace keeps imports and indexes on disk. Anyone with access to the local service can use its data and saved key. Keep the service private.</p>
+      <h3>${saved?'Automatic extraction is on':'No saved OpenRouter key'}</h3>
+      <p>${saved?'Eligible text in new imports goes to OpenRouter and its providers automatically. Use Extract notes → Forget key to remove the shared key.':'Eligible text waits in the local queue. Structured fields and original passages remain searchable without a key.'}</p>
+      ${s.stats?.canSaveKey?`<p>Saving a key starts all queued and failed notes in this workspace, including Library. Windows protects the key for your account. It persists across restarts and is shared with the other local workspace and local patient service. The patient service can automatically send eligible synthetic notes when a patient connects.</p>`:'<p>Key storage requires Windows. Here a supplied extraction key lasts for one run.</p>'}
+      <p><b>Processing history</b> shows status and errors. Use <b>Stop after this note</b> to pause a run. Removing a key cannot recall text already sent.</p>
+      ${Intake.button(s.stats?.extractions)}
+      <h3>Search and answers</h3>
+      <p>Search runs locally. <b>Generate answer</b> sends your question and reviewed excerpts to OpenRouter and its providers ${saved?'using the saved key':'using a key for one request'}. Excerpts can contain names. Both AI features use <code>openrouter/free</code> with no paid fallback.</p>
+      <p><a href="./research.html" target="_blank" rel="noopener noreferrer">Query aggregate counts</a> from the separate Synthea snapshot. For education only. No clinical advice.</p>`;
   }
-
+  function importKey(){
+    if(s.stats?.keySaved)return Intake.fields(true,true);
+    const note=s.stats?.canSaveKey
+      ?'A new key is saved under your Windows account and shared with the local patient service. It starts every queued and failed note here, including Library, and enables automatic extraction on future uploads.'
+      :'A key applies to this import only. This system does not support Windows key storage.';
+    return `<div class="job-auth"><strong>Optional note extraction</strong><p>Leave blank to queue eligible text locally. Entering a key sends eligible synthetic text to OpenRouter and its providers.</p>
+      <label>OpenRouter API key (optional)<input type="password" id="job-key" autocomplete="new-password" spellcheck="false" maxlength="1024" placeholder="sk-or-…"></label>
+      <small class="job-storage">${note}</small></div>`;
+  }
+  async function openControls(page){
+    const id=generation;
+    try{
+      const status=await api('status');
+      if(id!==generation||panel.open)return;
+      s.stats=status;
+      push(page);
+    }catch{notify('Cannot check key settings. Check the local service and try again.');}
+  }
   function entryForm(type='note'){
     const raw=type==='json';
     return `<h2>Add records</h2><div class="tabs">${button('tab','Document',raw?'':'active','note')}${button('tab','FHIR JSON',raw?'active':'','json')}</div>
@@ -197,7 +195,7 @@
       <label>Document date (optional)<input id="day" type="date"></label>`}
     <label>${raw?'FHIR JSON':'Original text'}<textarea id="body" spellcheck="false" rows="6" placeholder="Paste ${raw?'FHIR JSON':'a note'} here…"></textarea></label>
     ${raw?'':'<div class="actions">'+button('sample','Use example','inline')+'</div>'}</div>
-    <div id="destination"></div>${Intake.fields(true)}<div class="error" role="alert"></div><div class="actions">${button('close','Cancel','outline')}<button class="primary" type="submit">Import records</button></div></form>`;
+    <div id="destination"></div>${importKey()}<div class="error" role="alert"></div><div class="actions">${button('close','Cancel','outline')}<button class="primary" type="submit">${s.stats?.keySaved?'Import and extract':'Import records'}</button></div></form>`;
   }
   function incoming(){
     const form=$('#import');
@@ -220,28 +218,48 @@
     }catch{box.innerHTML='';}
   }
   async function save(form){
-    if(s.smart||s.page!=='patients')return;
+    if(s.page!=='patients')return;
     const key=Intake.take(form);if(key===null)return;
     Intake.refreshImport(form);
     const submit=form.querySelector('[type=submit]');submit.disabled=true;
     try{
       const list=incoming();
       if(!list.length)throw Error('blank');
+      // Another local tab can change the shared key while a file is open.
+      const status=await api('status');
+      if(!form.isConnected)return;
+      if(!!s.stats?.keySaved!==!!status.keySaved){
+        s.stats=status;
+        form.querySelector('.job-auth').outerHTML=importKey();
+        Intake.refreshImport(form);
+        submit.disabled=false;
+        form.querySelector('.error').textContent='The shared key changed. Review the extraction setting before importing.';
+        return;
+      }
+      const persist=key&&status.canSaveKey;
+      if(persist){
+        await api('save-key',{key});
+        s.stats.keySaved=true;
+        if(!form.isConnected)return;
+        form.querySelector('.job-auth').outerHTML=importKey();
+        Intake.refreshImport(form);
+      }
       const result=await api('ingest',{list});
       if(!form.isConnected)return;
       const jobs=result.jobs||[],saved=result.added+' added · '+result.revised+' revised · '+result.ignored+' unchanged.';
       let message='';
-      if(key&&jobs.length){
-        try{message=await Intake.start(jobs,key);}
-        catch{message='Records saved. Check the queue before retrying extraction.';}
+      if(result.autoError)message='Records saved. The saved key could not be read. Replace it to retry.';
+      else if(key&&!persist&&jobs.length){
+        try{await api('run-extraction',{ids:jobs,key});result.autoQueued=jobs.length;}
+        catch{message='Records saved. Check the extraction queue.';}
       }
       if(!form.isConnected)return;
       await go('patients');
-      if(s.smart||s.page!=='patients'||panel.open)return;
+      if(s.page!=='patients'||panel.open)return;
       if(message)push('extractions',saved+' '+message);
-      else notify(saved+(jobs.length?' '+jobs.length+' awaiting extraction. Choose Extract notes to run.':' No pending notes from this import.'));
+      else notify(saved+(result.autoQueued?' Automatic extraction started for '+result.autoQueued+' notes.':jobs.length?' '+jobs.length+' awaiting extraction.':' No pending notes from this import.'));
     }catch(err){
-      submit.disabled=false;form.querySelector('.error').textContent=err.message==='conflict'?'The record ID conflicts with an existing patient. No changes imported.':'Check the file type, IDs and content. Use supported FHIR JSON or text. The upload limit is 10 MB.';
+      submit.disabled=false;form.querySelector('.error').textContent=err.message==='credentials'?'Could not save the key. Check it and retry.':err.message==='conflict'?'The record ID conflicts with an existing patient. No changes imported.':'Check the file type, IDs and content. Use supported FHIR JSON or text. The upload limit is 10 MB.';
     }
   }
   async function assign(form){
@@ -266,16 +284,12 @@
         }else show('Source evidence',evidence(n,index,v,x));
       }break;
       case 'visit':if(n)show('Encounter',visitPanel(n));break;
-      case 'importpatient':if(!s.smart&&s.page==='patients')show('Portal intake',entryForm());break;
-      case 'extractions':if(!s.smart){
+      case 'importpatient':if(s.page==='patients')show('Research intake',entryForm());break;
+      case 'extractions':{
         show('Note processing',Intake.dialog(id),true);
+        const storage=panel.querySelector('.job-storage');
+        if(storage&&s.stats?.canSaveKey)storage.textContent='Windows protects this persistent key for your account. It starts all queued and failed notes here and automatic extraction on future imports. The local patient service also uses the key for eligible synthetic notes when someone connects.';
         Intake.open(extractionStatus);
-      }break;
-      case 'copy-smart':if(s.smart&&s.page==='patients'){
-        show('SMART Health IT',`<h2>Index this synthetic chart locally?</h2>
-        <p>Save ${s.rows.length} resources for ${e(name(s.patient))} to the shared SQLite demo workspace. This will make the chart searchable across patients after indexing and keep it after disconnect. The local database has no sign-in.</p>
-        <p>Only current FHIR records are copied. Eligible notes queue locally. This transfer sends nothing to OpenRouter. Credentials stay in the SMART session. This ends the session and returns to Patients.</p>
-        <div class="actions">${button('close','Cancel','outline')}${button('store-smart','Save and disconnect','primary')}</div><p class="error"></p>`);
       }break;
       case 'assign':if(n&&!ChartGraph.declared(n.r))show('Library',`<h2>Review patient link</h2>
         <p>${e(n.title)} · ${dt(n.date)}</p><div class="bodytext">${e(n.body||n.title)}</div>
@@ -285,35 +299,22 @@
         <div class="error"></div><button class="primary">Save link</button></form>`);break;
     }
   }
-  function localHits(g,scores){
-    const {packets}=WikiSearch.rank(s.query,g.records,scores);
-    return {semantic:!!scores,hits:packets.flatMap(p=>p.items.map(r=>({
-      pid:s.pid,name:g.patient.title,kind:r.kind,rid:r.id,via:p.via,body:r.text,
-      evidence:r.items.map((x,i)=>{
-        const n=x.source||x;
-        const raw=i===0&&r.kind==='chunk'&&Number.isInteger(r.start)&&Number.isInteger(r.end)&&r.start>=0&&r.end>r.start&&r.end<=n.body?.length;
-        const text=raw?n.body.slice(r.start,r.end):x.text||[n.title,n.reason,n.who,n.state].filter(Boolean).join(' · ');
-        return {source:n.key,id:x.id||n.key,kind:n.kind,date:x.date,text,version:n.row.current,start:raw?r.start:x.start,end:raw?r.end:x.end,category:x.category};
-      })
-    })))};
-  }
   async function runSearch(){
     const id=generation,out=$('#matches'),q=s.query;
     const scope=s.page==='patients'?null:s.page==='library'?'':s.pid;
+    // A setting can change in another tab. Only fetch availability here.
+    const hasKey=scope!==''&&!Portal.staticMode
+      ?api('status').then(status=>status.keySaved===true).catch(()=>false):false;
     out.innerHTML=`<h2>${icon('search')}Searching ${scope===null?'all indexed patients':scope?'this patient':'the library'}…</h2>`;
-    let data;
-    if(s.smart){
-      const g=s.chart;let scores=null;
-      try{scores=await WikiVectors.score(q,g.records);}catch{}
-      if(id!==generation)return;
-      data=localHits(g,scores);
-    }else data=await api('search',{question:q,pid:scope});
+    const data=await api('search',{question:q,pid:scope});
+    const keySaved=await hasKey;
     if(id!==generation)return;
     answerState=AskView.build(data,scope,q);
+    answerState.keySaved=keySaved;
     const summary=scope===null?'All patients':scope===''?'Library only':name(s.patient);
     out.innerHTML=`<div class="intro"><span class="eyebrow">${e(summary)}</span><h1>${scope===null?'Across the directory':'Search results'}</h1>
       ${scope===null?AskView.home(s)+button('go',icon('back',15)+'Return to directory','inline','patients'):''}
-      <p>${data.semantic?'Keyword + BGE semantic retrieval':'Keyword retrieval'}${data.approximate?' · Approximate vector candidates':''} · Ranked matches, not a census.</p>
+      <p>${data.semantic?'Keyword + BGE semantic retrieval':'Keyword retrieval'}${data.approximate?' · Approximate vector candidates':''} · Ranked matches can miss ${scope===null?'patients':'records'}.</p>
       ${data.pending?'<div class="warning">'+data.pending+' records still being embedded. Search again once indexing completes.</div>':''}</div>
       ${AskView.form(answerState,q,s.asking)}
       ${scope?Views.trendCard(Measurements.match(s.chart.trends,q)):''}
@@ -336,70 +337,22 @@
   }
   async function generate(form){
     const state=answerState;
-    if(!state||state.scope===''||!state.evidence.length||request)return;
-    const field=$('#answer-key'),key=field.value.trim(),submit=form.querySelector('button');
-    field.value='';submit.disabled=true;submit.textContent='Generating…';
+    if(!state||state.scope===''||!state.evidence.length||request||!form.isConnected)return;
+    const saved=state.keySaved===true&&!Portal.staticMode;
+    const field=form.querySelector('#answer-key'),key=field?.value.trim(),submit=form.querySelector('button');
+    if(field)field.value='';
+    submit.disabled=true;submit.textContent='Generating…';
     const task=new AbortController();request=task;
     form.querySelector('.error').textContent='';
     try{
-      const claims=await WikiAnswers.ask(s.query,state.evidence,key,task.signal);
+      const claims=saved?await WikiAnswers.askSaved(s.query,state.evidence,state.scope,task.signal)
+        :await WikiAnswers.ask(s.query,state.evidence,key,task.signal);
       if(state===answerState&&form.isConnected)$('#generated').innerHTML=AskView.answer(state,claims);
     }catch(err){
       if(form.isConnected)form.querySelector('.error').textContent=err.message;
     }finally{
       if(request===task)request=null;
       submit.disabled=false;submit.textContent='Generate answer';
-    }
-  }
-
-  const loading=msg=>{app.innerHTML=`<div class="loading"><i class="leaf"></i>${e(msg)}</div>`;};
-  function failed(error){
-    close();
-    const reason=error==='context'?'A valid patient context was not returned.':error==='patient'?'The authorized patient could not be read.':'Authorization did not complete or the session expired.';
-    app.innerHTML=`<main class="launch"><div class="brand"><i class="leaf"></i>Clearleaf</div><div class="card"><h2>Connection unavailable</h2><p>${reason} Use the same browser tab and allow session storage.</p>
-      <div class="actions">${button('leave','Return to demo','outline')}${button('connect','Connect SMART','primary')}</div></div></main>`;
-  }
-  async function connect(){
-    if(location.protocol==='file:'){
-      show('SMART Health IT',`<h2>Launch with the local server</h2><p>SMART sign-in needs a web address for the return from the sandbox. From the extracted Clearleaf source folder, run <code>node serve.cjs</code>.</p>
-      <p>Then open <a href="http://127.0.0.1:4176/">http://127.0.0.1:4176/</a> and choose Connect SMART.</p>`);return;
-    }
-    close();WikiVectors.clear();discard();loading('Opening the SMART sandbox…');
-    try{await WikiSmart.connect();}catch{failed('auth');}
-  }
-  function leave(){
-    try{WikiSmart.disconnect();}catch{}
-    if(location.protocol!=='file:')history.replaceState(null,'',location.pathname);
-    close();demo();
-  }
-  async function refresh(first=false,manual=false){
-    if(s.syncing)return;
-    const check=++syncing;
-    s.syncing=true;
-    if(first)loading('Retrieving authorized records…');
-    else if(manual)notify('Checking the sandbox…');
-    try{
-      const {patient,resources,granted,coverage}=await WikiSmart.complete();
-      if(check!==syncing)return;
-      const pid='Patient/'+patient.id;
-      if(!first&&pid!==s.pid)throw Error('context');
-      const list=[patient,...resources];
-      const result=Ledger.ingest(first?[]:s.rows,list);
-      if(result.rejected)throw Error('context');
-      s.smart=true;s.failure=false;s.stored=true;s.granted=granted;s.coverage=coverage;s.checked=new Date().toLocaleTimeString();
-      if(first)s.serverKeys=new Set();
-      for(const x of list)s.serverKeys.add(x.resourceType+'/'+x.id);
-      s.rows=result.rows;s.syncing=false;
-      if(first){s.directory=null;s.pid='';choose(pid);}
-      else {
-        rebuild();render();
-        if(manual||result.added+result.revised)notify(result.added+' new records · '+result.revised+' revisions');
-      }
-    }catch(err){
-      if(check!==syncing)return;
-      s.syncing=false;
-      if(first||err.message==='context'){WikiVectors.clear();s.smart=false;failed(err.message);}
-      else{s.failure=true;render();notify('Could not refresh. Check the connection.');}
     }
   }
 
@@ -429,18 +382,8 @@
         else go(s.page,input.value,true);break;
       }
 
-      case 'connect':connect();break;
-      case 'store-smart':if(s.smart&&s.page==='patients'){
-        b.disabled=true;
-        const list=s.rows.map(Ledger.raw).filter(x=>x.resourceType==='Patient'?'Patient/'+x.id===s.pid:ChartGraph.patientRef(x)===s.pid);
-        api('ingest',{list}).then(r=>{
-          if(!b.isConnected)return;
-          leave();notify(r.added+' added · '+r.revised+' updated · '+r.ignored+' unchanged. '+(r.jobs?.length||0)+' awaiting extraction.');
-        }).catch(()=>{if(b.isConnected){b.disabled=false;panel.querySelector('.error').textContent='The transfer failed. Check the local server, conflicting IDs or the 10 MB upload limit.';}});
-      }break;
-      case 'sync':refresh(false,true);break;
-      case 'leave':leave();break;
-      case 'tab':show('Record intake',entryForm(id));break;
+      case 'settings':case 'importpatient':openControls(a);break;
+      case 'tab':show('Research intake',entryForm(id));break;
       case 'sample':
         $('#title').value='Consultation summary';
         $('#day').value='2026-12-16';
@@ -459,7 +402,6 @@
   app.addEventListener('input',event=>{
     if(event.target.id==='source-filter'){s.sourceFilter=event.target.value;updateSources();return;}
     if(event.target.id!=='findpatient')return;
-    if(s.smart){Directory.filter(event.target.value);return;}
     clearTimeout(filterTimer);
     filterTimer=setTimeout(()=>directory(event.target.value).catch(()=>notify('Directory unavailable.')),180);
   });
@@ -515,8 +457,10 @@
       event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
     }
   });
-  setInterval(()=>{if(s.smart&&!s.failure&&!document.hidden&&!panel.open&&!s.query)refresh();},180000);
+  // This page never handles OAuth responses. Only retain the local dataset choice.
   const params=new URLSearchParams(location.search);
-  if(location.protocol!=='file:'&&(WikiSmart.active()||params.has('code')||params.has('error')||params.has('state')))refresh(true);
-  else demo();
+  if([...params.keys()].some(k=>k!=='workspace')){
+    history.replaceState(null,'',location.pathname+(Portal.cohort?'?workspace=synthea':''));
+  }
+  go('patients').then(openExtractionLink);
 })();

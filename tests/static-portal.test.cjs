@@ -3,8 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { readFileSync } = require('node:fs');
-const { webcrypto } = require('node:crypto');
-for (const file of ['wiki-text','ledger','measurements','graph','identity','wiki-search','icons','views','answers','ask-view']) {
+const { webcrypto, createHash } = require('node:crypto');
+for (const file of ['wiki-text','ledger','measurements','source-body','graph','identity','read-note','wiki-search','icons','views','answers','ask-view']) {
   require('../dist/' + file + '.js');
 }
 const driver = readFileSync(require.resolve('../dist/static-portal.js'), 'utf8');
@@ -25,7 +25,7 @@ function browser(files = sample(), WikiVectors) {
   const reads = [];
   const location = {href:'https://example.invalid/repository/?state=never-forward-this'};
   const context = vm.createContext({
-    ChartGraph, WikiSearch, WikiVectors, Identity, Ledger, crypto:webcrypto, TextEncoder, URL, location,
+    ChartGraph, WikiSearch, WikiVectors, Identity, Ledger, ReadNote, crypto:webcrypto, TextEncoder, URL, location,
     async fetch(url, options) {
       assert.equal(options.credentials,'omit');
       assert.equal(options.mode,'same-origin');
@@ -39,8 +39,92 @@ function browser(files = sample(), WikiVectors) {
     }
   });
   vm.runInContext(driver,context);
-  return {api:context.StaticPortal.api,reads};
+  return {api:context.StaticPortal.api,reads,checkedExtraction:context.StaticPortal.checkedExtraction};
 }
+
+function withMentions() {
+  const files=sample(), quote='No prior fracture.';
+  const source={resourceType:'DiagnosticReport',id:'r',status:'final',subject:{reference:pid},
+    effectiveDateTime:'2026-12-12',conclusion:quote};
+  files['0001.json'].push(source);
+  const model='nvidia/nemotron-3.5-lightning:free';
+  const digest=createHash('sha256').update(JSON.stringify([source,quote])).digest('hex');
+  const job={key:'DiagnosticReport/r',pid,digest,models:[model],
+    entries:[{start:0,end:quote.length,quote,focus:'fracture',assertion:'negated',
+      subject:'patient',category:'results',date:'2026-12-12',model}]};
+  files['index.json'].mentions=[job];
+  files['answers.json'][0][1]+=' negated';
+  return {files,source,job};
+}
+
+test('verified mentions become citable chart facts and searchable cross-chart evidence',async()=>{
+  const {files,job}=withMentions();
+  const {api}=browser(files);
+  const directory=await api('directory');
+  assert.doesNotMatch(JSON.stringify(directory),/negated|fracture/);
+  const graph=(await api('wiki',{pid})).localGraph;
+  const item=graph.facts.find(x=>x.ai);
+  assert.equal(item.source.key,job.key);
+  assert.equal(item.text,job.entries[0].quote);
+  assert.equal(item.source.body.slice(item.start,item.end),item.text);
+  assert.equal(item.model,job.models[0]);
+  assert.equal(item.assertion,'negated');
+  assert.equal((await api('wiki',{pid:'Patient/b'})).localGraph.facts.some(x=>x.ai),false);
+  for(const scope of [pid,null]) {
+    const hits=(await api('search',{pid:scope,question:'fracture'})).hits;
+    const hit=hits.find(h=>h.kind==='fact'&&h.evidence.some(e=>e.ai));
+    assert.equal(hit.pid,pid);
+    assert.equal(hit.evidence[0].source,job.key);
+    const data=AskView.build({hits},scope,'fracture');
+    assert.ok(data.evidence.some(x=>x.ai&&x.focus==='fracture'));
+  }
+});
+
+test('duplicate imports retain annotations, metadata edits discard them even with unchanged prose',async()=>{
+  const {files,source}=withMentions();
+  const {api}=browser(files);
+  const facts=async()=> (await api('wiki',{pid})).localGraph.facts.filter(x=>x.ai);
+  await api('ingest',{list:[source]});
+  assert.equal((await facts()).length,1);
+  await api('ingest',{list:[{...source,status:'amended'}]});
+  assert.equal((await facts()).length,0);
+  for(const scope of [pid,null]) {
+    const {hits}=await api('search',{pid:scope,question:'fracture'});
+    assert.equal(hits.some(h=>h.evidence.some(x=>x.ai)),false);
+  }
+});
+
+test('unmatched, duplicated or tampered annotations are skipped without losing the chart',async()=>{
+  for (const change of [
+    j=>{j.pid='Patient/b';},j=>{j.digest='a'.repeat(64);},j=>{j.key='Note/text';},
+    j=>{j.entries[0].quote='Fracture.';},j=>{j.entries[0].focus='ractur';},
+    j=>{j.entries[0].subject='unknown';},j=>{j.entries[0].assertion='fabricated';},
+    j=>{j.entries[0].model='unlisted';},j=>{j.entries[0].end--;},
+    (j,f)=>{f['index.json'].mentions.push(structuredClone(j));}
+  ]){
+    const {files,job}=withMentions();
+    change(job,files);
+    const {api}=browser(files);
+    const graph=(await api('wiki',{pid})).localGraph;
+    assert.ok(graph.nodes.has('DiagnosticReport/r'));
+    assert.equal(graph.facts.some(x=>x.ai),false);
+  }
+});
+
+test('the shared export validator drops extra fields, restricts attribution and reconstructs dates',()=>{
+  const {source,job}=withMentions();
+  const {checkedExtraction}=browser();
+  const input=job.entries[0];
+  input.privateField='never-publish';
+  input.date='1900-01-01';
+  job.models[0]=input.model='other/never-publish:free';
+  const checked=checkedExtraction(source,job);
+  assert.equal(checked.entries[0].date,source.effectiveDateTime);
+  assert.equal(checked.entries[0].model,'openrouter/free');
+  assert.doesNotMatch(JSON.stringify(checked),/never-publish|privateField|1900/);
+  job.models[0]=input.model='do not publish';
+  assert.equal(checkedExtraction(source,job),null);
+});
 
 test('lazy directory, chart switching and name filtering stay under the Pages base path', async () => {
   const {api,reads} = browser();

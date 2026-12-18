@@ -1,5 +1,7 @@
 # SQLite patient directory benchmark
 
+This benchmark measures the local research workspace’s directory. The SMART patient portal serves one authorized chart per tab. The [public cohort explorer](https://jhffmn82.github.io/clearleaf/research.html) uses a separate 625-chart aggregate snapshot.
+
 The local SQLite directory held **1,000,000 synthetic patient entries** in a test run on Windows x64 with Node.js 24.24.0 and SQLite 3.54.1. Of these, **2,000** included a visit and a note. The other 998,000 exercised only the directory and its name and ID indexes.
 
 ## Measured results

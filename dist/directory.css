@@ -48,4 +48,3 @@
 .workspace-tabs a[aria-current]{background:#0e5752;color:#fff;border-color:#0e5752}
 .workspace-tabs a:hover{box-shadow:0 0 0 2px #aad8cb}
 .workspace-tabs small{margin-left:auto;color:#476360}
-#job-kind{font:inherit;color:#214640;background:#fff;border:1px solid #b9d2cb;border-radius:9px;max-width:100%;padding:6px;margin:5px}

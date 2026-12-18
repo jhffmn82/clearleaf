@@ -1,5 +1,8 @@
 # Local stores, SQLite journals, exports and temporary test runs
 /data/
+*.dpapi
+*.dpapi.tmp
+*.requested
 /work/
 *.sqlite
 *.sqlite-*

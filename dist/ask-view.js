@@ -18,6 +18,24 @@
     const labels=`AI labels · subject ${x.subject||'unclear'} · assertion ${x.assertion||'unclear'} · focus “${x.focus}”`;
     return {...x,text:labels+'\nSource quote · '+x.text};
   }
+  // For an explicit single measurement and month, keep unrelated tests and
+  // other dates out of the model prompt. Keep the full ranking visible.
+  function relevant(entries,question){
+    const q=question.toLowerCase();
+    const names='january february march april may june july august september october november december'.split(' ');
+    if(/\b(compare|vs|versus|before|after|since|between|until|change|changed|trend|through|from|to|or|and|prior|earlier|later|previous|first|last)\b/.test(q))return entries;
+    const dates=q.match(/\b(?:19|20)\d\d(?:-\d\d(?:-\d\d)?)?\b/g)||[];
+    if(dates.length!==1)return entries;
+    const month=names.findIndex(x=>q.includes(x+' '+dates[0]));
+    const date=month<0?dates[0]:dates[0]+'-'+String(month+1).padStart(2,'0');
+    const dated=entries.filter(x=>x.date?.startsWith(date)||x.text.includes(date));
+    if(!dated.length)return [];
+    const exact=dated.filter(x=>{
+      const name=x.text.split(' — ')[0].trim().toLowerCase();
+      return x.kind==='Observation'&&name.length>3&&x.text.includes(' — ')&&q.includes(name);
+    });
+    return exact.length?exact:dated;
+  }
   function build(data,scope,question=''){
     const labels=new Map(),groups=new Map(),targets=[],byKey=new Map();
     const terms=new Set(tokens(question).filter(w=>w.length>1&&!filler.has(w)));
@@ -69,8 +87,9 @@
     const all=[...groups.values()].map(g=>[...g.values()]
       .filter(x=>!directEvidence||x.priority>=10)
       .sort((a,b)=>b.priority-a.priority)
-      .slice(0,scope===null?6:12).map(({target})=>context(target)));
-    const evidence=WikiAnswers.combine(all);
+      .slice(0,scope===null?6:20).map(({target})=>context(target)));
+    const combined=WikiAnswers.combine(all);
+    const evidence=scope?relevant(combined,question):combined;
     return {targets,evidence,list,scope,data,labels,directEvidence};
   }
   function cite(t,label,cl='inline'){
@@ -91,15 +110,16 @@
       }).join('')||Views.empty('No matching records in this selection.'));
   }
   function form(state,question,open=false){
-    if(!state.evidence.length)return '';
+    if(!state.evidence.length||state.scope==='')return '';
+    const saved=state.localModel||state.browserAI||state.keySaved===true&&!globalThis.Portal?.staticMode;
     const count=new Set(state.evidence.map(x=>x.patient)).size;
-    return `<section class="card askBox"><div class="heading"><h2>${icon('sparkle',21)}Ask AI</h2>${tag('OpenRouter · free')}</div>
-      <p>${e(question)}</p><small>${state.evidence.length} excerpts from ${count} chart${count===1?'':'s'}. ${state.directEvidence?'Answer excerpts match a search term. Related results are listed below.':'Check these ranked excerpts for relevance.'} Matches can be incomplete.</small>
-      <details id="review-answer" ${open?'open':''}><summary>Review ${state.evidence.length} source excerpts before sending</summary>
+    return `<section class="card askBox"><div class="heading"><h2>${icon('sparkle',21)}Ask AI</h2>${tag(state.localModel?'Local model · Qwen':'OpenRouter · free')}</div>
+      <p>${e(question)}</p><small>${state.evidence.length} excerpt${state.evidence.length===1?'':'s'} from ${count} chart${count===1?'':'s'}. ${state.directEvidence?'Answer excerpts match a search term. Related results are listed below.':'Check these ranked excerpts for relevance.'} Matches can be incomplete.</small>
+      <details id="review-answer" ${open?'open':''}><summary>Review ${state.evidence.length} source excerpt${state.evidence.length===1?'':'s'} before sending</summary>
       ${state.evidence.map((x,i)=>cite(x,entryContent(state.targets[x.index],[x.alias,x.name,x.kind].join(' · '),(i+1)+'. '),'entry fact')).join('')}
       </details>
-      <div id="generated"><form id="generate"><p class="muted">Synthetic data only. Generate sends the question, aliases, dates, source types, excerpts and any AI mention labels to OpenRouter and a free model provider. Names can occur in text. The key is used once.</p>
-      <div class="generateLine"><input type="password" aria-label="OpenRouter API key" placeholder="OpenRouter API key" autocomplete="off" required id="answer-key"><button class="primary">Generate answer</button></div>
+      <div id="generated"><form id="generate"><p class="muted">Synthetic data only. ${state.localModel?'Generate answer uses a model on this computer. It receives your question and dated excerpts and selects a single supporting source.':'Generate answer sends the question, aliases, dates, source types, excerpts and any AI mention labels to OpenRouter and a free model provider. Names can occur in text. '+(state.browserAI?'Clearleaf will use the key in this tab.':saved?'Your local server will use your saved OpenRouter key.':'The browser uses this key for one request and does not save it.')}</p>
+      <div class="generateLine">${saved?'':'<input type="password" aria-label="OpenRouter API key" placeholder="OpenRouter API key" autocomplete="off" spellcheck="false" required id="answer-key">'}<button class="primary">Generate answer</button></div>
       <div class="error" role="alert"></div></form></div></section>`;
   }
   function answer(state,claims){

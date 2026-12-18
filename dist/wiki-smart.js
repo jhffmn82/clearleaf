@@ -74,6 +74,7 @@
 
   const validId = id => typeof id === 'string' && /^[A-Za-z0-9.-]{1,64}$/.test(id) && id !== '.' && id !== '..';
   function matchesPatient(resource, id) {
+    if (globalThis.PatientScope && !PatientScope.matches(resource, id)) return false;
     // Two of these R4 resources use patient instead of subject.
     const field = ['AllergyIntolerance', 'Immunization'].includes(resource.resourceType) ? 'patient' : 'subject';
     const ref = resource[field]?.reference;
@@ -146,14 +147,14 @@
     const stateKey = sessionStorage.getItem(sessionKey);
     const client = await authorizedClient(stateKey);
     const id = client.patient?.id;
-    if (!validId(id)) throw Error('context');
+    if (!validId(id) || (client.state.tokenResponse.patient != null && client.state.tokenResponse.patient !== id)) throw Error('context');
     let patient;
     try {
       patient = await client.patient.read(requestOptions());
     } catch {
       throw Error('patient');
     }
-    if (patient?.resourceType !== 'Patient' || patient.id !== id) throw Error('context');
+    if (patient?.resourceType !== 'Patient' || patient.id !== id || (globalThis.PatientScope && !PatientScope.matches(patient, id))) throw Error('context');
 
     // Limit concurrency and preserve schema order independently of response timing.
     const results = [];

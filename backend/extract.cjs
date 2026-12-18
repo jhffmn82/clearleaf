@@ -17,9 +17,12 @@ CREATE INDEX IF NOT EXISTS jobs_status ON extraction(active,state,count);
 const digest=(raw,body)=>createHash('sha256').update(JSON.stringify([raw,body])).digest('hex');
 const stamp="datetime('now')";
 class Extraction {
+  #queue=new Map();
+  #imports=[];
   constructor(store){
     this.store=store;
     this.active=false;
+    this.stopping=false;
     this.closed=false;
     store.db.exec(schema);
   }
@@ -41,7 +44,8 @@ class Extraction {
     store.transaction(()=>{
       const migrated=this.query("SELECT 1 FROM metadata WHERE key='prose-v1'").get();
       const dirty=migrated?this.query("SELECT DISTINCT pid FROM extraction WHERE active=1 AND state='running'").all():this.query('SELECT DISTINCT pid FROM resource').all();
-      this.query("UPDATE extraction SET state='failed',error='Interrupted. Select this record to retry.' WHERE state='running'").run();
+      this.query(`UPDATE extraction SET state='failed',error='Interrupted. Retry to resume.'
+        WHERE state='running' OR (state='failed' AND error='Interrupted. Select this record to retry.')`).run();
       for(const {pid} of dirty){
         const rows=store.rows(pid);
         if(!migrated)for(const row of rows)this.stage(row,pid);
@@ -70,8 +74,18 @@ class Extraction {
     const more=items.length>30;
     if(more)items.pop();
     for(const item of items)item.models=JSON.parse(item.models);
-    const kinds=this.query("SELECT substr(key,1,instr(key,'/')-1) AS kind,count(*) AS n FROM extraction WHERE active=1 GROUP BY 1 ORDER BY 1").all();
-    return {items,kinds,counts:this.stats().extractions,next:more?items.at(-1).id:0,active:this.active};
+    // Summarize the entire matching scope, independently of the page cursor.
+    const groups=this.query(`SELECT substr(key,1,instr(key,'/')-1) AS kind,count(*) AS n,
+      sum(state IN ('pending','failed')) AS eligible,max(id) AS through
+      FROM extraction WHERE active=1 GROUP BY 1 ORDER BY 1`).all();
+    let eligible=0,through=0;
+    for(const group of groups)if(!kind||kind===group.kind){
+      eligible+=group.eligible;
+      through=Math.max(through,group.through);
+    }
+    const kinds=groups.map(({kind,n})=>({kind,n}));
+    return {items,kinds,counts:this.stats().extractions,next:more?items.at(-1).id:0,
+      active:this.active,stopping:this.stopping,eligible,through};
   }
   eligible(keys){
     return keys.flatMap(key=>{
@@ -79,15 +93,62 @@ class Extraction {
       return job?[job.id]:[];
     });
   }
+  checkStart(key,append=false){
+    if(this.closed||(this.active&&!append))throw Error('busy');
+    if(typeof key!=='string'||!key.trim()||key.length>1024||/\s/.test(key.trim()))throw Error('request');
+  }
+  selected(ids){
+    if(!Array.isArray(ids)||!ids.every(x=>Number.isSafeInteger(x)&&x>0))throw Error('request');
+    const ready=this.query("SELECT 1 FROM extraction WHERE active=1 AND id=? AND state IN ('pending','failed')");
+    return [...new Set(ids)].filter(id=>!this.#queue.has(id)&&ready.get(id));
+  }
   start(ids,key){
-    if(this.active||this.closed)throw Error('busy');
-    if(!Array.isArray(ids)||!ids.length||ids.length>10000||!ids.every(x=>Number.isSafeInteger(x)&&x>0)
-      ||typeof key!=='string'||!key.trim()||key.length>1024||/\s/.test(key.trim()))throw Error('request');
-    const jobs=[...new Set(ids)].filter(id=>this.query("SELECT 1 FROM extraction WHERE active=1 AND id=? AND state IN ('pending','failed')").get(id));
+    this.checkStart(key);
+    if(!ids?.length||ids.length>10000)throw Error('request');
+    return this.#launch(this.selected(ids),key);
+  }
+  // Imports can join a run. A backlog trigger only calls this while idle.
+  enqueue(ids,key){
+    if(this.closed||this.stopping||!ids?.length)return {accepted:0};
+    this.checkStart(key,true);
+    const jobs=this.selected(ids);
+    return jobs.length?this.#launch(jobs,key):{accepted:0};
+  }
+  startAll({kind='',through,expected,key}){
+    this.checkStart(key);
+    if(typeof kind!=='string'||!/^[A-Za-z]{0,60}$/.test(kind)||!Number.isSafeInteger(through)||through<1
+      ||!Number.isSafeInteger(expected)||expected<1)throw Error('request');
+    // Snapshot only IDs through the confirmed boundary. Separate, authorized
+    // imports may enqueue their own IDs. run() rechecks each source version.
+    const selection=this.query(`SELECT id FROM extraction WHERE active=1 AND id<=?
+      AND state IN ('pending','failed') AND (?='' OR key GLOB ?) ORDER BY id`);
+    const jobs=Array.from(selection.iterate(through,kind,kind+'/*'),r=>r.id);
+    if(jobs.length!==expected)throw Error('stale');
+    return this.#launch(jobs,key);
+  }
+  #launch(jobs,key){
     if(!jobs.length)throw Error('stale');
-    this.active=true;
-    this.done=this.run(jobs,key.trim()).catch(()=>{}).finally(()=>{this.active=false;});
+    // Keep attempted IDs until the run ends so reimports cannot retry a
+    // failure mid-run or transfer it twice.
+    const credential=key.trim();
+    for(const id of jobs){
+      this.#queue.set(id,credential);
+      if(this.active)this.#imports.push(id);
+    }
+    if(!this.active){
+      this.active=true;
+      this.done=this.run(jobs).catch(()=>{}).finally(()=>{
+        this.#queue.clear();
+        this.#imports.length=0;
+        this.active=false;
+        this.stopping=false;
+      });
+    }
     return {accepted:jobs.length};
+  }
+  stop(){
+    this.stopping=this.active;
+    return {stopping:this.stopping};
   }
   reindex(job){
     if(job.pid)this.store.index(job.pid,this.store.rows(job.pid));
@@ -96,9 +157,14 @@ class Extraction {
       if(row)this.store.index('',[JSON.parse(row.snapshot)],job.key);
     }
   }
-  async run(ids,key){
-    for(const id of ids){
-      if(this.closed)return;
+  async run(backlog){
+    // Finish the current note, then take new imports in arrival order before
+    // resuming the backlog. Cursors avoid shifting a large queue on each job.
+    let next=0,incoming=0;
+    while(next<backlog.length||incoming<this.#imports.length){
+      if(this.closed||this.stopping)return;
+      const id=incoming<this.#imports.length?this.#imports[incoming++]:backlog[next++];
+      const key=this.#queue.get(id);
       const job=this.query(`SELECT e.*,r.snapshot FROM extraction e JOIN resource r USING(key)
         WHERE e.id=? AND e.active=1 AND e.state IN ('pending','failed')`).get(id);
       if(!job)continue;
@@ -109,7 +175,7 @@ class Extraction {
       if(!locked.changes)continue;
       let requests=0;
       try{
-        const out=await ReadNote.process(n.body,n.date,key);
+        const out=this.localModel?await require('./local-model.cjs').extract(n.body,n.date):await ReadNote.process(n.body,n.date,key);
         if(this.closed)return;
         requests=out.requests;
         const valid=ReadNote.validate(n.body,n.date,out.entries);

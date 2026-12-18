@@ -103,18 +103,18 @@
     return [...bundles.values()].slice(0, limit);
   }
 
-  function retrieve(question, records, vectorScores, limit = 19) {
+  function retrieve(question, records, vectorScores, limit = 19, candidates = HITS) {
     const query = words(question);
     if (!query.length || !records.length || !(limit > 0)) return [];
     const lexical = bm25(query, records);
-    const matches = ranked(lexical.keys(), lexical).slice(0, HITS);
+    const matches = ranked(lexical.keys(), lexical).slice(0, candidates);
     const pool = new Map(), via = new Map();
     const semantic = vectorScores?.length === records.length &&
       records.every((_, i) => Number.isFinite(vectorScores[i]));
     const similarity = new Map();
     if (semantic) {
       records.forEach((r, i) => similarity.set(r, vectorScores[i]));
-      ranked(records, similarity).slice(0, HITS).forEach((r, i) => {
+      ranked(records, similarity).slice(0, candidates).forEach((r, i) => {
         pool.set(r, 1 / (RRF_K + i + 1));
         via.set(r, 'Semantic');
       });
@@ -132,9 +132,9 @@
     return pack(pool, via, limit);
   }
 
-  function rank(question,records,scores){
+  function rank(question,records,scores,limit=19,candidates=HITS){
     const terms=question.replace(/\b(how|has|my|the|was|is|does|did|are|do|a|an|and|this|what|when|where|that|i|me|have|there|were|please|show|for|of|in|to)\b/gi,' ').trim()||question;
-    return {packets:retrieve(terms,records,scores,19),direct:new Set(keyword(terms,records))};
+    return {packets:retrieve(terms,records,scores,limit,candidates),direct:new Set(keyword(terms,records))};
   }
   globalThis.WikiSearch = Object.freeze({ keyword, retrieve, rank });
 })();

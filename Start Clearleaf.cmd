@@ -16,8 +16,8 @@ if errorlevel 1 (
 if not defined CLEARLEAF_PYTHON if exist "%~dp0.venv\Scripts\python.exe" set "CLEARLEAF_PYTHON=%~dp0.venv\Scripts\python.exe"
 if not defined PORT set "PORT=4176"
 echo Open http://127.0.0.1:%PORT%/ after the server starts. Keep this window open.
-echo Use fictional records only. Demo imports are saved on this computer.
-echo Allow time for indexing before opening a new chart. Press Ctrl+C to stop.
+echo Connect a synthetic sandbox patient. This server has no directory or bulk import.
+echo Press Ctrl+C to stop.
 node serve.cjs
 if errorlevel 1 (
   echo See README.md for setup and troubleshooting.

@@ -1,6 +1,8 @@
 # When the lab report arrives first
 
-Use a fresh demo workspace. Disconnect from SMART first if necessary. All four files are fictional. Start each import on **Patients** with **Add records**. Import one file at a time so you can check what changed. Clearleaf reads the patient ID from the source. You do not choose a patient at intake.
+These fictional files are for the [local research workspace](../README.md#local-research-workspace). Run `node serve.cjs --workspace`, open [the demo charts](http://127.0.0.1:4177/) and use a fresh demo workspace. The SMART portal has no file intake. For each file, choose **Patients → Add records**, then **FHIR JSON** for the first three files or **Document** for the last. Import them one at a time. The patient ID determines the destination.
+
+To keep this exercise local, use a workspace with no saved OpenRouter key and leave all key fields blank. With a saved key, importing eligible prose, including an unassigned note, can send it to OpenRouter and its providers automatically.
 
 1. Import [01-report.json](01-report.json). Select **Open chart** for **Maya Sullivan** and open **Documents**. The **October LDL report** references `Patient/maya`. Its encounter is unresolved and the result has yet to arrive.
 2. Return to **Patients** and import [02-visit-and-result.json](02-visit-and-result.json). In Maya’s **Encounters**, find **October lab visit** on October 7, 2026. The earlier report now links to the visit and shows **138 mg/dL** under **Linked results**.

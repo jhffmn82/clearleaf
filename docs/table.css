@@ -1,0 +1,13 @@
+.suggested{display:flex;flex-wrap:wrap;gap:8px 20px;margin:-8px 0 20px}
+.suggested button{text-align:left;font-weight:600}
+.my-evidence{width:100%;border-collapse:collapse;text-align:left;font-size:14px;line-height:1.55}
+.my-evidence th{font-size:12px;color:#436560;background:#f1f8f5}
+.my-evidence td,.my-evidence th{vertical-align:top;padding:14px;border-bottom:1px solid #dce8e3}
+.my-evidence td:first-child,.my-evidence td:nth-child(2){min-width:112px;font-size:13px}
+.my-evidence td:nth-child(3){min-width:270px;white-space:pre-wrap;max-width:48ch}
+.my-evidence button{display:block;text-align:left;white-space:normal}
+.row-scroll{max-width:100%;overflow:auto}
+#patient-table .heading{margin-top:15px;flex-wrap:wrap}
+#patient-table #row-filter{padding:10px 12px;border:1px solid #cfe0da;border-radius:10px;width:100%}
+.welcome-links{display:flex;gap:20px;flex-wrap:wrap;align-items:center}.welcome-links a{color:#096554;font-weight:bold}
+@media(max-width:660px){.suggested{margin-top:0;gap:6px}.my-evidence td,.my-evidence th{padding:10px 8px}}

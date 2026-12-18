@@ -99,3 +99,126 @@ test('rejects changes to a signed measurement or its units',async t=>{
   for(text of ['Difference 3 mmol/L.', 'Difference -3 mg/dL.', 'Difference 3 mg/dL.'])await assert.rejects(ask(rows));
   text='Difference -3 mmol/L.';assert.equal((await ask(rows))[0].text,text);
 });
+
+const {askSaved} = require('../backend/ask-saved.cjs');
+const patient='Patient/local-id-never-send';
+const reviewed=evidence.map(({date,kind,text})=>({date,kind,text,alias:'P1'}));
+const targets=evidence.map((x,index)=>({...x,index,patient,name:'name-never-send',alias:'P1'}));
+const approved={scope:'chart',question,evidence:reviewed};
+
+test('the browser submits only reviewed excerpts and never receives the server credential',async t=>{
+  const requests=[];
+  let reads=0;
+  const credentials={async read(){reads++;return apiKey;}};
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    requests.push(url);
+    assert.doesNotMatch(opts.body,/never-send|unit-test-only-key|"target"/);
+    if(url==='/api/ask-saved'){
+      assert.equal(opts.method,'POST');
+      assert.equal(opts.redirect,'error');
+      assert.equal(opts.credentials,'omit');
+      assert.equal(new Headers(opts.headers).has('authorization'),false);
+      assert.deepEqual(JSON.parse(opts.body),approved);
+      const result=await askSaved(JSON.parse(opts.body),credentials);
+      assert.deepEqual(result,{claims:[claim]});
+      return Response.json(result);
+    }
+    assert.equal(url,'https://openrouter.ai/api/v1/chat/completions');
+    assert.equal(opts.headers.Authorization,'Bearer '+apiKey);
+    const {model,messages}=JSON.parse(opts.body);
+    assert.equal(model,'openrouter/free');
+    assert.deepEqual(JSON.parse(messages[1].content),{
+      question,evidence:reviewed.map((r,i)=>({...r,number:i+1}))
+    });
+    return reply(JSON.stringify({claims:[claim],ignored:apiKey}));
+  });
+  assert.deepEqual(await WikiAnswers.askSaved(question,targets,patient),[claim]);
+  assert.deepEqual(requests,['/api/ask-saved','https://openrouter.ai/api/v1/chat/completions']);
+  assert.equal(reads,1);
+});
+
+test('malformed, unbounded, out-of-scope or parameterized relay requests never read a key',async t=>{
+  let reads=0;
+  const credentials={async read(){reads++;return apiKey;}};
+  const mock=t.mock.method(globalThis,'fetch',async()=>{throw Error('Unexpected request');});
+  for(const part of [
+    {scope:''},{scope:'library'},{scope:patient},{question:' '},{question:'x'.repeat(4097)},
+    {url:'https://example.invalid/'},{model:'custom'},{key:apiKey},{messages:[]},
+    {evidence:[]},{evidence:[null]},{evidence:[targets[0]]},
+    ...[{alias:'P2'},{alias:patient},{kind:{}},{date:'2026-12-01 extra'},{text:[]},{text:' '},
+      {text:'x'.repeat(4097)},{patient}].map(x=>({evidence:[{...reviewed[0],...x}]})),
+    {evidence:Array(21).fill(reviewed[0])},
+    {scope:'directory',evidence:Array(7).fill(reviewed[0])},
+    {evidence:Array(9).fill({...reviewed[0],text:'x'.repeat(3000)})}
+  ]) await assert.rejects(askSaved({...approved,...part},credentials),/^Error: request$/);
+  assert.equal(reads,0);
+  assert.equal(mock.mock.callCount(),0);
+});
+
+test('saved responses preserve alias boundaries and suppress malformed claims and sensitive failures',async t=>{
+  const multi={...approved,scope:'directory',evidence:[reviewed[0],{...reviewed[1],alias:'P2'}]};
+  let content;
+  const mock=t.mock.method(globalThis,'fetch',async()=>reply(JSON.stringify({claims:content})));
+  for(const read of [async()=>'',async()=>{throw Error(apiKey);}]){
+    await assert.rejects(askSaved(multi,{read}),/^Error: credentials$/);
+  }
+  assert.equal(mock.mock.callCount(),0);
+  const credentials={read:async()=>apiKey};
+  content=[claim,{text:'LDL was 139 mg/dL.',sources:[2]}];
+  assert.deepEqual(await askSaved(multi,credentials),{claims:content});
+  for(content of [[{...claim,sources:[1,2]}],[{...claim,sources:[3]}],
+    [{...claim,text:'LDL was 999 mg/dL.'}],[{...claim,text:apiKey}]]){
+    await assert.rejects(askSaved(multi,credentials),/^Error: answer$/);
+  }
+  mock.mock.mockImplementationOnce(async()=>{throw Error(apiKey);});
+  await assert.rejects(askSaved(multi,credentials),/^Error: answer$/);
+  mock.mock.mockImplementationOnce(async()=>Response.json({error:apiKey},{status:401}));
+  await assert.rejects(WikiAnswers.askSaved(question,targets,patient),err=>!String(err).includes(apiKey));
+});
+
+test('browser validates saved answer citations and excludes Library and mismatched chart rows',async t=>{
+  const mock=t.mock.method(globalThis,'fetch',async()=>Response.json({claims:[{...claim,sources:[0]}]}));
+  await assert.rejects(WikiAnswers.askSaved(question,targets,''));
+  await assert.rejects(WikiAnswers.askSaved(question,targets,'Patient/other'));
+  await assert.rejects(WikiAnswers.askSaved(question,[targets[0],{...targets[1],patient:'Patient/other'}],null));
+  assert.equal(mock.mock.callCount(),0);
+  await assert.rejects(WikiAnswers.askSaved(question,targets,patient),/citation/);
+  assert.equal(mock.mock.callCount(),1);
+});
+
+test('only locally configured answer forms use saved credentials and rendering sends nothing',async t=>{
+  for(const file of ['wiki-text','ledger','measurements','graph','icons','views','ask-view'])require('../dist/'+file+'.js');
+  const prior=globalThis.Portal;
+  t.after(()=>{if(prior)globalThis.Portal=prior;else delete globalThis.Portal;});
+  const mock=t.mock.method(globalThis,'fetch',async()=>{throw Error('Unexpected request');});
+  const state={scope:patient,evidence:targets,targets};
+  globalThis.Portal={staticMode:false};
+  assert.match(AskView.form(state,question),/id="answer-key"/);
+  state.keySaved=true;
+  const form=AskView.form(state,question);
+  assert.match(form,/saved OpenRouter key/);
+  assert.match(form,/Generate answer/);
+  assert.doesNotMatch(form,/answer-key|type="password"|unit-test-only-key/);
+  assert.equal(AskView.form({...state,scope:''},question),'');
+  globalThis.Portal.staticMode=true;
+  assert.match(AskView.form(state,question),/id="answer-key"/);
+  await assert.rejects(WikiAnswers.askSaved(question,targets,patient));
+  assert.equal(mock.mock.callCount(),0);
+});
+
+test('a single dated test narrows the model preview without hiding ranked sources or moving citations',()=>{
+  for(const file of ['wiki-text','ledger','measurements','graph','icons','views','ask-view'])require('../dist/'+file+'.js');
+  function hit(id,name,date,value){
+    return {pid:patient,kind:'fact',evidence:[{source:'Observation/'+id,id,kind:'Observation',date,
+      text:name+' — '+value+' mg/dL'}]};
+  }
+  const data={hits:[hit('a','Total Cholesterol','2018-10-23',201),hit('b','HDL Cholesterol','2018-11-23',56),
+    hit('c','Total Cholesterol','2018-11-23',173.81)]};
+  const ask=q=>AskView.build(data,patient,q);
+  const state=ask('What was my total cholesterol in November 2018?');
+  assert.equal(state.list.length,3);
+  assert.deepEqual(state.evidence.map(x=>state.targets[x.index].source),['Observation/c']);
+  assert.equal(ask('What was my total cholesterol in December 2018?').evidence.length,0);
+  assert.equal(ask('Compare total cholesterol in October and November 2018').evidence.length,3);
+  assert.equal(ask('Total cholesterol on 2018-11-23').evidence[0].id,'c');
+});

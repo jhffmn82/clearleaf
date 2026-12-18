@@ -62,24 +62,38 @@ function fact(f,sub=true) {
 function side(s,g) {
   const p=s.patient;
   function nav(id,count) {
-    return button('go',icon(icons[id],18)+titles[id]+(count!=null?`<span>${count}</span>`:''),'nav '+(s.page===id?'chosen':''),id);
+    return button('go',icon(icons[id],18)+titles[id]+(count!=null?`<span>${count}</span>`:''),'nav '+(s.page===id?'chosen':''),id,s.page===id?'aria-current="page"':'');
   }
   const inside=!['patients','about','library'].includes(s.page)&&!!p;
   const whole=(id,symbol,label,count='')=>button('go',icon(symbol,18)+label+(count!==''?`<span>${count}</span>`:''),'nav '+(s.page===id?'chosen':''),id);
+  if(s.smart)return `<aside class="patient-side" aria-label="My chart navigation">
+    <div class="brand"><i class="leaf"></i>Clearleaf</div>
+    <nav class="sidescroll" aria-label="My chart">
+      <div class="patient-person"><span class="avatar" aria-hidden="true">${e(initial(p))}</span>
+        <span class="stretch"><small>My chart</small><strong>${e(name(p))}</strong></span>
+      </div>
+      ${nav('overview')}${nav('encounters',g.visits.length)}${nav('documents',g.docs.length)}${nav('sources',g.sources.length)}
+      ${whole('table','grid','Evidence table')}
+      <h4>Categories</h4>${Object.keys(categories).map(k=>nav(k,g.buckets[k].length)).join('')}
+    </nav>
+    <div class="sidefoot">${whole('about','info','About')}
+      ${button('sync',icon('history')+(s.syncing?'Checking…':'Refresh records'),'nav','',s.syncing?'disabled':'')}
+      ${button('settings',icon('settings')+'Data & settings','nav')}
+    </div></aside>`;
   return `<aside><div class="brand"><i class="leaf"></i>Clearleaf</div>
   <div class="sidescroll">
-    <h4>Portal</h4>${whole('patients','user','Patients',s.smart?1:s.stats?.patients??'')}
-    ${!s.smart?whole('library','folder','Library',s.stats?.library??''):''}
-    ${whole('about','info','About')}
-    ${inside?`<h4>Patient wiki</h4>${button('go',`<span class="avatar">${e(initial(p))}</span><span class="stretch"><strong>${e(name(p))}</strong><small>All patients</small></span>${icon('down',16)}`,'picker','patients')}
+    <h4>Local research</h4>${whole('patients','user','Patients',s.stats?.patients??'')}
+    ${whole('library','folder','Library',s.stats?.library??'')}
+    ${whole('about','info','Workspace status')}
+    ${inside?`<h4>Selected chart</h4>${button('go',`<span class="avatar">${e(initial(p))}</span><span class="stretch"><strong>${e(name(p))}</strong><small>All patients</small></span>${icon('down',16)}`,'picker','patients')}
       ${nav('overview')}${nav('encounters',s.chart.visits.length)}${nav('documents',s.chart.docs.length)}${nav('sources',g.sources.length)}
       <h4>Categories</h4>${Object.keys(categories).map(k=>nav(k,s.chart.buckets[k].length)).join('')}`:''}
   </div>
-  <div class="sidefoot">${s.smart?button('sync',icon('history')+(s.syncing?'Checking…':'Refresh records'),'nav'):button('connect',icon('connect')+'Connect SMART','nav connect')}
+  <div class="sidefoot"><a href="./research.html" class="nav" target="_blank" rel="noopener noreferrer">${icon('grid',18)}Cohort explorer</a>
   ${button('settings',icon('settings')+'Data & settings','nav')}</div></aside>`;
 }
 function searchTools(s,lib=false,overview=false){
-  const prompt=lib?'Search the unassigned library':'Search or ask about this patient';
+  const prompt=s.smart?'Search or ask about my chart':lib?'Search the unassigned library':'Search or ask about this patient';
   return `<form id="search" role="search"><label>${icon('search',20)}<input name="query" maxlength="1200" autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…" value="${e(s.query)}"></label>
     ${s.query?button('clear',icon('close',17),'mini','','aria-label="Clear search"'):'<kbd>Ctrl K</kbd>'}<button class="mini ask" aria-label="Run search">${icon('arrow',18)}</button></form>
     ${lib?'':button('ask',icon('sparkle',16)+'Ask AI',overview?'primary':'outline')}`;
@@ -87,13 +101,23 @@ function searchTools(s,lib=false,overview=false){
 function header(s){
   const lib=s.page==='library',root=['patients','about'].includes(s.page);
   const overview=s.page==='overview'&&!s.query;
+  if(s.smart){
+    const search=!overview&&(s.page!=='about'||s.query);
+    const page=s.query?'Search results':s.page==='about'?'About':s.page==='table'?'Evidence table':titles[s.page]||'Facts and mentions';
+    return `<header class="patient-header${search?' with-search':''}">
+      ${button('menu',icon('menu'),'mini menu','','aria-label="Open navigation"')}
+      <div class="crumb">${button('go','My chart','inline','overview')}<span>${icon('next',14)}${e(page)}</span></div>
+      ${search?`<div class="patient-tools">${searchTools(s)}</div>`:''}
+      ${button('settings','<i class="dot"></i>SMART sandbox','live')}
+      ${button('leave',icon('exit',16)+'Sign out','outline sign-out')}
+    </header>`;
+  }
   return `<header>${button('menu',icon('menu'),'mini menu','','aria-label="Open navigation"')}
-    ${root||overview?`<div class="crumb">${button('go','Patients','inline','patients')} ${icon('next',14)} ${overview?'Overview':s.page==='about'?'About':s.query?'Search results':'Directory'}</div>`:`
+    ${root||overview?`<div class="crumb">${button('go','Patients','inline','patients')} ${icon('next',14)} ${overview?'Overview':s.page==='about'?'Workspace status':s.query?'Search results':'Directory'}</div>`:`
     ${button('go',icon('back',15)+'Patients','inline allpatients','patients')}
     ${searchTools(s,lib)}`}
     <div class="stretch"></div>
-    ${button('settings',`<i class="dot"></i>${s.smart?'SMART sandbox':'Synthetic data'}`,'live')}
-    ${root&&!s.smart?button('connect',icon('connect',17)+'Connect SMART','outline'):''}</header>`;
+    ${button('settings','<i class="dot"></i>Synthetic data','live')}</header>`;
 }
 function hero(g){
   const n=g.patient,p=n.r;
@@ -309,14 +333,36 @@ function article(s,g) {
   const trend=id==='results'?trendCard(g.trends[s.series]||g.trends[0],g.trends):'';
   return start+trend+`<section class="card list">${list.length?list.map(x=>x.source?fact(x):doc(x)).join(''):empty(id==='library'?'The library is empty. Add records without a patient ID from Patients.':'No matching records available. Missing information cannot rule anything out.')}</section>`;
 }
+function workspaceStatus(s){
+  return `<section class="about-page">
+    <div class="intro"><span class="eyebrow">Local research · ${s.stats?.workspace==='synthea'?'Synthea':'Demo charts'}</span>
+      <h1>Workspace status</h1><p>Manage synthetic imports, note extraction and search indexing for this database. Records persist on this computer. The patient portal uses separate storage.</p></div>
+    <div id="about-metrics"></div>
+    <section class="card"><h2>Choose a research tool</h2>
+      <p>Use <b>Ask all patients</b> on Patients to retrieve ranked sources from this workspace. Check each citation against the original chart. Library records stay outside patient searches. Ranked matches can miss patients.</p>
+      <p>For aggregate queries, open the <a href="./research.html" target="_blank" rel="noopener noreferrer">cohort explorer</a>. Its fixed snapshot covers 625 fictional charts. New workspace imports do not change the published counts.</p>
+    </section></section>`;
+}
 function main(s,g){
+  if(s.smart){
+    // A stale workspace route must never render the directory or Library
+    // inside a patient session. Derive the displayed identity from this graph.
+    if(!g?.patient||(s.pid&&g.patient.key!==s.pid)){
+      return `<main class="launch"><div class="card" role="alert"><h1>Chart unavailable</h1>
+        <p>Sign out and reconnect to the sandbox to open your chart.</p>${button('leave','Sign out','outline')}</div></main>`;
+    }
+    const allowed=['overview','encounters','documents','sources','all','about','table',...Object.keys(categories)];
+    const known=allowed.includes(s.page);
+    s={...s,page:known?s.page:'overview',query:known?s.query:'',chart:g,patient:g.patient.r};
+  }
   const issues=s.coverage?.filter(i=>i.status!=='ok')||[];
   const provisional=g?.provisional&&!s.smart&&!['patients','library','about'].includes(s.page);
   return side(s,g)+`<div class="workspace">${header(s)}<main>
     ${provisional?`<div class="source-note indexing" role="status">${icon('clock',20)}<span class="stretch"><strong>Indexing this chart</strong>You can review the records now. Search may miss recent changes while indexing continues.</span>${button('check-index','Check status','inline')}</div>`:''}
-    ${s.failure?`<div class="warning">Refresh failed. This chart shows the previous snapshot. ${button('leave','Return to demo','inline')}</div>`:''}
+    ${s.smart?'<div id="patient-progress" role="status" aria-live="polite" aria-atomic="true"></div>':''}
+    ${s.failure?`<div class="warning">Refresh failed. This chart shows the previous snapshot. ${s.smart?button('sync','Retry refresh','inline'):button('go','Return to directory','inline','patients')}</div>`:''}
     ${issues.length?`<div class="warning">Some record types were unavailable or incomplete. ${button('settings','Check coverage','inline')}</div>`:''}
-    ${s.query?'<div id="matches"></div>':s.page==='patients'?Directory.html(s):s.page==='about'?About.html(s):article(s,g)}
+    ${s.query?'<div id="matches"></div>':s.smart&&s.page==='table'?'<div id="patient-table"></div>':s.page==='patients'?Directory.html(s):s.page==='about'?(s.smart?About.html(s):workspaceStatus(s)):article(s,g)}
     <footer>${icon('shield',15)} Synthetic data only. Records may be incomplete. For demonstration use.</footer>
     </main></div>`;
 }
@@ -335,7 +381,7 @@ function markedJSON(value,paths,path='',depth=0) {
   }else out=e(JSON.stringify(value));
   return mark?'<mark>'+out+'</mark>':out;
 }
-function evidence(n,entry,vi,span) {
+function evidence(n,entry,vi,span,smart=false) {
   const row=n.row, index=vi??row.current;
   if(!row.versions[index])return empty('This source version is unavailable. Run the search again.');
   const r=row.versions[index].raw, d=describe(r);
@@ -372,7 +418,7 @@ function evidence(n,entry,vi,span) {
     ${d.inactive||!active?'<div class="warning">This version is excluded from current facts.</div>':''}
     ${active && !['Patient','Encounter'].includes(n.type)?`<div class="relation">${e(status(n))}
       ${n.visits.map(v=>button('visit','Open encounter '+icon('next',14),'inline',v.key)).join('')}
-      ${!ChartGraph.declared(r)&&!n.priorPatient?button('assign',icon('link',15)+(n.owner?'Change link':'Link to patient'),'inline',n.key):''}</div>`:''}
+      ${!smart&&!ChartGraph.declared(r)&&!n.priorPatient?button('assign',icon('link',15)+(n.owner?'Change link':'Link to patient'),'inline',n.key):''}</div>`:''}
     ${active?extraction(n):''}
     ${stale?'<div class="warning">This citation could not be verified against the selected source version. Run the search again.</div>':''}
     ${detail}
@@ -400,7 +446,7 @@ function visitPanel(v) {
    <h3>Entries from this encounter</h3>${facts.map(f=>fact(f)).join('')||empty('No linked entries yet.')}`;
 }
 function results(s,g,scores,mode) {
-  const lib=s.page==='library';
+  const lib=!s.smart&&s.page==='library';
   // Send the original question to the encoder. Keep conversational filler
   // out of the keyword ranking so "has" alone cannot pull in an unrelated note.
   const {packets,direct}=WikiSearch.rank(s.query,g.records,scores);

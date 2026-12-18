@@ -5,49 +5,71 @@
 
   const diagrams = {
     build: {
-      label: 'Ingestion and publication',
-      description: 'Notes become searchable passages. A model can extract quoted facts. Structured fields supply facts directly. The patient graph and search index support the portal.',
+      label: 'A read-only SMART connection',
+      description: 'The patient starts in Clearleaf. The sandbox authorizes a single patient. The browser exchanges the code with PKCE, reads the Patient and related records, and checks ownership before opening the chart.',
       code: `flowchart LR
-  N("Note text") --> P("Passages")
-  N -. "AI extraction" .-> Q("Checked quotes")
-  F("FHIR fields") --> S("Structured facts")
-  P --> G("Patient graph")
-  Q --> G
-  S --> G
-  G --> I("Local index")
-  I --> W("Patient portal")
-  class N,F source
-  class Q optional
-  class G,W focus`
+  A("Connect") --> B("SMART discovery")
+  B --> C("Patient approval")
+  C -->|code| D("Token exchange")
+  D --> E("Read Patient")
+  D --> F("Search 13 types")
+  E --> G("Check ownership")
+  F --> G
+  G --> H("One chart")
+  class A,B source
+  class G,H focus
+  class E,F evidence`
     },
     visit: {
-      label: 'A visit and its supporting evidence',
-      description: 'In the demo, the August visit precedes the December visit. The December visit links both the review note and the lipid panel. The note contains the quoted sentence and the panel links the LDL measurement.',
+      label: 'How different sources can describe one visit',
+      description: 'In this fictional example, a visit has a report and a note. The report links to a measurement with a value and unit. The note supports a quoted passage. Both lead back to their original fields.',
       code: `flowchart LR
-  A("August visit") <-->|next / previous| D("December visit")
-  D --> N("Review note")
-  D --> R("Lipid panel")
-  N -->|passage| Q("Original sentence")
-  R -->|result| V("LDL 133 mg/dL")
-  class D focus
+  V("Visit") --> R("Lab report")
+  V --> N("Visit note")
+  R -->|result| O("Observation")
+  O --> F("Value and unit")
+  N --> T("Readable text")
+  T --> Q("Quoted passage")
+  T -. "Optional AI" .-> M("Checked mention")
+  class V focus
   class N,R source
-  class Q,V evidence`
+  class F,Q evidence
+  class M optional`
     },
     ask: {
-      label: 'Retrieval and optional answer generation',
-      description: 'A question searches by keywords and meaning. Ranking and graph links bring related material into a preview. Open sources locally or authorize an AI answer and follow its citations.',
+      label: 'Patient search and optional answer generation',
+      description: 'Search combines keyword and semantic ranks and follows chart links. Up to twenty sources support an evidence preview. Open the originals directly or request an optional answer with citations.',
       code: `flowchart LR
-  Q("Question") --> K("Keywords")
-  Q --> V("Meaning")
-  K --> R("Fuse ranks")
-  V --> R
+  Q("My question") --> K("Keyword rank")
+  Q --> B("BGE similarity")
+  K --> R("Combine ranks")
+  B --> R
   R --> G("Follow links")
-  G --> P("Review evidence")
-  P --> S("Open sources")
-  P -. "Authorize" .-> A("Cited AI answer")
+  G --> P("Up to 20 sources")
+  P --> C("Check originals")
+  P -. "Generate answer" .-> A("Cited AI draft")
+  A --> C
   class Q source
   class P focus
-  class S evidence
+  class C evidence
+  class A optional`
+    },
+    cohort: {
+      label: 'A separate research dataset',
+      description: 'The research page uses a separate Synthea import. A local export counts rows and distinct patients. A supported question selects matching aggregate counts and displays equivalent SQL. A model can explain those counts with row citations.',
+      code: `flowchart LR
+  S("Synthea import") --> I("Indexed rows")
+  I --> R("Count rows")
+  I --> D("Count distinct patients")
+  R --> E("Aggregate export")
+  D --> E
+  Q("Research question") --> F("Supported filters")
+  F --> T("SQL and totals")
+  E --> T
+  T -. "Optional AI" .-> A("Cited explanation")
+  class S,Q source
+  class E focus
+  class T evidence
   class A optional`
     }
   };
@@ -132,98 +154,92 @@
 
   const step = (number, title) => `<h2><span class="about-number" aria-hidden="true">${number}</span>${title}</h2>`;
   function html(s = {}) {
-    const mode = s.smart
-      ? 'You’re viewing one authorized sandbox patient. Disconnect to return to the demo directory.'
-      : 'You’re in the demo workspace. Connect SMART to explore one synthetic sandbox chart.';
+    // About can also appear before sign-in. The caller supplies the deployment
+    // flag. Never interpolate user-controlled chart values or credentials.
+    const hosted = s.hosted === true;
+    const walkthrough = hosted ? `
+      <section class="card about-step">
+        <span class="eyebrow">Captioned video</span>
+        <h2><a href="./Clearleaf-demo.mp4?v=portal" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough</a></h2>
+        <p>See the sandbox connection, follow a result to its source and explore aggregate research questions. The video uses fictional data and a stock narration voice.</p>
+      </section>` : '';
+    const storage = hosted
+      ? 'On this hosted site the chart and search index stay in browser memory. A key entered for one answer lasts for that request. In <b>Data &amp; settings</b>, <b>Enable AI for this tab</b> uses a temporary key to extract eligible synthetic text automatically and to answer questions. Sign out to clear it.'
+      : 'The local patient service creates a temporary SQLite database for each connected tab. It requests cleanup on sign-out and expires idle sessions after 20 minutes. A Windows key saved in the separate local workspace can trigger automatic extraction when you connect or refresh a changed chart. Check the welcome screen before connecting. Use <b>Forget key</b> in that workspace to remove the saved key.';
     return `<div class="about-page">
       <div class="intro">
         <span class="eyebrow">About Clearleaf</span>
-        <h1>From unstructured notes to a patient portal</h1>
-        <p>Clearleaf automatically builds a knowledge graph and patient portal from clinical notes and structured FHIR records. Patients can trace findings back to source text. The same evidence powers chart search and answers through retrieval-augmented generation (RAG).</p>
+        <h1>How your chart comes together</h1>
+        <p>Clearleaf brings visits, results and notes into one searchable chart. Follow a citation to see where an entry came from and what the original record says.</p>
+        <p><b>Synthetic data only.</b> This is an educational demonstration. Do not use it for clinical decisions.</p>
       </div>
+      ${walkthrough}
 
-      <section class="card pages-info">
-      <div class="heading"><h2>Watch the Clearleaf demo</h2><a href="https://github.com/jhffmn82/clearleaf" target="_blank" rel="noopener noreferrer">View source on GitHub</a></div>
-      <p>This browser edition starts with two fictional charts. Search and imports run in your browser. Reloading clears added records. Use synthetic data only.</p>
-      <video id="pages-demo" controls playsinline preload="metadata" aria-label="Clearleaf walkthrough with captions" tabindex="0">
-      <source src="Clearleaf-demo.mp4" type="video/mp4">
-      <track kind="captions" srclang="en" label="English" src="Clearleaf-demo.vtt">
-      <a href="Clearleaf-demo.mp4">Open the Clearleaf walkthrough</a>
-      </video><small class="pages-caption">Narration preview · Microsoft Zira synthetic voice · <a href="Clearleaf-demo.vtt">Read the English captions</a></small>
-      <p>The walkthrough covers the full local edition. SQLite storage, the Python search worker and batch note extraction require the local server. The browser edition searches up to 12 charts by keyword across the directory and can compare up to 96 records by meaning within one chart.</p>
-    </section>
       <section class="card about-step">
-        ${step('01', 'Build a chart from incoming records')}
-        <p>In the demo, open <b>Patients → Add records</b> to import a synthetic note or FHIR data. A single record can contain both structured fields and a written account of a visit.</p>
+        ${step('01', 'Connect to one chart')}
+        <p><b>Connect my health records</b> opens the SMART Health IT R4 sandbox. Choose a fictional patient there and approve read access. The portal shows one authorized patient at a time. Use <b>Sign out</b> to end the session before switching.</p>
         ${figure('build')}
-        <div class="about-points">
-          <div><h3>Match the patient</h3><p>A reference like <code>Patient/example123</code> or a note header like <code>Patient ID: example123</code> can create a placeholder chart. A later Patient record fills in the demographics.</p></div>
-          <div><h3>Keep the evidence</h3><p>Clearleaf preserves the original record, splits long text into passages and reads structured facts from FHIR fields. Text stays searchable even when AI extraction is pending.</p></div>
-          <div><h3>Connect and publish</h3><p>References link notes to visits and reports to results. In the local edition, the server indexes the graph in SQLite. A chart can appear in Patients while its search vectors and portal page are still being built.</p></div>
-        </div>
-        <details><summary>What happens when a record is corrected or lacks an ID?</summary>
-          <p>A name alone never assigns a patient. Review unassigned records in <b>Library</b> before linking them to a chart. If a referenced visit arrives later, the graph can connect it then.</p>
-          <p>Each source has a resource type and ID. Reordering JSON keys creates no new version. For changed records, Clearleaf retains older snapshots and rejects conflicting patient references for the same key. Comparable update times and numeric version IDs help identify the current version. Without them, arrival order can matter. <b>Source version</b> covers only revisions received here.</p>
+        <details><summary>How does SMART authorization work?</summary>
+          <p>This standalone launch uses the sandbox’s FHIR base URL to discover its authorization and token endpoints. The public client ID <code>my_web_app</code> identifies Clearleaf. It grants no access by itself. <code>launch/patient</code> asks the server to identify the selected patient.</p>
+          <p>The JavaScript client starts authorization with <code>FHIR.oauth2.authorize()</code>. The server redirects to the configured return address with a short-lived code. Clearleaf checks state. <code>FHIR.oauth2.ready()</code> exchanges the code with a PKCE verifier for an access token. The client uses that token for read-only FHIR requests.</p>
+          <p>Clearleaf reads the selected Patient and searches 13 related resource types by patient ID. It checks patient references and pagination links. The server may grant fewer permissions than requested. Review coverage in <b>Data &amp; settings</b>.</p>
         </details>
-        <details><summary>How does the local edition extract individual facts from a passage?</summary>
-          <p>Atomic facts from narrative text require an AI extraction run. Leave the key blank during import to queue eligible notes locally. To start a run, choose <b>Import and extract</b> or use <b>Extract notes</b> for saved records. Enter your OpenRouter key and confirm that the data is synthetic.</p>
-          <p>The local service keeps the key in memory for the run. It sends eligible text to OpenRouter and its model providers one note at a time. Long notes can take several requests. Keep the local server running. You can return to the queue to review model names, progress and failed jobs, then retry individual failures.</p>
-          <p>Clearleaf checks each proposed quote and highlighted phrase against the source. For an HTML attachment, character positions refer to the readable text converted from the markup. An exact quote can still be misclassified or describe someone else.</p>
+        <details><summary>What if data is missing or changes?</summary>
+          <p>Permissions, missing references or incomplete searches can leave gaps. An empty allergy list leaves allergy status unknown. A medication order alone cannot show that someone took it.</p>
+          <p><b>Refresh records</b> requests a new snapshot. A successful update replaces the previous snapshot. A failed refresh can leave the earlier chart visible with a warning.</p>
         </details>
       </section>
 
       <section class="card about-step">
-        ${step('02', 'Follow one finding back to its source')}
-        <p>In the fictional demo chart, open <b>Maya Sullivan</b>, search for <b>LDL</b> and select <b>December lab review</b>. The first sentence puts two readings in context.</p>
-        <blockquote class="about-quote">“LDL was <mark>133 mg/dL</mark>, down from 139 mg/dL in August.”
-          <cite>December 12, 2026 · <code>DocumentReference/dec26-results</code></cite>
+        ${step('02', 'Trace a finding back to the record')}
+        <blockquote class="about-quote">“Did the note and the lab report describe <mark>the same test</mark>?”
+          <cite>Illustrative question · Fictional example</cite>
         </blockquote>
+        <p>A visit can link to a report and a note. The report can point to an individual measurement that the note also describes. Check the collection date, value, units and reference before counting two tests.</p>
         ${figure('visit')}
-        <p>Open the December wellness visit and follow the lipid panel to the LDL result. The note and the result describe the same measurement. For the earlier value, follow the previous visit to the August 21 panel.</p>
-        <details><summary>Inspect the evidence trail in the FHIR records</summary>
-          <p>The review note links to <code>Encounter/dec26</code>. The quote starts at character zero in its decoded attachment. The lipid panel <code>DiagnosticReport/dec26-lipids</code> points to <code>Observation/dec26-ldl</code> through <code>result</code>. Check <code>valueQuantity.value</code> and <code>valueQuantity.unit</code> for the number and unit. The August reading comes from <code>Observation/aug26-ldl</code>.</p>
-          <p>A numbered citation opens source evidence. Quoted facts retain the source version and text positions. Structured facts point to the fields they came from. Check surrounding words such as “denies” or “possible” and distinguish the document date from the event date.</p>
-        </details>
-        <details><summary>How does the graph create the visit story and patient abstract?</summary>
-          <p>Each encounter forms a group called a cell. Previous and next links connect visits in the same chart. A visit narrative combines visit details with up to four selected facts. The patient abstract selects entries such as dated conditions, the latest visit, a note excerpt and a care plan when available.</p>
-          <p>Fixed rules choose these entries. They can leave out relevant evidence or show conflicting information. The original passages and linked records remain available for review.</p>
+        <div class="about-points">
+          <div><h3>Structured fields</h3><p>Open <b>FHIR source</b> to inspect the recorded fields. A report’s <code>result</code> reference can link to an Observation with a value and unit.</p></div>
+          <div><h3>Written notes</h3><p>Compare a highlighted passage with nearby sentences. “Possible” and “denies” change the meaning. For HTML, positions refer to the displayed plain text.</p></div>
+          <div><h3>Linked visits</h3><p>Open the encounter to see the other records linked to that visit. Fixed rules select entries for summaries, so relevant details can be omitted.</p></div>
+        </div>
+        <details><summary>What does the evidence table contain?</summary>
+          <p>The <b>Evidence table</b> shows the date, row type, searchable text and linked sources for this chart. Filter by text, row type or category. Compare a fact or mention with the source passage, visit narrative or chart abstract. Several rows can describe the same event.</p>
+          <p>Structured entries come from FHIR fields. Optional AI extraction proposes individual mentions from prose. Clearleaf checks the exact quote and highlighted phrase against the source. A valid quote can still be mislabeled, refer to a relative or describe a future plan.</p>
         </details>
       </section>
 
       <section class="card about-step">
-        ${step('03', 'Ask a question and check the answer')}
-        <p>Try <b>“How did my LDL change between August and December?”</b> The indexed passages, facts, visit narratives and abstract form the RAG corpus. Search runs locally. You decide whether to send the selected evidence for an AI answer.</p>
+        ${step('03', 'Ask about the same patient')}
+        <p>Try “What measurements appear in my recent visits?” Search runs on this device within the authorized chart. You can open the sources without requesting an AI answer.</p>
         ${figure('ask')}
         <div class="about-points">
-          <div><h3>Retrieve</h3><p>Search combines matches for exact terms with passages that have similar meanings. Following graph links can bring a related visit or result into view.</p></div>
-          <div><h3>Review</h3><p><b>Ask AI</b> uses one chart. In the demo, <b>Ask all patients</b> draws from the highest-ranked records across charts. Both exclude Library. Check the patient labels, dates and excerpts.</p></div>
-          <div><h3>Verify</h3><p>Only <b>Generate answer</b> sends the question and selected evidence to OpenRouter. Follow each numbered citation to check the wording, date, value and unit for the right patient.</p></div>
+          <div><h3>Find evidence</h3><p>Keyword matches and similar meanings help find up to <b>20 distinct sources</b>. The results are ranked and may miss records.</p></div>
+          <div><h3>Review the preview</h3><p><b>Ask AI</b> gathers up to 20 excerpts within a budget of about 26,000 characters. Check the dates, wording and source labels.</p></div>
+          <div><h3>Check citations</h3><p><b>Generate answer</b> requests a draft based on those excerpts. Follow each numbered citation. A citation alone cannot establish accuracy.</p></div>
         </div>
-        <details><summary>Inside the local search index and ThreadAtlas ranking</summary>
-          <p>SQLite FTS5 ranks keyword matches with BM25. A local ONNX model, quantized <code>Xenova/bge-small-en-v1.5</code>, turns sentences or short windows into 384-number vectors. A record’s strongest matching window supplies its similarity score.</p>
-          <p>The Python worker uses the ranking and graph traversal code from <a href="https://github.com/jhffmn82/threadatlas" target="_blank" rel="noopener noreferrer">ThreadAtlas</a>. Reciprocal rank fusion combines the keyword and vector rankings. The worker follows links up to two steps away. Clearleaf adapts ThreadAtlas to patient charts, uses FHIR references for links and groups evidence by source.</p>
-          <p>Single-chart queries can compare every indexed vector. Above 15,000 patient vectors, a directory search probes a limited set of similar vectors. The evidence preview balances patients represented among the top 80 records. Some patients may be missed, so a directory answer cannot establish a complete count. SMART search runs in the browser for one patient. Keyword search remains available when semantic ranking is unavailable.</p>
+        <details><summary>How do ThreadAtlas and retrieval-augmented generation work?</summary>
+          <p>BM25 ranks keyword matches. A local BGE model splits long passages into overlapping windows and converts each window to a vector of 384 numbers. A record’s strongest matching window supplies its similarity score. Reciprocal rank fusion combines both lists. The search can follow links up to two steps away, then groups evidence by source.</p>
+          <p>The hosted portal uses a browser adaptation of <a href="https://github.com/jhffmn82/threadatlas" target="_blank" rel="noopener noreferrer">ThreadAtlas</a>. The local patient server runs the Python retrieval code against the same tab’s isolated SQLite database and FTS5 index. Keyword search can still work when vector ranking is unavailable.</p>
+          <p>Retrieval-augmented generation (RAG) gives the model the evidence preview as context. The patient search and answer stay scoped to one chart. No other patient’s records are added from the research dataset.</p>
         </details>
-        <details><summary>What leaves the computer when I ask a question?</summary>
-          <p>The browser uses your key for one answer request and does not save it. Patient labels such as P1 replace names in the prompt headings, but excerpts can contain identifying text. Both answers and note extraction use <code>openrouter/free</code> with no paid fallback. Providers can reject a request. Only simulated model responses have been tested.</p>
-          <p>Citation and number checks cannot establish whether an answer follows from the evidence. The model may misread dates, negation or the person being discussed. Keep keys and SMART tokens out of chat, screenshots and recordings.</p>
+        <details><summary>What leaves this device?</summary>
+          <p>The SMART sandbox receives the authorization and record requests. In OpenRouter mode, optional extraction sends eligible text to OpenRouter and its model providers. For an answer, <b>Generate answer</b> sends your question, a patient alias, source types, dates, excerpts and any AI labels. Names can still occur in text. Both use <code>openrouter/free</code> with no paid fallback.</p>
+          <p>The presentation uses the local edition with Qwen running on the same computer. In that mode the patient chart and aggregate explorer use the local model for answers. A small model can select the wrong result, mislabel a quote or fail to extract text. Check the original record.</p>
+          <p>${storage}</p>
+          <p>The SMART client uses tab session storage for authorization. The portal signs out after 15 minutes of inactivity. Keep credentials, tokens and callback URLs out of shared material. Sign-out cannot recall text already sent.</p>
+          <p>For identified patient data we would require an <b>in-house language model</b> inside the healthcare organization’s controlled environment, with access limited to authorized records. This prototype does not provide that environment.</p>
         </details>
       </section>
 
       <section class="card about-step">
-        ${step('04', 'Understand the scope of the data')}
-        <p>${mode} Use <b>synthetic data only</b>. This educational prototype provides no medical advice. Restricted access, missing records and unreadable attachments can leave gaps. A blank allergy list cannot establish that a patient has no allergies.</p>
-        <details><summary>Where are records and credentials stored?</summary>
-          <p>In the local edition, the SQLite database and search index persist on this computer even after browser data is cleared. Anyone using this local server can open the same demo charts. Use a trusted, single-user computer.</p>
-          <p>SMART authorization stays in this tab’s session storage. The connected chart stays in browser memory. Only the local edition lets you choose <b>Index sandbox records</b> on Patients and confirm. This saves the synthetic records to SQLite, queues eligible notes and disconnects SMART. That transfer sends nothing to OpenRouter.</p>
-        </details>
-        <details><summary>How does a read-only SMART on FHIR launch work?</summary>
-          <p><b>Connect SMART</b> starts a standalone patient launch with the SMART Health IT R4 sandbox. The JavaScript client discovers the authorization and token endpoints. <code>FHIR.oauth2.authorize()</code> requests patient context and read scopes under the public client ID <code>my_web_app</code>. Clearleaf checks the returned state and <code>FHIR.oauth2.ready()</code> exchanges the authorization code with PKCE.</p>
-          <p>Clearleaf reads the authorized Patient and requests 13 related resource types. It filters by patient and checks ownership before adding results. A server can grant fewer scopes. Clearleaf never writes to the sandbox. An earlier launch succeeded. The expanded scope set including ClinicalImpression and Composition has yet to be tested end to end.</p>
-        </details>
-        <details><summary>How much text was in the public synthetic dataset?</summary>
-          <p>In a separate audit of 625 Synthea-tagged patients on the public SMART R4 server, 107 had text in at least one of the fields checked across 13 resource types. Some text came from generated tables or repeated structured values. These figures describe that snapshot and the fields inspected.</p>
-          <p>The separate cohort import searches for patient tags and resource tags, checks ownership and groups records by patient in a separate database. The interactive SMART connection remains limited to the authorized patient.</p>
+        ${step('04', 'Explore a separate research dataset')}
+        <p>The <a href="./research.html" target="_blank" rel="noopener noreferrer">cohort explorer</a> uses aggregate counts from a separate bulk import of <b>625 fictional Synthea charts</b>. The public table excludes SMART sessions and contains no patient names, IDs or note text.</p>
+        ${figure('cohort')}
+        <p>Try “How many patients have medication facts?” Compare the displayed query with the returned rows. A patient can appear in several source groups. The total counts each patient once. Recorded facts can include denials and repeated mentions, so counts cannot establish diagnoses or prevalence.</p>
+        <details><summary>How is the larger table organized?</summary>
+          <p>Each local index row in <code>record</code> links a chart (<code>pid</code>) and an entry (<code>rid</code>) to a source (<code>bundle</code>). The <code>kind</code> identifies a fact, passage, visit narrative or chart abstract. The row also holds searchable text (<code>body</code>), relationships (<code>edges</code>) and citations (<code>evidence</code>).</p>
+          <p>The public export groups by indexed kind, FHIR source type, fact category and evidence period. Each combination includes row count, distinct patients, distinct types and rows in date bands. Supported questions select precomputed totals and show the equivalent SQLite query.</p>
+          <p>For a research answer, the model receives only a normalized question, filter labels and numbered aggregate counts. Each citation leads to a row. The separate local research workspace can retrieve original records across its own synthetic dataset. A connected SMART chart never enters that workspace.</p>
         </details>
       </section>
       <div id="about-metrics"></div>

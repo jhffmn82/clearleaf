@@ -23,14 +23,26 @@
       const used=sources.map(i=>rows[i-1]);
       if(new Set(used.map(x=>x.alias)).size!==1)throw Error();
       const values=new Set(used.flatMap(x=>numbers(x.date+' '+x.text)));
-      if(numbers(c.text).some(v=>!values.has(v))||/\bP\d+\b/.test(c.text))throw Error();
+      // An answer may cite a chart month in prose. Check both the month
+      // and year together against a dated source, never the question.
+      const months='january february march april may june july august september october november december'.split(' ');
+      const remaining=c.text.replace(/\b([A-Za-z]+) (\d{4})\b/g,(phrase,word,year)=>{
+        const month=months.indexOf(word.toLowerCase())+1;
+        if(!month)return phrase;
+        if(!used.some(x=>x.date?.slice(0,7)===year+'-'+String(month).padStart(2,'0')))throw Error();
+        return '';
+      });
+      if(numbers(remaining).some(v=>!values.has(v))||/\bP\d+\b/.test(c.text))throw Error();
       return {text:c.text.trim(),sources};
     });
   }
+  // Keep the preview, local relay and direct provider requests in sync.
+  // Patient names, source IDs and citation targets stay in the page.
+  const excerpt=({date,kind,text,alias})=>({alias:alias||'P1',date:date||'',kind,text});
   async function ask(question,evidence,apiKey,signal){
     if(!evidence.length)return [];
     if(!apiKey?.trim()||/\s/.test(apiKey.trim()))throw Error('Enter a valid OpenRouter key.');
-    const rows=evidence.map(({date,kind,text,alias},i)=>({number:i+1,alias:alias||'P1',date,kind,text}));
+    const rows=evidence.map((row,i)=>({number:i+1,...excerpt(row)}));
     let response;
     try{
       const timeout=AbortSignal.timeout(60000);
@@ -45,7 +57,41 @@
     if(!response.ok)throw Error(response.status===401?'OpenRouter rejected the API key.':response.status===429?'OpenRouter is rate limiting requests. Please try later.':'OpenRouter could not answer. Try again or inspect the sources.');
     try{
       const data=await response.json();
-      return parse(data.choices[0].message.content,rows);
+      const claims=parse(data.choices[0].message.content,rows);
+      if(claims.some(c=>c.text.includes(apiKey.trim())))throw Error();
+      return claims;
+    }catch{throw Error('The answer failed citation or format checks. Review the sources or try again.');}
+  }
+  async function askSaved(question,evidence,scope,signal){
+    if(!evidence.length)return [];
+    if(globalThis.Portal?.staticMode||scope===''||
+        (scope!==null&&!(typeof scope==='string'&&scope.startsWith('Patient/'))))
+      throw Error('Saved answers are unavailable for this selection.');
+    const patients=new Map(),aliases=new Map();
+    const rows=evidence.map(row=>{
+      const {alias,patient}=row;
+      if(!patient||!alias||(scope!==null&&patient!==scope)||
+         (patients.has(patient)&&patients.get(patient)!==alias)||
+         (aliases.has(alias)&&aliases.get(alias)!==patient))
+        throw Error('The selected charts changed. Run the search again.');
+      patients.set(patient,alias);
+      aliases.set(alias,patient);
+      return excerpt(row);
+    });
+    let response;
+    try{
+      const timeout=AbortSignal.timeout(85000);
+      response=await fetch('/api/ask-saved',{
+        method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',
+        signal:signal?AbortSignal.any([signal,timeout]):timeout,
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({scope:scope===null?'directory':'chart',question,evidence:rows})
+      });
+    }catch{throw Error('The local request failed or timed out. Your search results are still available.');}
+    if(!response.ok)throw Error('Could not generate an answer. Check the saved key and run your search again.');
+    try{
+      // Check the response against the exact ordering reviewed by this tab.
+      return parse(await response.text(),rows);
     }catch{throw Error('The answer failed citation or format checks. Review the sources or try again.');}
   }
   // Resolve ranked records to the underlying citable units. Never give an
@@ -83,7 +129,7 @@
     // Interleave charts so a large one cannot exhaust the context alone.
     const rows=[];
     let used=0;
-    for(let i=0;i<12;i++)for(const group of groups){
+    for(let i=0;i<20;i++)for(const group of groups){
       if(!group[i])continue;
       const row=group[i],size=row.text.length+100;
       if(used+size>26000)continue;
@@ -91,5 +137,5 @@
     }
     return rows;
   }
-  globalThis.WikiAnswers=Object.freeze({ask,collect,combine});
+  globalThis.WikiAnswers=Object.freeze({ask,askSaved,collect,combine,parse,excerpt});
 })();

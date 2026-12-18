@@ -8,6 +8,53 @@
   const fold = s => String(s).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
   const words = s => fold(s).match(/[\p{L}\p{N}_]+/gu) || [];
   const session = new Map(), editedKeys = new Map(), recent = new Map();
+  // Bind checked mentions to a particular immutable source object. A
+  // replacement in a session gets a new object, even for a metadata-only edit.
+  const extractions = new WeakMap();
+  let annotations = new Map();
+  const knownModels = new Set([
+    'openrouter/free', 'nvidia/nemotron-3.5-lightning:free',
+    'nvidia/nemotron-3-ultra-550b-a55b:free', 'nvidia/nemotron-3.5-super-vl:free',
+    'liquid/lfm-3-1.7b:free'
+  ]);
+  // Future free models are credited only to the configured route. Never
+  // publish an arbitrary provider-supplied string, error message or ID.
+  function modelLabel(model) {
+    if (knownModels.has(model)) return model;
+    if (typeof model === 'string' && /^[a-z0-9-]{1,32}\/[a-z0-9._-]{1,80}:free$/i.test(model)) return 'openrouter/free';
+    return '';
+  }
+  // Shared by the offline export and the browser. ReadNote derives the date,
+  // quote, focus, boundaries and allowed labels from this source.
+  function checkedExtraction(raw, job) {
+    if (!Array.isArray(job?.entries) || !job.entries.length || job.entries.length > 500 ||
+        !Array.isArray(job.models) || !job.models.length || job.models.length > 20 ||
+        !job.models.every(modelLabel)) return null;
+    const node = ChartGraph.describe(raw);
+    if (!node.excerpts.length || job.entries.some(x => !x || !job.models.includes(x.model))) return null;
+    const accepted = ReadNote.validate(node.body, node.date, job.entries);
+    if (accepted.length !== job.entries.length) return null;
+    const entries = [];
+    for (const [i, entry] of accepted.entries()) {
+      const input = job.entries[i];
+      if (['start','end','quote','focus','subject','assertion','category'].some(k => entry[k] !== input[k])) return null;
+      entries.push({...entry, model:modelLabel(input.model)});
+    }
+    return {state:'complete', count:entries.length, models:[...new Set(entries.map(x=>x.model))], entries};
+  }
+  async function attach(rows, pid) {
+    const jobs = annotations.get(pid);
+    if (!jobs || !globalThis.crypto?.subtle || !globalThis.ReadNote) return;
+    for (const row of rows) {
+      const job = jobs.get(row.key), raw = Ledger.raw(row);
+      if (!job || row.current !== 0 || row.versions.length !== 1 || ownerOf(raw) !== pid) continue;
+      const bytes = new TextEncoder().encode(JSON.stringify([raw, ChartGraph.describe(raw).body]));
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      if (Array.from(hash, x=>x.toString(16).padStart(2,'0')).join('') !== job.digest) continue;
+      const extraction = checkedExtraction(raw, job);
+      if (extraction) extractions.set(raw, extraction);
+    }
+  }
   const noJobs = { pending: 0, running: 0, failed: 0, complete: 0 };
   const CHART_LIMIT = 12, VECTOR_LIMIT = 96, RESULT_LIMIT = 80;
   let manifest, dictionary, vectorOwner, writes = Promise.resolve();
@@ -27,6 +74,15 @@
         if (!patientId(row.pid) || patients.has(row.pid) || !/^\d+\.json$/.test(row.file)) throw Error('snapshot');
         patients.set(row.pid, row);
       }
+      const noted = new Map();
+      for (const job of Array.isArray(data.mentions) ? data.mentions : []) {
+        if (!patients.has(job?.pid) || typeof job.key !== 'string' ||
+            typeof job.digest !== 'string' || !/^[a-f0-9]{64}$/.test(job.digest)) continue;
+        if (!noted.has(job.pid)) noted.set(job.pid, new Map());
+        const jobs = noted.get(job.pid);
+        jobs.set(job.key, jobs.has(job.key) ? null : job);
+      }
+      annotations = noted;
       return patients;
     }).catch(() => { manifest = undefined; throw Error('snapshot'); });
   }
@@ -35,7 +91,10 @@
       .catch(() => { dictionary = undefined; throw Error('snapshot'); });
   }
   function project(pid, ledger) {
-    const rows = Identity.project(ledger);
+    const rows = Identity.project(ledger).map(row => {
+      const extraction = extractions.get(Ledger.raw(row));
+      return extraction ? {...row,extraction} : row;
+    });
     const graph = ChartGraph.build(rows, pid);
     const p = graph.patient;
     const info = p ? { pid, name: p.title, birth: p.r.birthDate || '', generated: !!p.r.generated,
@@ -52,10 +111,11 @@
     // edited page is always served from session instead of this cache.
     let read = recent.get(pid);
     if (!read) {
-      read = load(entry.file).then(raw => {
+      read = load(entry.file).then(async raw => {
         if (!Array.isArray(raw) || raw.some(r => !r || ownerOf(r) !== pid)) throw Error('owner');
         const result = Ledger.ingest([], raw);
         if (result.rejected || result.added + result.revised + result.ignored !== raw.length) throw Error('snapshot');
+        await attach(result.rows, pid);
         const page = project(pid, result.rows);
         if (!page.info) throw Error('owner');
         return page;
@@ -250,5 +310,5 @@
       default: throw Error('unavailable');
     }
   }
-  globalThis.StaticPortal = Object.freeze({ api });
+  globalThis.StaticPortal = Object.freeze({ api, checkedExtraction });
 })();

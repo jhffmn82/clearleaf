@@ -179,7 +179,8 @@ def search(db, question, pid, vector):
         raise ValueError("invalid input")
     if not question.strip():
         return {"rows": [], "approximate": False}
-    keywords = keyword_hits(db, question, pid)[:config.HITS]
+    candidates = 20 if pid else config.HITS
+    keywords = keyword_hits(db, question, pid)[:candidates]
     similarities, approximate, query = {}, False, None
     if vector is not None:
         query = np.asarray(vector, dtype=np.float64)
@@ -191,7 +192,7 @@ def search(db, question, pid, vector):
         for owner in {key[1] for key in keywords}:
             ids = [rid for _, p, rid in keywords if p == owner]
             similarities.update(named_hits(db, query, owner, ids))
-    semantic = atlas.best_first(similarities, similarities)[:config.HITS]
+    semantic = atlas.best_first(similarities, similarities)[:candidates]
     entries, rrf = atlas.fuse(semantic, keywords)
     graph = ChartGraph(db, query, similarities, entries)
     pool = {key: {"score": atlas.ranked_score(rrf[key], atlas.record_score(graph.store, graph.scores, key))}
