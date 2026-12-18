@@ -37,7 +37,7 @@
       <footer class="welcome-foot">
         <span>Educational demonstration · No medical advice</span>
         <div class="welcome-links"><a href="./research.html" target="_blank" rel="noopener noreferrer">Explore the synthetic cohort ${icon('arrow',14)}</a>
-        ${!local?'<a href="./Clearleaf-feedback.mp4?v=readable" target="_blank" rel="noopener noreferrer">Watch walkthrough</a>':''}
+        ${!local?'<a href="./Clearleaf-feedback.mp4?v=obs-window" target="_blank" rel="noopener noreferrer">Watch walkthrough</a>':''}
         <a href="https://github.com/jhffmn82/clearleaf" target="_blank" rel="noopener noreferrer">${icon('link',14)}View source on GitHub</a>
         </div>
       </footer>

@@ -37,7 +37,7 @@ test('research is linked independently but only hosted Pages shows the narrated 
     const html = About.html(state);
     assert.match(html,/href="\.\/research\.html" target="_blank" rel="noopener noreferrer"/);
     if (state.hosted === true) {
-      assert.match(html,/href="\.\/Clearleaf-feedback\.mp4\?v=readable" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough/);
+      assert.match(html,/href="\.\/Clearleaf-feedback\.mp4\?v=obs-window" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough/);
       assert.match(html,/temporary key/);
       assert.doesNotMatch(html,/Forget key/);
     } else {

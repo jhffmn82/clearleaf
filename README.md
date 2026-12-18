@@ -1,6 +1,6 @@
 # Clearleaf · Patient portal
 
-**[Open Clearleaf at https://jhffmn82.github.io/clearleaf/](https://jhffmn82.github.io/clearleaf/)** · [Source](https://github.com/jhffmn82/clearleaf) · [Captioned walkthrough](https://jhffmn82.github.io/clearleaf/Clearleaf-feedback.mp4?v=readable) · [Time-coded transcript](https://github.com/jhffmn82/clearleaf/blob/main/docs/Clearleaf-feedback.vtt) · [Recording plan](DEMO.md)
+**[Open Clearleaf at https://jhffmn82.github.io/clearleaf/](https://jhffmn82.github.io/clearleaf/)** · [Source](https://github.com/jhffmn82/clearleaf) · [Captioned walkthrough](https://jhffmn82.github.io/clearleaf/Clearleaf-feedback.mp4?v=obs-window) · [Time-coded transcript](https://github.com/jhffmn82/clearleaf/blob/main/docs/Clearleaf-feedback.vtt) · [Recording plan](DEMO.md)
 
 Use synthetic data only. The deployed app opens one SMART-authorized patient chart. No installation, OpenRouter key or separate launcher setup is required to connect, inspect records or search.
 
@@ -107,7 +107,7 @@ Open [the local patient portal](http://127.0.0.1:4176/) and follow the reviewer 
 
 ### Reproduce the narrated examples with a local model
 
-The [walkthrough](https://jhffmn82.github.io/clearleaf/Clearleaf-feedback.mp4?v=readable) uses ElevenLabs narration and the local edition. It shows a real run with [llama.cpp b13435](https://github.com/ggml-org/llama.cpp/releases/tag/b13435) and [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf). These optional downloads are separate from the app. Follow the model license. Keep all three services on loopback and use synthetic data only.
+The [walkthrough](https://jhffmn82.github.io/clearleaf/Clearleaf-feedback.mp4?v=obs-window) shows the local edition in a tabbed demo window with the SMART source and cohort explorer. The video combines two OBS Studio captures with ElevenLabs narration, captions and a pointer reconstructed from the recorded clicks and drags. It shows a real run with [llama.cpp b13435](https://github.com/ggml-org/llama.cpp/releases/tag/b13435) and [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf). These optional downloads are separate from the app. Follow the model license. Keep all three services on loopback and use synthetic data only.
 
 1. With `llama-server` on your path, run this command from the directory containing the downloaded model. Keep the terminal open.
 

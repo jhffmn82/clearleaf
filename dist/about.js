@@ -160,8 +160,8 @@
     const walkthrough = hosted ? `
       <section class="card about-step">
         <span class="eyebrow">Captioned video</span>
-        <h2><a href="./Clearleaf-feedback.mp4?v=readable" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough</a></h2>
-        <p>See the sandbox connection, follow a result to its source and explore aggregate research questions. The video uses fictional data and AI narration.</p>
+        <h2><a href="./Clearleaf-feedback.mp4?v=obs-window" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough</a></h2>
+        <p>See the sandbox connection, follow a result to its source and explore aggregate research questions. The recording uses the local edition with fictional patient data.</p>
       </section>` : '';
     const storage = hosted
       ? 'On this hosted site the chart and search index stay in browser memory. A key entered for one answer lasts for that request. In <b>Data &amp; settings</b>, <b>Enable AI for this tab</b> uses a temporary key to extract eligible synthetic text automatically and to answer questions. Sign out to clear it.'
