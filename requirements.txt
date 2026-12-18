@@ -1,0 +1,2 @@
+# Python 3.10+ with sqlite3 and SQLite FTS5. The BGE encoder runs in Node.js.
+numpy>=1.23.5,<3

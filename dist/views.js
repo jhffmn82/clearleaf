@@ -1,0 +1,428 @@
+(() => {
+'use strict';
+const {categories, name, describe}=ChartGraph;
+const e = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const format = (d,short=false) => {
+  if(!d)return 'Date unavailable';
+  if(d.length<10 || isNaN(Date.parse(d)))return d;
+  return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:short?'short':'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+};
+const dt=d=>e(format(d,true));
+const initial=p=>name(p).split(' ').map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase();
+const button=(action,label,cl='',id='',at='')=>`<button type="button" class="${cl}" data-a="${action}" data-id="${e(id)}" ${at}>${label}</button>`;
+const actionLink=(id,text)=>button('go',text+' '+icon('arrow',15),'inline',id);
+const tag=(s,cl='')=>`<span class="tag ${cl}">${s}</span>`;
+const titles={overview:'Overview',encounters:'Encounters',documents:'Documents',sources:'All sources',library:'Library',...categories};
+const icons={overview:'grid',encounters:'history',documents:'file',sources:'source',conditions:'pulse',medications:'pill',results:'flask',procedures:'care',allergies:'alert',immunizations:'shield',care:'prep',notes:'book',library:'folder'};
+const src=(x,label='',cl='inline')=>button('source',label||e(x.text||x.title),cl,x.id||x.key,`title="View highlighted source"`);
+const empty=(text)=>`<div class="empty">${icon('folder',26)}<span>${text}</span></div>`;
+const status=n=>n.inactive?'Excluded from facts':n.pending?'Awaiting patient':n.visits.length?n.visits.map(x=>x.title).join(' / '):n.requested.length?'Encounter unresolved':n.owner?'Patient only':'Unassigned';
+const line=(...parts)=>parts.filter(Boolean).join(' <span class="sep">·</span> ');
+const documentNode=n=>n.body||['Note','DocumentReference','DiagnosticReport','ClinicalImpression','Composition'].includes(n.type);
+const fileIcon=n=> n.type==='DiagnosticReport'?'<i class="square blue">'+icon('flask')+'</i>':
+  n.type==='Encounter'?'<i class="square">'+icon('calendar')+'</i>':'<i class="square violet">'+icon('file')+'</i>';
+function doc(n,compact=false) {
+  return button('source',`${fileIcon(n)}<span class="stretch"><strong>${e(n.title)}</strong><small>${line(dt(n.date),compact?'':e(status(n)),n.row.versions.length>1?'v'+(n.row.current+1):'')}</small>${extraction(n,true)}</span>${icon('next',15)}`,'entry',n.key);
+}
+function extraction(n,compact=false){
+  const info=n.extraction;
+  if(!info||n.inactive)return '';
+  const count=Number.isInteger(info.count)?info.count:0;
+  const message=info.state==='complete'?`Extraction complete · ${count} AI mention${count===1?'':'s'}`:
+    info.state==='failed'?'Extraction failed':info.state==='pending'?'Extraction pending':'';
+  if(!message)return '';
+  if(compact)return `<small>${e(message)}</small>`;
+  const detail=info.state==='complete'?'Check AI labels against the source.':
+    'Read the original text. Missing labels cannot establish that something was absent.';
+  const models=Array.isArray(info.models)?info.models.filter(Boolean).map(e).join(', '):'';
+  return `<div class="${info.state==='failed'?'warning':'relation'}"><span><b>${e(message)}</b><small>${detail}${models?' · '+models:''}</small></span></div>`;
+}
+const mention=x=>!!x?.ai&&typeof x.focus==='string'&&!!x.focus;
+const topic=x=>Object.hasOwn(categories,x.category)?categories[x.category]:'';
+const qualifier=x=>line('Subject '+e(x.subject||'unclear'),'Assertion '+e(x.assertion||'unclear'));
+// The offsets identify the entire quote. Emphasize the focus only when its
+// position within that quote is unambiguous.
+function focused(text,focus){
+  if(!focus)return e(text);
+  const at=text.indexOf(focus);
+  if(at<0||text.lastIndexOf(focus)!==at)return e(text);
+  return e(text.slice(0,at))+'<b><u>'+e(focus)+'</u></b>'+e(text.slice(at+focus.length));
+}
+// Shared by chart rows, source panels, retrieved records and AI previews.
+function entryContent(x,kind='',prefix=''){
+  const ai=mention(x);
+  const metadata=line(dt(x.date),e(kind),e(topic(x)),ai?'AI · '+e(x.model||'model unavailable'):x.start!=null?'Source excerpt':'');
+  const content=ai?`<strong>${prefix}${e(x.focus)}</strong><small>${qualifier(x)}</small>
+      <span>“${focused(x.text,x.focus)}”</span>`:`<strong>${prefix}${e(x.text)}</strong>`;
+  return `<span class="stretch">${content}<small>${metadata}</small></span>${icon('link',16)}`;
+}
+function fact(f,sub=true) {
+  return src(f,entryContent(f,sub?f.source.kind:''),'entry fact');
+}
+function side(s,g) {
+  const p=s.patient;
+  function nav(id,count) {
+    return button('go',icon(icons[id],18)+titles[id]+(count!=null?`<span>${count}</span>`:''),'nav '+(s.page===id?'chosen':''),id);
+  }
+  const inside=!['patients','about','library'].includes(s.page)&&!!p;
+  const whole=(id,symbol,label,count='')=>button('go',icon(symbol,18)+label+(count!==''?`<span>${count}</span>`:''),'nav '+(s.page===id?'chosen':''),id);
+  return `<aside><div class="brand"><i class="leaf"></i>Clearleaf</div>
+  <div class="sidescroll">
+    <h4>Portal</h4>${whole('patients','user','Patients',s.smart?1:s.stats?.patients??'')}
+    ${!s.smart?whole('library','folder','Library',s.stats?.library??''):''}
+    ${whole('about','info','About')}
+    ${inside?`<h4>Patient wiki</h4>${button('go',`<span class="avatar">${e(initial(p))}</span><span class="stretch"><strong>${e(name(p))}</strong><small>All patients</small></span>${icon('down',16)}`,'picker','patients')}
+      ${nav('overview')}${nav('encounters',s.chart.visits.length)}${nav('documents',s.chart.docs.length)}${nav('sources',g.sources.length)}
+      <h4>Categories</h4>${Object.keys(categories).map(k=>nav(k,s.chart.buckets[k].length)).join('')}`:''}
+  </div>
+  <div class="sidefoot">${s.smart?button('sync',icon('history')+(s.syncing?'Checking…':'Refresh records'),'nav'):button('connect',icon('connect')+'Connect SMART','nav connect')}
+  ${button('settings',icon('settings')+'Data & settings','nav')}</div></aside>`;
+}
+function searchTools(s,lib=false,overview=false){
+  const prompt=lib?'Search the unassigned library':'Search or ask about this patient';
+  return `<form id="search" role="search"><label>${icon('search',20)}<input name="query" maxlength="1200" autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…" value="${e(s.query)}"></label>
+    ${s.query?button('clear',icon('close',17),'mini','','aria-label="Clear search"'):'<kbd>Ctrl K</kbd>'}<button class="mini ask" aria-label="Run search">${icon('arrow',18)}</button></form>
+    ${lib?'':button('ask',icon('sparkle',16)+'Ask AI',overview?'primary':'outline')}`;
+}
+function header(s){
+  const lib=s.page==='library',root=['patients','about'].includes(s.page);
+  const overview=s.page==='overview'&&!s.query;
+  return `<header>${button('menu',icon('menu'),'mini menu','','aria-label="Open navigation"')}
+    ${root||overview?`<div class="crumb">${button('go','Patients','inline','patients')} ${icon('next',14)} ${overview?'Overview':s.page==='about'?'About':s.query?'Search results':'Directory'}</div>`:`
+    ${button('go',icon('back',15)+'Patients','inline allpatients','patients')}
+    ${searchTools(s,lib)}`}
+    <div class="stretch"></div>
+    ${button('settings',`<i class="dot"></i>${s.smart?'SMART sandbox':'Synthetic data'}`,'live')}
+    ${root&&!s.smart?button('connect',icon('connect',17)+'Connect SMART','outline'):''}</header>`;
+}
+function hero(g){
+  const n=g.patient,p=n.r;
+  const gender=typeof p.gender==='string'&&p.gender?p.gender[0].toUpperCase()+p.gender.slice(1):'Gender unavailable';
+  return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${e(n.title)}</h1><span class="bio">${line(p.birthDate?'Born '+dt(p.birthDate):'Birth date unavailable',e(gender), 'ID '+e(p.id))}</span>`,'identity')}</section>`;
+}
+function abstract(g){
+  const a=g.records.find(r=>r.kind==='abstract');
+  let i=0;
+  const cite=(x,label)=>src(x,`${e(label)}<sup>${++i}</sup>`,'cite');
+  const conditions=a.items.filter(x=>x.start==null&&x.source?.type==='Condition');
+  const note=a.items.find(x=>x.start!=null);
+  const v=g.visits[0];
+  const list=items=>items.length<2?items.join(''):items.slice(0,-1).join(', ')+' and '+items.at(-1);
+  const chunks=[];
+  if(conditions.length)chunks.push('The chart lists '+list(conditions.map(f=>cite(f,/^(active · confirmed)$/i.test(f.source.state)?f.source.title:f.text)))+'.');
+  if(v)chunks.push('The latest encounter was '+cite(v,v.title+(v.date?' on '+format(v.date,true):'')+(v.r.status!=='finished'?' ('+(v.r.status||'status unavailable')+')':''))+'.');
+  if(note)chunks.push('A note records '+cite(note,'“'+note.text+'”'));
+  else if(g.trends.length){
+    const t=g.trends[0], [last,previous]=t.points;
+    const reading=p=>cite(p.f,Measurements.approximate(p.value)+' '+t.unit+' on '+format(p.f.date,true));
+    chunks.push(e(t.title)+' was '+reading(last)+', compared with '+reading(previous)+'.');
+  }
+  const plan=a.items.find(f=>f.start==null&&f.source?.type==='CarePlan');
+  if(plan && plan.source.title!=='Care plan')chunks.push('The care plan lists '+cite(plan,plan.text.replace(/\.$/,''))+'.');
+  return `<section class="card abstract"><div class="heading"><h2>${icon('sparkle',21)}Patient abstract</h2>${button('about',icon('info',17),'mini','','aria-label="How the abstract works"')}</div>
+  ${chunks.length?`<p>${chunks.join(' ')}</p>`:g.facts.length?`<p>Latest entry — ${cite(g.facts[0],g.facts[0].text)}</p>`:empty('Too little source data to summarize.')}
+  <div class="hint">${icon('link',15)} Select a citation to see the highlighted evidence.</div></section>`;
+}
+function encounter(v,brief=false){
+  const docs=v.linked.filter(documentNode);
+  const quotes=(v.narrative||[]).slice(0,brief?1:4);
+  const date=dt(v.date).split(', ');
+  return `<article class="visit"><div class="datecol">${date[0]}<small>${date[1]||''}</small></div><div class="rail"></div><div class="stretch">
+    ${button('visit',e(v.title)+' '+icon('next',16),'visitname',v.key)}
+    ${v.who||v.r.status!=='finished'?src(v,'<small>'+line(e(v.who),v.r.status!=='finished'?e(v.r.status||'Status unavailable'):'')+'</small>','byline'):''}
+    <div class="narrative">${v.reason?src(v,e(v.reason)+'.','quote')+' ':''}${quotes.map(quote=>src(quote,focused(quote.text,mention(quote)?quote.focus:'')+' '+icon('link',13),'quote')).join(' ')}</div>
+    <div class="chips">${docs.slice(0,brief?1:3).map(d=>src(d,icon('file',13)+e(d.title),'chip')).join('')}
+    ${docs.length>(brief?1:3)?button('visit','+'+(docs.length-(brief?1:3))+' more','chip',v.key):''}</div>
+    </div></article>`;
+}
+function timeline(g,s,brief){
+  let visits=s.oldest&&!brief?[...g.visits].reverse():g.visits;
+  return `<section class="card timeline">
+    <div class="heading"><h2>${brief?'Recent encounters':'Encounter timeline'}</h2>${brief?actionLink('encounters','View all'):button('order',s.oldest?'Oldest first':'Newest first','inline')}</div>
+    ${visits.length?visits.slice(0,brief?3:visits.length).map(v=>encounter(v,brief)).join(''):empty('No encounter records available.')}</section>`;
+}
+function network(g) {
+  // Each outer node is one actual source. Preserve all visit and result links.
+  const pts=new Map(), links=[], circles=[];
+  const center=[160,101];
+  const circle=(n,x,y,r,color,cl='')=>{
+    pts.set(n.key,[x,y]);
+    circles.push(`<g data-a="${n.type==='Encounter'?'visit':'source'}" data-id="${e(n.key)}" role="button" tabindex="0" class="vertex ${cl}" aria-label="${e(n.title)}"><title>${e(n.title)} · ${dt(n.date)}</title><circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="white" stroke-width="1.25"/></g>`);
+  };
+  const edge=(a,b,stroke='#b2d4cc',w=1)=>links.push(`<path d="M${a.join(' ')}L${b.join(' ')}" stroke="${stroke}" stroke-width="${w}"/>`);
+  const groups=g.visits.slice(0,10).map(v=>({v,attached:v.linked.slice(0,18)}));
+  const other=g.sources.filter(n=>!n.visits.length && n.type!=='Encounter');
+  if(other.length)groups.push({attached:other.slice(0,14)});
+  const count=groups.length, rad=2*Math.PI/count;
+  groups.forEach(({v,attached},i)=>{
+    const angle=(i+.06)*rad-.45;
+    const pos=v?[160+Math.cos(angle)*88,101+Math.sin(angle)*60]:center;
+    if(v) {edge(center,pos,'#81b9ac',1.55);circle(v,...pos,7,'#15967e');}
+    attached.forEach((n,j)=>{
+      const ring=j<8?0:1;
+      const a=angle+(j-(ring?12:3.5))*(ring?.5:.72);
+      const xy=v?[pos[0]+Math.cos(a)*(ring?45:26),pos[1]+Math.sin(a)*(ring?32:19)]:[160+Math.cos(j*6.28/attached.length)*120,101+Math.sin(j*6.28/attached.length)*84];
+      const doc=g.docs.includes(n);
+      if(pts.has(n.key)){edge(pos,pts.get(n.key));return;}
+      edge(pos,xy,doc?'#b5addb':'#c3d2e3');
+      circle(n,...xy,doc?5.4:3.6,doc?'#8b79cb':'#659dd4');
+    });
+  });
+  for(const n of g.docs)for(const result of n.results)if(pts.has(n.key)&&pts.has(result.key))edge(pts.get(n.key),pts.get(result.key),'#d7ccea',.7);
+  return `<svg viewBox="0 0 320 202" class="network" aria-label="Linked sources for this patient">${links.join('')}${circles.join('')}<g class="vertex" tabindex="0" role="button" data-a="source" data-id="${e(g.patient.key)}"><title>${e(g.patient.title)}</title><circle cx="160" cy="101" r="21" fill="#c2ebdf"/><circle cx="160" cy="101" r="17.5" fill="#086a58"/><text x="160" y="105" fill="white" text-anchor="middle" font-size="11" font-weight="700">${e(initial(g.patient.r))}</text></g></svg>`;
+}
+function mapCard(g){
+  return `<section class="card map"><div class="heading"><h2>Record map</h2>${button('map',icon('expand',17),'mini','','aria-label="Expand record map"')}</div>${network(g)}
+  <div class="legend">${[['encounters','Encounters',g.visits.length],['documents','Documents',g.docs.length],['all','Facts',g.facts.length]].map(([id,label,count])=>button('go',`<b>${count}</b><span><i></i>${label}</span>`,'stat',id)).join('')}</div></section>`;
+}
+const requestType=type=>type.endsWith('Request')||type==='RequestGroup';
+const sourceIcons={
+  RiskAssessment:'trend',requests:'prep',CareTeam:'user',CarePlan:'book',Goal:'flag',
+  ImagingStudy:'grid',Observation:'flask',DiagnosticReport:'flask',Procedure:'care',
+  MedicationAdministration:'pill',MedicationDispense:'pill',Condition:'pulse',Encounter:'calendar',
+  AllergyIntolerance:'alert',Immunization:'shield',Coverage:'shield',Claim:'file',QuestionnaireResponse:'prep'
+};
+const sourceIcon=type=>sourceIcons[type]||(requestType(type)?'prep':'file');
+const plural={
+  RiskAssessment:'Risk assessments',requests:'Requests',ImagingStudy:'Imaging studies',CareTeam:'Care teams',
+  MedicationAdministration:'Administrations',MedicationDispense:'Dispenses',Observation:'Observations',
+  DiagnosticReport:'Reports',Condition:'Conditions',Procedure:'Procedures',CarePlan:'Care plans',
+  QuestionnaireResponse:'Questionnaires',Goal:'Goals',Claim:'Claims',Device:'Devices',Coverage:'Coverage'
+};
+function sourceKinds(g){
+  const counts=new Map();
+  let requests=0;
+  for(const n of g.sources){
+    if(!counts.has(n.type))counts.set(n.type,{type:n.type,label:n.kind,count:0});
+    counts.get(n.type).count++;
+    if(requestType(n.type))requests++;
+  }
+  return {counts,requests};
+}
+function sourceHighlights(g){
+  const {counts,requests}=sourceKinds(g);
+  const featured=Object.keys(plural).filter(k=>k==='requests'?requests:counts.has(k)).slice(0,4);
+  if(!featured.length)return '';
+  return `<section class="card source-highlights"><div class="heading"><h2>Browse records</h2>${actionLink('sources','All sources')}</div>
+    <div class="source-shortcuts">${featured.map(k=>{
+      const count=k==='requests'?requests:counts.get(k).count;
+      return button('source-kind',`<i>${icon(sourceIcon(k),17)}</i><span>${plural[k]}</span><b>${count}</b>${icon('next',13)}`,'source-shortcut',k);
+    }).join('')}</div></section>`;
+}
+function overview(g,s){
+  return hero(g)+`<div class="patient-search">${searchTools(s,false,true)}</div><div class="columns"><div>${abstract(g)}${sourceHighlights(g)}${timeline(g,s,true)}</div><div>${mapCard(g)}
+  <section class="card"><div class="heading"><h2>Recent documents</h2>${actionLink('documents','View all')}</div>
+  ${g.docs.length?g.docs.slice(0,4).map(n=>doc(n,true)).join(''):empty('No documents available.')}</section></div></div>`;
+}
+function trendCard(t,groups){
+  if(!t)return '';
+  const pts=t.points.slice(0,18).reverse();
+  const val=p=>Measurements.approximate(p.value);
+  const low=Math.min(...pts.map(p=>p.value)),high=Math.max(...pts.map(p=>p.value));
+  const start=Date.parse(pts[0].f.date),end=Date.parse(pts.at(-1).f.date);
+  const coords=pts.map(p=>[38+544*((Date.parse(p.f.date)-start)/(end-start||1)),high===low?77:117-76*(p.value-low)/(high-low)]);
+  const locations=coords.map(p=>p.join(',')).join(' ');
+  const select=groups?`<select id="series" aria-label="Measurement history">${groups.map((g,i)=>`<option value="${i}" ${g===t?'selected':''}>${e(g.title)} · ${e(g.unit)}</option>`).join('')}</select>`:'';
+  return `<section class="card trendbox"><div class="heading"><h2>${icon('trend',20)}Measurement history</h2>${select}</div>
+    <strong>${e(t.title)} · ${e(t.unit)}</strong>
+    <svg class="series" viewBox="0 0 620 149" role="group" aria-label="Measurement history with linked sources">
+    <path d="M38 41H582M38 79H582M38 117H582" stroke="#dfece7" stroke-dasharray="3 4" fill="none"/>
+    <polyline points="${locations}" stroke="#16826b" stroke-width="2.3" stroke-linejoin="round" fill="none"/>
+    ${coords.map(([x,y],i)=>{
+      const p=pts[i],legend=e(format(p.f.date,true)+' · '+val(p)+' '+t.unit);
+      const space=Math.min(x-(coords[i-1]?.[0]??-50),(coords[i+1]?.[0]??670)-x);
+      return `<g tabindex="0" role="button" class="vertex" data-a="source" data-id="${e(p.f.id)}" aria-label="${legend}"><title>${legend}</title>
+      <rect x="${x-12}" y="${y-26}" width="24" height="38" fill="transparent"/>
+      <circle cx="${x}" cy="${y}" r="6" fill="#087661" stroke="white" stroke-width="2"/>
+      ${space>60?`<text x="${x}" y="${y-13}" text-anchor="middle">${e(val(p))}</text>`:''}</g>`;
+    }).join('')}</svg>
+    <div class="endpoints">${[pts[0],pts.at(-1)].map(p=>src(p,`<strong>${e(val(p))} ${e(t.unit)}</strong><small>${dt(p.f.date)} ${icon('link',12)}</small>`,'reading')).join('')}</div>
+    <small>${pts.length} dated observations · Select a point to inspect the source. ≈ marks a rounded value.</small></section>`;
+}
+const sourcePageSize=24;
+const fold=text=>String(text).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const sourceHints={
+  RiskAssessment:'These are estimates recorded in the source. They do not confirm that an outcome occurred.',
+  requests:'A request records an order or intention. Check the related results or administrations for evidence of completion.'
+};
+function sourceRow(n){
+  const preview=n.type==='RiskAssessment'?n.facts.find(f=>!f.ai&&f.text.includes('Prediction')):
+    requestType(n.type)?n.facts.find(f=>!f.ai):null;
+  const label=n.title||n.kind;
+  const meta=line(label!==n.kind?e(n.kind):'',!preview?e(n.state):'',n.inactive?'Excluded from facts':'',
+    n.visits[0]?e(n.visits[0].title):'',n.row.versions.length>1?n.row.versions.length+' versions':'');
+  return button('source',`<i class="square">${icon(sourceIcon(n.type))}</i>
+    <span class="stretch"><strong>${e(label)}</strong>${preview?`<span class="source-preview">${e(preview.text)}</span>`:''}
+    ${meta?`<small>${meta}</small>`:''}${extraction(n,true)}</span>
+    <span class="source-date">${dt(n.date)}</span>${icon('next',15)}`,'entry source-row',n.key,`title="Open ${e(n.key)}"`);
+}
+function sourceResults(s,g){
+  const kind=s.sourceKind||'',grouped=s.sourceOrder==='type';
+  const terms=fold(s.sourceFilter||'').trim().split(/\s+/).filter(Boolean);
+  const records=g.sources.filter(n=>{
+    if(kind==='requests'?!requestType(n.type):kind&&kind!==n.type)return false;
+    if(!terms.length)return true;
+    const text=fold([n.key,n.kind,n.title,n.state,n.date,n.reason,n.who,...n.facts.map(f=>f.text)].join(' '));
+    return terms.every(term=>text.includes(term));
+  });
+  if(grouped)records.sort((a,b)=>a.kind.localeCompare(b.kind)||ChartGraph.newest(a,b));
+  if(s.sourceOrder==='oldest')records.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  const pages=Math.ceil(records.length/sourcePageSize);
+  const page=Math.max(0,Math.min(s.sourcePage||0,pages-1)),start=page*sourcePageSize;
+  const shown=records.slice(start,start+sourcePageSize);
+  const hint=sourceHints[requestType(kind)?'requests':kind];
+  const rows=shown.map((n,i)=>{
+    const heading=grouped&&n.type!==shown[i-1]?.type?`<h3 class="source-section">${e(n.kind)}</h3>`:'';
+    return heading+sourceRow(n);
+  }).join('');
+  return `<div class="source-summary"><span role="status">${shown.length?`${start+1}–${start+shown.length} of `:''}${records.length} source${records.length===1?'':'s'}</span>
+    ${kind||terms.length?button('source-kind','Clear filters','inline'):''}</div>
+    ${hint?`<div class="source-note">${icon('info',16)}<span>${hint}</span></div>`:''}
+    ${rows||empty(g.sources.length?'No matching sources. Try a different type or filter.':'There are no source records for this chart.')}
+    ${pages>1?`<div class="source-paging">
+      ${button('source-page',icon('back',15)+'Previous','outline',page-1,page===0?'disabled':'')}
+      <small>Page ${page+1} of ${pages}</small>
+      ${button('source-page','Next'+icon('arrow',15),'outline',page+1,page+1>=pages?'disabled':'')}</div>`:''}`;
+}
+function sources(s,g){
+  const {counts,requests}=sourceKinds(g);
+  const options=[['','All types',g.sources.length]];
+  if(requests)options.push(['requests','All requests',requests]);
+  for(const {type,label,count} of [...counts.values()].sort((a,b)=>a.label.localeCompare(b.label)))options.push([type,label,count]);
+  const order=[['newest','Newest first'],['oldest','Oldest first'],['type','Group by type']];
+  return `<div class="intro"><span class="eyebrow">${e(g.patient.title)}</span><h1>All sources</h1>
+    <p>${g.sources.length} record${g.sources.length===1?'':'s'} across ${counts.size} source type${counts.size===1?'':'s'}. Select a record to review the original fields and related visits.</p></div>
+    <section class="card source-browser"><div class="source-tools">
+      <label>Filter records<span>${icon('search',17)}<input id="source-filter" type="search" maxlength="160" autocomplete="off" placeholder="Title, type, date or ID" value="${e(s.sourceFilter)}"></span></label>
+      <label>Source type<select id="source-kind">${options.map(([id,label,count])=>`<option value="${e(id)}"${id===(s.sourceKind||'')?' selected':''}>${e(label)} (${count})</option>`).join('')}</select></label>
+      <label>Order<select id="source-order">${order.map(([id,label])=>`<option value="${id}"${id===(s.sourceOrder||'newest')?' selected':''}>${label}</option>`).join('')}</select></label>
+    </div><div id="source-results" tabindex="-1">${sourceResults(s,g)}</div></section>`;
+}
+function article(s,g) {
+  const id=s.page;
+  if(id==='overview')return overview(g,s);
+  if(id==='sources')return sources(s,g);
+  const intro={encounters:'Follow the visits in sequence. Select an encounter for its records and original sources.',documents:'Open a note or report to review the original text, extraction status and any linked results.',library:'These records are outside all patient charts. Search here or open a record to review its links.',all:'Structured entries and extracted mentions. Check whose history is described and whether the source records a denial, plan or uncertainty.'};
+  const start=`<div class="intro"><span class="eyebrow">${id==='library'?'Workspace':e(name(s.patient))}</span><h1>${titles[id]||'Facts and mentions'}</h1><p>${intro[id]||'Includes chart entries and quoted mentions. AI labels can be wrong. Check the source for context, date and status.'}</p></div>`;
+  if(id==='encounters')return start+timeline(g,s,false);
+  const list=id==='documents'?g.docs:id==='library'?g.sources:g.buckets[id]||g.facts;
+  const trend=id==='results'?trendCard(g.trends[s.series]||g.trends[0],g.trends):'';
+  return start+trend+`<section class="card list">${list.length?list.map(x=>x.source?fact(x):doc(x)).join(''):empty(id==='library'?'The library is empty. Add records without a patient ID from Patients.':'No matching records available. Missing information cannot rule anything out.')}</section>`;
+}
+function main(s,g){
+  const issues=s.coverage?.filter(i=>i.status!=='ok')||[];
+  const provisional=g?.provisional&&!s.smart&&!['patients','library','about'].includes(s.page);
+  return side(s,g)+`<div class="workspace">${header(s)}<main>
+    ${provisional?`<div class="source-note indexing" role="status">${icon('clock',20)}<span class="stretch"><strong>Indexing this chart</strong>You can review the records now. Search may miss recent changes while indexing continues.</span>${button('check-index','Check status','inline')}</div>`:''}
+    ${s.failure?`<div class="warning">Refresh failed. This chart shows the previous snapshot. ${button('leave','Return to demo','inline')}</div>`:''}
+    ${issues.length?`<div class="warning">Some record types were unavailable or incomplete. ${button('settings','Check coverage','inline')}</div>`:''}
+    ${s.query?'<div id="matches"></div>':s.page==='patients'?Directory.html(s):s.page==='about'?About.html(s):article(s,g)}
+    <footer>${icon('shield',15)} Synthetic data only. Records may be incomplete. For demonstration use.</footer>
+    </main></div>`;
+}
+
+function markedJSON(value,paths,path='',depth=0) {
+  const mark=paths.includes(path);
+  const indent='  '.repeat(depth), pad=indent+'  ';
+  let out;
+  if(value && typeof value==='object'){
+    const list=Array.isArray(value);
+    const lines=Object.entries(value).map(([k,v])=>{
+      const key=path?path+'.'+k:k;
+      return pad+(list?'':e(JSON.stringify(k))+': ')+markedJSON(v,paths,key,depth+1);
+    });
+    out=(list?'[':'{')+'\n'+lines.join(',\n')+'\n'+indent+(list?']':'}');
+  }else out=e(JSON.stringify(value));
+  return mark?'<mark>'+out+'</mark>':out;
+}
+function evidence(n,entry,vi,span) {
+  const row=n.row, index=vi??row.current;
+  if(!row.versions[index])return empty('This source version is unavailable. Run the search again.');
+  const r=row.versions[index].raw, d=describe(r);
+  const active=index===row.current;
+  // A published note can have multiple mentions for one sentence. Its
+  // indexed IDs, not a fresh sentence split, identify the cited mention.
+  const parts=active&&Array.isArray(n.facts)?n.facts:d.parts.map((x,i)=>({...x,id:n.key+'#'+i}));
+  const entries=parts.filter(x=>x.start==null||mention(x));
+  const wanted=entry!=null?n.key+'#'+entry:n.key;
+  let selected=parts.find(x=>x.id===wanted);
+  // Older local links on plain notes named a source excerpt by position.
+  // Preserve its highlight without creating a clinical entry for it.
+  if(entry!=null&&!span&&!parts.length&&!n.extraction&&d.type==='Note'&&/^\d+$/.test(entry)){
+    const range=d.excerpts?.[entry];
+    if(range)selected={...range,text:d.body.slice(range.start,range.end)};
+  }
+  const supplied=span&&(!span.source||span.source===n.key||span.source===n)
+    &&(span.version==null||span.version===index)&&(!span.id||span.id===wanted);
+  const f=span?(supplied?span:null):selected;
+  const exact=f&&Number.isInteger(f.start)&&Number.isInteger(f.end)&&f.start>=0&&f.end>f.start&&
+    f.end<=d.body.length&&d.body.slice(f.start,f.end)===f.text&&(!mention(f)||f.text.includes(f.focus));
+  const stale=(span&&!supplied)||(entry!=null&&!f)||((f?.start!=null||mention(f))&&!exact);
+  const fields=exact?d.spans.filter(x=>x.start<f.end&&x.end>f.start):[];
+  const paths=stale?[]:fields.length?fields.map(x=>x.path):f?.paths||selected?.paths||d.paths;
+  const converted=d.spans.some(x=>x.format==='text/html'||x.format==='application/xhtml+xml');
+  const excerpt=exact?e(d.body.slice(0,f.start))+'<mark>'+focused(f.text,mention(f)?f.focus:'')+'</mark>'+e(d.body.slice(f.end)):e(d.body);
+  const detail=exact&&mention(f)?`<h3>Selected mention</h3><b>${e(f.focus)}</b>
+    <p>${qualifier(f)}<small>${line(e(topic(f)),dt(f.date),'AI · '+e(f.model||'model unavailable'))}</small></p>`:'';
+  const entryList=entries.length?`<h3>Source entries · ${entries.length}</h3>${entries.map(x=>button('source',entryContent(x),'entry fact',x.id,'data-version="'+index+'"'+(x.id===wanted?' aria-current="true"':''))).join('')}`:'';
+  const leadWithEntries=!f&&!stale&&(n.type==='RiskAssessment'||requestType(n.type));
+  const rev=row.versions.length>1?`<label>Source version<select id="version" data-key="${e(n.key)}">${row.versions.map(({raw},i)=>`<option value="${i}" ${i===index?'selected':''}>${i+1} · ${e(raw.meta?.lastUpdated||raw.meta?.versionId||'Import '+(i+1))} ${i===row.current?'(current)':''}</option>`).join('')}</select></label>`:'';
+  return `<div class="srcmeta">${tag(e(d.kind))} ${dt(d.date)} ${d.state?' · '+e(d.state):''}</div>
+    <h2>${e(d.title)}</h2><div class="muted key">${e(d.key)}</div>${rev}
+    ${d.inactive||!active?'<div class="warning">This version is excluded from current facts.</div>':''}
+    ${active && !['Patient','Encounter'].includes(n.type)?`<div class="relation">${e(status(n))}
+      ${n.visits.map(v=>button('visit','Open encounter '+icon('next',14),'inline',v.key)).join('')}
+      ${!ChartGraph.declared(r)&&!n.priorPatient?button('assign',icon('link',15)+(n.owner?'Change link':'Link to patient'),'inline',n.key):''}</div>`:''}
+    ${active?extraction(n):''}
+    ${stale?'<div class="warning">This citation could not be verified against the selected source version. Run the search again.</div>':''}
+    ${detail}
+    ${leadWithEntries?entryList:''}
+    ${d.body?`<h3>${converted?'Text from the source':'Original text'}</h3>
+      ${converted?'<small>HTML formatting has been removed. See the original FHIR fields below.</small>':''}
+      <div class="bodytext">${excerpt}</div>${exact?`<small>${e(topic(f)||'Source passage')} · ${dt(f.date)} · characters ${f.start+1}–${f.end}</small>
+      ${fields.length&&d.type!=='Note'?'<small>'+fields.map(x=>e(x.path)).join(' · ')+'</small>':''}`:''}`:''}
+    ${!d.body && d.type==='DocumentReference'?'<div class="warning">No readable inline text. Only metadata is shown.</div>':''}
+    <details ${!d.body || f&&!exact&&!stale?'open':''}><summary>${d.type==='Note'?'Original entry':'FHIR source'}${paths.length?' · highlighted fields':''}</summary>
+      <pre>${markedJSON(r,paths)}</pre></details>
+    ${active&&n.type==='Encounter'?button('visit','Open encounter '+icon('arrow'),'inline',n.key):''}
+    ${active&&n.results.length?'<h3>Linked results</h3>'+n.results.flatMap(o=>o.facts).map(f=>fact(f)).join(''):''}
+    ${active&&n.type==='DiagnosticReport'&&n.results.length<(n.r.result?.length||0)?'<div class="warning">Some referenced observations are unavailable.</div>':''}
+    ${active&&n.reports.length?'<h3>Linked reports</h3>'+n.reports.map(o=>doc(o)).join(''):''}
+    ${leadWithEntries?'':entryList}
+    `;
+}
+function visitPanel(v) {
+  const docs=v.linked.filter(documentNode);
+  const facts=v.linked.flatMap(n=>n.facts).sort(ChartGraph.newest);
+  return `<div class="srcmeta">${dt(v.date)} · ${e(v.r.status||'Status unavailable')}</div><h2>${e(v.title)}</h2>${src(v,line(e(v.who),e(v.reason),icon('link',16)),'byline')}
+   <p>${src(v,'View original encounter')} </p>
+   <h3>Linked documents</h3>${docs.map(n=>doc(n)).join('')||empty('No linked documents yet.')}
+   <h3>Entries from this encounter</h3>${facts.map(f=>fact(f)).join('')||empty('No linked entries yet.')}`;
+}
+function results(s,g,scores,mode) {
+  const lib=s.page==='library';
+  // Send the original question to the encoder. Keep conversational filler
+  // out of the keyword ranking so "has" alone cannot pull in an unrelated note.
+  const {packets,direct}=WikiSearch.rank(s.query,g.records,scores);
+  const hits=packets.filter(x=>x.via.includes('Keyword'));
+  const matches=(hits.length?hits:packets).slice(0,8);
+  const related=hits.length?packets.filter(x=>!x.via.includes('Keyword')).slice(0,4):[];
+  const render=({items,via})=>{
+    const n=items[0].source;
+    const seen=new Set();
+    const matching=items.filter(i=>direct.has(i)&&i.kind!=='abstract');
+    const shown=matching.length?matching:items;
+    const excerpt=shown.flatMap(i=>i.items).filter(x=>!seen.has(x)&&seen.add(x)&&(!x.facts?.length||shown.length===1)).slice(0,3);
+    return `<section class="card match"><div class="heading">${src(n,e(n.title),'visitname')}${tag(e(via))}</div><small>${line(dt(n.date),e(n.kind),n.visits[0]?button('visit',e(n.visits[0].title),'inline',n.visits[0].key):'')}</small>
+    ${excerpt.map(x=>x.source?fact(x,false):src(x,e([x.title,x.reason,x.who,x.state].filter(Boolean).join(' · '))+' '+icon('link',15),'entry')).join('')}</section>`;
+  };
+  return `<div class="intro"><span class="eyebrow">${lib?'Library only':e(name(s.patient))+' · Patient only'}</span><h1>${lib?'Library search':'Chart search'}</h1>
+    <p id="progress">${e(mode)}</p></div>
+    ${trendCard(Measurements.match(g.trends,s.query))}
+    ${!hits.length?'<div class="warning">No direct word matches. Related passages may be irrelevant.</div>':''}
+    ${matches.map(render).join('')}
+    ${related.length?'<details><summary>Related passages · '+related.length+'</summary><p>These are nearby in the graph or similar in wording. They may not answer the question.</p>'+related.map(render).join('')+'</details>':''}
+    ${!matches.length?empty('Try a term used in the source records.'):''}`;
+}
+globalThis.Views={main,results,sourceResults,visitPanel,evidence,network,e,format,button,tag,empty,dt,initial,doc,fact,src,trendCard,entryContent,mention};
+})();

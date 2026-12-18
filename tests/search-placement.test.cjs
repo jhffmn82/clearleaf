@@ -1,0 +1,51 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+for (const file of ['wiki-text', 'wiki-sample', 'ledger', 'measurements', 'graph', 'icons', 'views', 'directory']) {
+  require('../dist/' + file + '.js');
+}
+const rows = Ledger.ingest([], [WikiSample.patient, ...WikiSample.resources]).rows;
+const pid = 'Patient/' + WikiSample.patient.id;
+const chart = ChartGraph.build(rows, pid);
+function render(page, query = '', smart = false) {
+  const state = { page, query, smart, rows, pid, chart, patient: chart.patient.r };
+  return Views.main(state, page === 'library' ? ChartGraph.build(rows, '') : chart);
+}
+function patientControls(html) {
+  assert.equal(html.match(/id="search"/g)?.length, 1);
+  assert.equal(html.match(/data-a="ask"/g)?.length, 1);
+  assert.match(html, /<form[^>]*id="search"[^>]*>[\s\S]*?<input[^>]*name="query"[^>]*>[\s\S]*?<\/form>/);
+  assert.match(html, /Ask AI/);
+}
+
+test('patient overview places its only search form and Ask AI between the hero and columns', () => {
+  for (const smart of [false, true]) {
+    const html = render('overview', '', smart);
+    patientControls(html);
+    const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)[0];
+    assert.doesNotMatch(header, /id="search"|data-a="ask"/);
+    const between = html.match(/<section\b[^>]*class="[^"]*\bhero\b[^"]*"[^>]*>[\s\S]*?<\/section>([\s\S]*?)<div\b[^>]*class="[^"]*\bcolumns\b/);
+    assert.ok(between);
+    patientControls(between[1]);
+  }
+});
+
+test('patient results retain a single editable escaped query, clear action and Ask AI', () => {
+  const html = render('overview', 'LDL "then" & <now>');
+  patientControls(html);
+  assert.match(html, /value="LDL &quot;then&quot; &amp; &lt;now&gt;"/);
+  assert.match(html, /data-a="clear"/);
+  assert.match(html, /id="matches"/);
+});
+
+test('directory, library and patient subpages keep controls scoped to the current page', () => {
+  const directory = render('patients');
+  assert.match(directory, /id="findpatient"/);
+  assert.match(directory, /id="cohortAsk"/);
+  assert.doesNotMatch(directory, /id="search"|data-a="ask"/);
+  const library = render('library');
+  assert.equal(library.match(/id="search"/g)?.length, 1);
+  assert.match(library, /<input[^>]*placeholder="[^"]*library/i);
+  assert.doesNotMatch(library, /data-a="ask"|id="cohortAsk"/);
+  for (const page of ['encounters', 'documents', 'results']) patientControls(render(page));
+});

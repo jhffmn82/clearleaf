@@ -1,0 +1,21 @@
+# Local stores, SQLite journals, exports and temporary test runs
+/data/
+/work/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log
+
+# Local settings and dependencies
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+.DS_Store
+Thumbs.db

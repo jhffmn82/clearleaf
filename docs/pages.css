@@ -1,0 +1,11 @@
+
+.pages-links{display:inline-flex;align-items:center;gap:15px;margin-left:16px;vertical-align:middle}
+.pages-links a,.pages-info a{font-size:13px;font-weight:750;text-underline-offset:3px}
+.pages-watch{border-radius:24px;min-height:35px;padding:0 16px}
+.pages-info .heading{flex-wrap:wrap;gap:8px}
+.pages-info p{color:#395650;margin:7px 0 0;max-width:90ch}
+.pages-info video{display:block;width:100%;max-width:950px;aspect-ratio:16/9;border-radius:12px;
+  margin:18px auto 0;background:#113e35;scroll-margin-top:95px}
+.pages-info video:focus-visible{outline:3px solid #6c98ef;outline-offset:3px}
+.pages-caption{display:block;text-align:center;margin-top:12px}
+@media(max-width:730px){.pages-links{display:flex;margin:12px 0 0;gap:12px}.pages-links a{background:#e5f5ee;padding:5px;border-radius:5px}}
