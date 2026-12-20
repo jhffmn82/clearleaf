@@ -132,17 +132,18 @@ function side(s,g) {
   ${button('settings',icon('settings')+'Data & settings','nav')}</div></aside>`;
 }
 function searchTools(s,lib=false,overview=false){
-  const prompt=s.smart?'Search or ask about my chart':lib?'Search the unassigned library':'Search or ask about this patient';
-  return `<form id="search" role="search"><label>${icon('search',20)}<input name="query" maxlength="1200" autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…" value="${e(s.query)}"></label>
-    ${s.query?button('clear',icon('close',17),'mini','','aria-label="Clear search"'):'<kbd>Ctrl K</kbd>'}<button class="mini ask" aria-label="Run search">${icon('arrow',18)}</button></form>
-    ${lib?'':button('ask',icon('sparkle',16)+'Ask AI',overview?'primary':'outline')}`;
+  const prompt=lib?'Search the unassigned library':s.smart?'Ask about my chart':'Ask about this patient';
+  return `<form id="search" class="${lib?'library-search':'agent-question'}" aria-label="${prompt}">
+    <label>${lib?icon('search',18):''}<input name="query" maxlength="1200" required autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…" value="${e(s.query)}"></label>
+    ${s.query?button('clear',icon('close',17),'mini','','aria-label="Clear '+(lib?'search':'question')+'"'):''}
+    ${lib?'<button type="submit" class="inline">Search</button>':'<button type="submit" class="primary" data-a="ask">'+icon('sparkle',16)+'Ask an AI Agent</button>'}</form>`;
 }
 function header(s){
   const lib=s.page==='library',root=['patients','about'].includes(s.page);
-  const overview=s.page==='overview'&&!s.query;
+  const overview=s.page==='overview'&&(s.smart||!s.query);
   if(s.smart){
     const search=!overview&&(s.page!=='about'||s.query);
-    const page=s.query?'Search results':s.page==='about'?'About':s.page==='table'?'Evidence table':titles[s.page]||'Facts and mentions';
+    const page=s.query&&!overview?'AI Agent':s.page==='about'?'About':s.page==='table'?'Evidence table':titles[s.page]||'Facts and mentions';
     return `<header class="patient-header${search?' with-search':''}">
       ${button('menu',icon('menu'),'mini menu','','aria-label="Open navigation"')}
       <div class="crumb">${button('go','My chart','inline','overview')}<span>${icon('next',14)}${e(page)}</span></div>
@@ -288,7 +289,7 @@ function sourceHighlights(g){
     }).join('')}</div></section>`;
 }
 function overview(g,s){
-  return hero(g)+`<div class="patient-search">${searchTools(s,false,true)}</div><div class="columns"><div>${abstract(g)}${atlasRows(g.records.filter(r=>r.atlas),true)}${sourceHighlights(g)}${timeline(g,s,true)}</div><div>${mapCard(g)}
+  return hero(g)+`<div class="patient-search">${searchTools(s,false,true)}</div>${s.smart&&s.query?'<div id="matches" aria-live="polite"></div>':''}<div class="columns"><div>${abstract(g)}${atlasRows(g.records.filter(r=>r.atlas),true)}${sourceHighlights(g)}${timeline(g,s,true)}</div><div>${mapCard(g)}
   <section class="card"><div class="heading"><h2>Recent documents</h2>${actionLink('documents','View all')}</div>
   ${g.docs.length?g.docs.slice(0,4).map(n=>doc(n,true)).join(''):empty('No documents available.')}</section></div></div>`;
 }
@@ -447,7 +448,7 @@ function main(s,g){
     ${s.smart?'<div id="patient-progress" role="status" aria-live="polite" aria-atomic="true"></div>':''}
     ${s.failure?`<div class="warning">Refresh failed. This chart shows the previous snapshot. ${s.smart?button('sync','Retry refresh','inline'):button('go','Return to directory','inline','patients')}</div>`:''}
     ${issues.length?`<div class="warning">Some record types were unavailable or incomplete. ${button('settings','Check coverage','inline')}</div>`:''}
-    ${s.query?'<div id="matches"></div>':s.smart&&s.page==='table'?'<div id="patient-table"></div>':s.page==='patients'?Directory.html(s):s.page==='about'?(s.smart?About.html(s):workspaceStatus(s)):article(s,g)}
+    ${s.query&&!(s.smart&&s.page==='overview')?'<div id="matches"></div>':s.smart&&s.page==='table'?'<div id="patient-table"></div>':s.page==='patients'?Directory.html(s):s.page==='about'?(s.smart?About.html(s):workspaceStatus(s)):article(s,g)}
     <footer>${icon('shield',15)} Synthetic data only. Records may be incomplete. For demonstration use.</footer>
     </main></div>`;
 }

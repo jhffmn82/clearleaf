@@ -218,16 +218,24 @@ test('overlapping searches cannot overwrite newer results or restore the chart a
   const delayed=Promise.withResolvers(),last=Promise.withResolvers();
   const fixture={score:q=>q==='early'?delayed.promise:q==='late'?last.promise:null};
   const ui=await boot({session:true,fixture});
-  await ui.click('prompt','early');
-  await ui.click('prompt','fever');
+  async function ask(value){
+    const query=ui.slot('#search input');
+    query.value=value;query.name='query';
+    ui.app.fire('input',{target:query});
+    ui.document.fire('submit',{preventDefault(){},target:{id:'search',query}});
+    await flush();
+  }
+  await ask('early');
+  await ask('fever');
   const latest=ui.slot('#matches');
-  assert.match(latest.innerHTML,/My chart only/);
+  assert.match(latest.innerHTML,/One-time OpenRouter key/);
+  assert.doesNotMatch(latest.innerHTML,/Search results|Retrieved records|id="ranked"/);
   assert.match(latest.innerHTML,/No recent fever/);
   const html=latest.innerHTML;
   delayed.resolve([]);
   await flush();
   assert.equal(latest.innerHTML,html);
-  await ui.click('prompt','late');
+  await ask('late');
   await ui.click('leave');
   last.resolve([]);
   await flush();

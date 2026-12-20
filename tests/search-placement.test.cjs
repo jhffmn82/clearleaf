@@ -15,10 +15,11 @@ function patientControls(html) {
   assert.equal(html.match(/id="search"/g)?.length, 1);
   assert.equal(html.match(/data-a="ask"/g)?.length, 1);
   assert.match(html, /<form[^>]*id="search"[^>]*>[\s\S]*?<input[^>]*name="query"[^>]*>[\s\S]*?<\/form>/);
-  assert.match(html, /Ask AI/);
+  assert.match(html, /type="submit" class="primary" data-a="ask"[^>]*>.*Ask an AI Agent/);
+  assert.doesNotMatch(html,/Run search|Search or ask|class="suggested"|data-a="prompt"|<kbd>/);
 }
 
-test('patient overview places its only search form and Ask AI between the hero and columns', () => {
+test('patient overview places one agent question field between the hero and columns', () => {
   for (const smart of [false, true]) {
     const html = render('overview', '', smart);
     patientControls(html);
@@ -30,7 +31,7 @@ test('patient overview places its only search form and Ask AI between the hero a
   }
 });
 
-test('patient results retain a single editable escaped query, clear action and Ask AI', () => {
+test('patient answer retains a single editable escaped question and clear action', () => {
   const html = render('overview', 'LDL "then" & <now>');
   patientControls(html);
   assert.match(html, /value="LDL &quot;then&quot; &amp; &lt;now&gt;"/);

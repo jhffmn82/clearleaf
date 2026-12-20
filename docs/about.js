@@ -57,17 +57,17 @@
     },
     ask: {
       label: 'Patient search and optional answer generation',
-      description: 'Search one chart, reorder candidate sources on this device, then check original passages and linked records. Review the excerpts before optionally requesting a cited draft.',
+      description: 'The agent ranks sources from one chart on this device and uses the original passages to answer. Open the citations to check the wording.',
       code: `flowchart LR
   Q("Patient question") --> K("Keywords + BGE")
   K --> L("Rank fusion + chart links")
   L --> R("MiniLM reranker")
   R --> T("Original passages")
   R --> G("Linked records")
-  G --> P("Check the source")
+  G --> P("Verify source links")
   T --> P
-  P --> C("Review excerpts")
-  C -. "Optional model" .-> A("Cited draft")
+  P --> C("Select excerpts")
+  C --> A("Cited answer")
   class Q source
   class P focus
   class C evidence
@@ -238,16 +238,16 @@
 
       <section class="card about-step">
         ${step('03', 'Ask about the same patient')}
-        <p>Use a medicine, symptom or test named in your chart. Ask what happened at a later visit. Search runs on this device without a key. If a note is missing from the preview, inspect <b>All sources</b> and try another term.</p>
+        <p>Type your question and select <b>Ask an AI Agent</b> or press Enter. The agent uses your chart to answer. If a detail seems missing, check <b>All sources</b>.</p>
         ${figure('ask')}
         <div class="about-points">
           <div><h3>Find evidence</h3><p>The first search ranks up to <b>20 distinct sources</b>. Clearleaf can recover a later passage from the same document or a care plan linked to the diagnosis.</p></div>
-          <div><h3>Review the preview</h3><p><b>Ask AI</b> gathers up to 20 excerpts within a budget of about 26,000 characters. Open <b>How the evidence was found</b> to see the ranking and additional links. Review the dates and wording before you send anything.</p></div>
-          <div><h3>Check citations</h3><p><b>Generate answer</b> requests a draft based on those excerpts. Follow each numbered citation. A citation alone cannot establish accuracy.</p></div>
+          <div><h3>Get an answer</h3><p>The agent uses up to 20 excerpts from the chart. With OpenRouter enabled, asking sends your question and those excerpts to the provider.</p></div>
+          <div><h3>Check citations</h3><p>Select a number beside a statement to see the original wording. Expand <b>Sources</b> for the passages used to answer your question.</p></div>
         </div>
         <details><summary>How do ThreadAtlas and retrieval-augmented generation work?</summary>
           <p>BM25 ranks keyword matches. A local BGE model splits long passages into overlapping windows and converts each window to a vector of 384 numbers. A record’s strongest matching window supplies its similarity score. Reciprocal rank fusion combines both lists. The search can follow links up to two steps away, then groups evidence by source.</p>
-          <p>A second model, a MiniLM cross-encoder, reads your question together with text from each of up to 20 candidate sources. It runs in the browser. For narrative questions, it reorders the first five matches and the remaining sources separately. A single sort pushed useful notes down in an early test. Measurements and panels still use a single sort. Compare the original and new positions under <b>How the evidence was found</b>. If MiniLM is unavailable, the original order stays visible.</p>
+          <p>A MiniLM cross-encoder reads your question together with text from each of up to 20 candidate sources. It runs in the browser. For narrative questions, it reorders the first five matches and the remaining sources separately. Measurements and panels use a single sort. If MiniLM is unavailable, the agent uses the original order.</p>
           <p>A higher rank is a search suggestion. Clearleaf checks the actual test, date and report references before grouping results. A verified link can add a result the search missed.</p>
           <p>The hosted portal uses a browser adaptation of <a href="https://github.com/jhffmn82/threadatlas" target="_blank" rel="noopener noreferrer">ThreadAtlas</a>. The local patient server runs the Python retrieval code against the same tab’s isolated SQLite database and FTS5 index. Keyword search can still work when vector ranking is unavailable.</p>
           <p>Retrieval-augmented generation (RAG) sends the patient’s question with the selected excerpts. For “What did I actually try?”, a prescription can establish the plan. A later call can explain how long you took a medicine, why you stopped and whether you picked up the next one. Check whose experience each citation describes. The patient search and answer stay scoped to one chart.</p>
@@ -259,7 +259,7 @@
           <p>Test names and date formats have limited coverage. An unrecognized phrase can still produce irrelevant matches. Clearleaf asks for clarification if several reports fit. Missing references and truncated previews can leave gaps.</p>
         </details>
         <details><summary>What leaves this device?</summary>
-          <p>The SMART sandbox receives the authorization and record requests. In OpenRouter mode, optional extraction sends eligible text to OpenRouter and its model providers. For an answer, <b>Generate answer</b> sends your question, a patient alias, source types, dates, excerpts and any AI labels. Names can still occur in text. Both use <code>openrouter/free</code> with no paid fallback.</p>
+          <p>The SMART sandbox receives the authorization and record requests. In OpenRouter mode, optional extraction sends eligible text to OpenRouter and its model providers. <b>Ask an AI Agent</b> sends your question, a patient alias, source types, dates, excerpts and any AI labels. Names can still occur in text. Both use <code>openrouter/free</code> with no paid fallback.</p>
           <p>The authored cases use a separate index. In browser mode an optional answer uses a one-time OpenRouter key. With the local Qwen patient server, extraction and answers run on the same computer. A model can select the wrong result, mislabel a quote or fail to extract text. Check the original record.</p>
           <p>${storage}</p>
           <p>The SMART client uses tab session storage for authorization. The portal signs out after 15 minutes of inactivity. Keep credentials, tokens and callback URLs out of shared material. Sign-out cannot recall text already sent.</p>

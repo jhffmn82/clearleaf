@@ -21,6 +21,16 @@ nav a:hover{background:#d9e9e3}nav [aria-current=page]{color:white;background:va
 .columns{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px;align-items:start}
 .box{padding:clamp(16px,2.1vw,25px);border:1px solid var(--line);border-radius:17px;background:white;margin:0 0 16px;overflow-wrap:anywhere}
 #status{padding:16px 3px;color:var(--muted);font-size:14px;font-weight:600}
+#ask #access{margin:0 0 16px;color:var(--sea);font-size:14px}
+#ask #access[open]{padding:13px 16px;background:var(--cream);border-radius:10px}
+#ask #access label{margin-top:10px}
+#ask #access input{margin-bottom:4px}
+#ask #access p{margin-bottom:0}
+#ask+#results details{color:var(--ink)}
+#ask+#results summary{color:var(--sea)}
+#ask+#results .draft{margin-top:0;margin-bottom:18px}
+#ask+#results .draft p:last-child{margin-bottom:0}
+#ask+#results .full{line-height:1.65}
 .fine,small,footer{font-size:13px;color:var(--muted)}
 label{display:block;font-weight:700;margin:0 0 7px}
 input,textarea,select,button{border:1px solid #bfd2cb;font:inherit;line-height:1.45;border-radius:10px;padding:10px 13px}

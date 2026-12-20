@@ -535,5 +535,27 @@
     }).join('')||'<p>There was insufficient evidence in these passages to answer the question.</p>'}
       <small>AI-generated. Verify each statement using its citations. Missing information does not rule out a condition.</small></div>`;
   }
-  globalThis.AskView={build,home,form,answer,listHTML,summary,searchText,rankingLabel};
+  function agent(state,question){
+    const rows=state.evidence;
+    if(!state.scope||!rows.length||state.notice)return `<section class="card agent-card" role="status">${e(state.notice||'I couldn’t find enough information in this chart to answer that question.')}</section>`;
+    const ready=state.localModel||state.browserAI||state.keySaved;
+    const sourceList=rows.map((x,i)=>cite(x,entryContent(state.targets[x.index],x.kind,'['+(i+1)+'] '),'entry fact')).join('');
+    return `<section class="card agent-card answerOptions"><div id="generated" aria-live="polite">
+      <form id="generate">
+        ${ready?'':'<h2>Connect to OpenRouter</h2><p class="muted">Use a one-time key to send your question and the selected fictional excerpts to OpenRouter. Your key won’t be saved.</p>'}
+        <div class="generateLine">${ready?'':'<input required id="answer-key" type="password" aria-label="One-time OpenRouter key" placeholder="One-time OpenRouter key" autocomplete="off" spellcheck="false">'}
+          <button type="submit" class="primary">${ready?'Try again':'Send question'}</button></div>
+        <div class="error" role="alert"></div>
+      </form></div>
+      <details><summary>Sources (${rows.length})</summary>${sourceList}</details>
+    </section>`;
+  }
+  function agentAnswer(state,claims){
+    if(!claims.length)return '<p>I couldn’t find enough information in this chart to answer that question.</p>';
+    return `<h2>${icon('sparkle',18)}AI Agent</h2>${claims.map(c=>{
+      const links=c.sources.map(i=>cite(claimTarget(state,i,c.text),'['+i+']','inline ref')).join(' ');
+      return '<p>'+e(c.text)+' '+links+'</p>';
+    }).join('')}<small>AI can make mistakes. Select a citation to check the original record.</small>`;
+  }
+  globalThis.AskView={build,home,form,answer,agent,agentAnswer,listHTML,summary,searchText,rankingLabel};
 })();

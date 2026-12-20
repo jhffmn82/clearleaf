@@ -66,7 +66,8 @@ test('patient navigation and search stay scoped on the active chart and on old w
     assert.match(html,/My chart/);
     one(html,/id="search"/g);
     one(html,/data-a="ask"/g);
-    assert.match(html,/Search or ask about my chart/);
+    assert.match(html,/Ask about my chart/);
+    assert.match(html,/Ask an AI Agent/);
   }
   const html=render({failure:true,coverage:[{status:'partial'}]});
   patientOnly(html);

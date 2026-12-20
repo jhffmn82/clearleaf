@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const {main,visitPanel,evidence,network,e,button,dt,doc}=Views;
-  const {build,name}=ChartGraph;
+  const {build}=ChartGraph;
   const $=q=>document.querySelector(q);
   const app=$('#app'),panel=$('#panel'),toast=$('#toast');
 
@@ -19,7 +19,7 @@
   }
   // Only a single selected chart can use local free-form generation.
   const localNotice='Search and note extraction run on this computer. Free-form answers are unavailable in the local research workspace.';
-  const atlasNotice='Free-form answers are unavailable across charts or in the Library. Open one patient to review the sources and ask the local Qwen model.';
+  const atlasNotice='Free-form answers are unavailable across charts or in the Library. Open one patient to ask the local Qwen model and check citations.';
   const noticeFor=status=>status?.threadatlas?atlasNotice:localNotice;
   function chartRoute(status,scope){
     if(Portal.staticMode||Portal.cohort||status?.threadatlas!==true||!scope||
@@ -29,7 +29,11 @@
     return '';
   }
   const localChart=(status,scope)=>chartRoute(status,scope)==='ask-local-chart';
-  const unknownNotice='Could not verify model settings. You can review the sources here. Search again to retry.';
+  const unknownNotice='Could not verify model settings. Ask again to retry.';
+  const changedNotice='Model or key settings changed. Ask again to use the current settings.';
+  const mode=status=>JSON.stringify([!!status?.threadatlas,!!status?.localModel,status?.keySaved]);
+  const scoped=()=>!!s.pid&&s.chart?.patient?.key===s.pid&&!['patients','library','about'].includes(s.page);
+  const currentQuestion=q=>scoped()&&s.query===q&&($('#search input')?.value?.trim()??q)===q;
   function searchLabels(notice){
     if(!notice)return;
     const hint=app.querySelector('.askHome small');
@@ -42,12 +46,18 @@
       input.setAttribute('aria-label','Search this chart');
     }
   }
-  function render(){
+  function render(askNow=false){
     discard();app.innerHTML=main(s,current());
     if($('#cohortAsk'))$('#cohortAsk').innerHTML=AskView.home(s);
     if(s.stats?.localModel&&!localChart(s.stats,s.pid))searchLabels(noticeFor(s.stats));
     if(!Portal.staticMode&&s.page==='patients')$('.dir-actions [data-a=importpatient]')?.insertAdjacentHTML('beforebegin',Intake.button(s.stats?.extractions));
-    if(s.query)runSearch().catch(()=>{if($('#matches'))$('#matches').textContent='Search unavailable. Check the local server.';});
+    if(s.query){
+      const id=generation;
+      if(scoped()&&!askNow)$('#matches').textContent='The chart was refreshed. Ask again to use the updated records.';
+      else runSearch().catch(()=>{
+        if(id===generation&&$('#matches'))$('#matches').textContent='Search unavailable. Check the local server.';
+      });
+    }
     if(s.page==='about'&&s.stats){
       $('#about-metrics')?.insertAdjacentHTML('beforeend','<div id="portal-status">'+statsLine()+'</div>');
     }
@@ -102,7 +112,7 @@
         return;
       }
     }
-    render();window.scrollTo(0,0);
+    render(asking);window.scrollTo(0,0);
   }
   function sourceList(kind=''){
     Object.assign(s,{sourceKind:kind,sourceFilter:'',sourceOrder:'newest',sourcePage:0});
@@ -195,7 +205,7 @@
       ${Intake.fields(true,false,true,atlas)}
       <p>Open processing history to inspect failures or retry queued notes.</p>
       ${Intake.button(s.stats.extractions)}
-      <h3>Search and answers</h3><p>${atlas?'Qwen runs on this computer. Search one patient’s chart, review the numbered excerpts, then select Generate answer. Each claim links to the original record. Directory and Library searches only return evidence.':localNotice}</p>`;
+      <h3>Search and answers</h3><p>${atlas?'Qwen runs on this computer. Open one patient’s chart and select Ask an AI Agent. Follow the numbered citations to check the original records. Directory and Library searches only return evidence.':localNotice}</p>`;
     const saved=s.stats?.keySaved;
     return `<h2>Data & settings</h2><h3>Local research · ${title}</h3>
       <p>Use synthetic data only. This single-user SQLite workspace keeps imports and indexes on disk. Anyone with access to the local service can use its data and saved key. Keep the service private.</p>
@@ -206,7 +216,7 @@
       <p><b>Processing history</b> shows status and errors. Use <b>Stop after this ${atlas?'package':'note'}</b> to pause a run. Removing a key cannot recall text already sent.</p>
       ${Intake.button(s.stats?.extractions)}
       <h3>Search and answers</h3>
-      <p>Search runs locally. <b>Generate answer</b> sends your question and reviewed excerpts to OpenRouter and its providers ${saved?'using the saved key':'using a key for one request'}. Excerpts can contain names. Both AI features use <code>openrouter/free</code> with no paid fallback.</p>
+      <p>Search runs locally. In one chart, <b>Ask an AI Agent</b> sends your question and selected excerpts to OpenRouter and its providers ${saved?'using the saved key':'after you supply a key for that request'}. Excerpts can contain names. Use synthetic data only. Both AI features use <code>openrouter/free</code> with no paid fallback.</p>
       <p><a href="./research.html" target="_blank" rel="noopener noreferrer">Query aggregate counts</a> from the separate Synthea snapshot. For education only. No clinical advice.</p>`;
   }
   const keyStorage='Windows protects the saved key for your account across restarts. Saving it starts all queued and failed notes here, including Library, and enables automatic extraction on future imports. Other local workspaces and the patient service share this key. Connecting or refreshing a patient chart can send all its eligible synthetic notes to OpenRouter and its model providers.';
@@ -359,13 +369,17 @@
   async function runSearch(){
     const id=generation,out=$('#matches'),q=s.query;
     const scope=s.page==='patients'?null:s.page==='library'?'':s.pid;
+    const expectedMode=mode(s.stats);
     // A service restart can change the model while this tab stays open.
     const settings=scope!==''&&!Portal.staticMode?api('status').catch(()=>null):s.stats;
-    out.innerHTML=`<h2>${icon('search')}Searching ${scope===null?'all indexed patients':scope?'this patient':'the library'}…</h2>`;
+    out.innerHTML=scope?`<p role="status">${icon('sparkle')}Reading the chart…</p>`:
+      `<h2>${icon('search')}Searching ${scope===null?'all indexed patients':'the library'}…</h2>`;
     let data=await api('search',{question:scope?AskView.searchText(q):q,pid:scope});
     const status=await settings;
-    if(id!==generation)return;
+    if(id!==generation||scope&&!currentQuestion(q))return;
+    const changed=scope&&!Portal.staticMode&&(expectedMode!==mode(status)||expectedMode!==mode(s.stats));
     if(status)s.stats=status;
+    if(changed){out.textContent=status?changedNotice:unknownNotice;return;}
     // Reuse the patient portal's version checks and local cross-encoder only
     // inside one selected chart. Directory and library retain separate scopes.
     const chart=scope?s.chart:null;
@@ -373,10 +387,10 @@
       if(chart?.patient?.key!==scope)throw Error('context');
       const hits=PatientIndex.shortlist(data.hits,chart);
       const task=request=new AbortController();
-      if(hits.length>1)out.innerHTML=`<h2>${icon('search')}Reranking ${hits.length} sources on this device…</h2>`;
       try{
         const order=await PatientIndex.rerank(q,hits,task.signal);
-        if(id!==generation||task.signal.aborted)return;
+        if(id!==generation||task.signal.aborted||!currentQuestion(q))return;
+        if(expectedMode!==mode(s.stats)){out.textContent=changedNotice;return;}
         data={...data,...order};
       }catch(error){
         if(id!==generation||task.signal.aborted)return;
@@ -389,14 +403,19 @@
     answerState.chartRoute=chartRoute(status,scope);
     answerState.blocked=answerState.localModel&&!localChart(status,scope)?noticeFor(status):
       !Portal.staticMode&&typeof status?.keySaved!=='boolean'?unknownNotice:'';
-    const summary=scope===null?'All patients':scope===''?'Library only':name(s.patient);
-    out.innerHTML=`<div class="intro"><span class="eyebrow">${e(summary)}</span><h1>${scope===null?'Across the directory':'Search results'}</h1>
+    if(scope){
+      if(answerState.blocked){out.textContent=answerState.blocked;return;}
+      Object.assign(answerState,{question:q,expectedMode});
+      out.innerHTML=AskView.agent(answerState,q);
+      const form=$('#generate');
+      if(form&&answerState.evidence.length&&(answerState.localModel||answerState.keySaved&&!Portal.staticMode))await generate(form);
+      return;
+    }
+    out.innerHTML=`<div class="intro"><span class="eyebrow">${scope===null?'All patients':'Library only'}</span><h1>${scope===null?'Across the directory':'Search results'}</h1>
       ${scope===null?AskView.home(s)+button('go',icon('back',15)+'Return to directory','inline','patients'):''}
-      <p>${data.semantic?'Keyword + BGE semantic retrieval':'Keyword retrieval'}${data.approximate?' · Approximate vector candidates':''}${scope?AskView.rankingLabel(data):''} · Ranked matches can miss ${scope===null?'patients':'records'}.</p>
+      <p>${data.semantic?'Keyword + BGE semantic retrieval':'Keyword retrieval'}${data.approximate?' · Approximate vector candidates':''} · Ranked matches can miss ${scope===null?'patients':'records'}.</p>
       ${data.pending?'<div class="warning">'+data.pending+' records still being embedded. Search again once indexing completes.</div>':''}</div>
-      ${scope?AskView.summary(answerState):''}
-      ${!answerState.blocked?AskView.form(answerState,q,s.asking):scope?`<p class="card">${answerState.blocked}</p>`:''}
-      ${scope?Views.trendCard(Measurements.match(s.chart.trends,q)):''}
+      ${!answerState.blocked?AskView.form(answerState,q,s.asking):''}
       <div id="ranked">${AskView.listHTML(answerState)}</div>`;
     searchLabels(answerState.blocked);
   }
@@ -428,32 +447,36 @@
   async function generate(form){
     const state=answerState;
     if(!state||state.blocked||state.scope===''||!state.evidence.length||request||!form.isConnected)return;
+    const current=()=>state===answerState&&form.isConnected&&(!state.scope||state.scope===s.pid&&currentQuestion(state.question));
+    if(!current())return;
     if(state.localModel?!localChart(s.stats,state.scope):s.stats?.localModel)return;
     const saved=state.keySaved===true&&!Portal.staticMode;
     const field=form.querySelector('#answer-key'),key=field?.value.trim(),submit=form.querySelector('button');
     if(field)field.value='';
+    const label=submit.textContent;
     submit.disabled=true;submit.textContent='Generating…';
     const task=new AbortController();request=task;
     form.querySelector('.error').textContent='';
     try{
       if(!Portal.staticMode){
         const status=await api('status').catch(()=>null);
-        if(request!==task||state!==answerState||!form.isConnected)return;
+        if(request!==task||!current())return;
         const changed=state.localModel?!localChart(status,state.scope)||!localChart(s.stats,state.scope):
           status?.localModel||s.stats?.localModel||status?.keySaved!==saved;
-        if(changed||state.chartRoute!==chartRoute(status,state.scope)||state.chartRoute!==chartRoute(s.stats,state.scope)){
-          state.blocked=typeof status?.keySaved==='boolean'?'Model or key settings changed. Search again before generating an answer.':unknownNotice;
+        if(changed||state.chartRoute!==chartRoute(status,state.scope)||state.chartRoute!==chartRoute(s.stats,state.scope)||
+          state.scope&&(state.expectedMode!==mode(status)||state.expectedMode!==mode(s.stats))){
+          state.blocked=typeof status?.keySaved==='boolean'?changedNotice:unknownNotice;
           if(status)s.stats=status;
           form.closest('.answerOptions').textContent=state.blocked;
-          searchLabels(state.blocked);
+          if(!state.scope)searchLabels(state.blocked);
           return;
         }
       }
       const claims=state.chartRoute?await askVerifiedChart(state,s.query):saved?await WikiAnswers.askSaved(s.query,state.evidence,state.scope,task.signal)
         :await WikiAnswers.ask(s.query,state.evidence,key,task.signal);
-      if(request===task&&state===answerState&&form.isConnected)$('#generated').innerHTML=AskView.answer(state,claims);
+      if(request===task&&current())$('#generated').innerHTML=state.scope?AskView.agentAnswer(state,claims):AskView.answer(state,claims);
     }catch(err){
-      if(state===answerState&&form.isConnected){
+      if(current()){
         let message=err.message;
         if(state.chartRoute){
           if(message==='stale')message='The chart changed. Reopen it and search again.';
@@ -466,7 +489,7 @@
       }
     }finally{
       if(request===task)request=null;
-      submit.disabled=false;submit.textContent='Generate answer';
+      submit.disabled=false;submit.textContent=label;
     }
   }
 
@@ -490,11 +513,7 @@
       case 'first':directory(s.filter||'');break;
       case 'nextdir':directory(s.filter||'',s.directory.next);break;
       case 'evidence':openCitation(Number(id)).catch(()=>notify('Source unavailable.'));break;
-      case 'ask':{
-        const input=$('#search input');
-        if(!input.value.trim()){input.focus();notify('Enter a question in the search field first.');}
-        else go(s.page,input.value,true);break;
-      }
+      case 'ask':break; // Native form submission handles both clicks and Enter once.
 
       case 'settings':case 'importpatient':case 'extractions':
         if(panel.open)push(a);else openControls(a);
@@ -516,6 +535,12 @@
     if(event.target.id==='series'){s.series=Number(event.target.value);render();$('#series')?.focus({preventScroll:true});}
   });
   app.addEventListener('input',event=>{
+    if(scoped()&&s.query&&event.target===$('#search input')&&event.target.value.trim()!==s.query){
+      discard();
+      s.query=event.target.value;
+      const out=$('#matches');if(out)out.textContent='';
+      return;
+    }
     if(event.target.id==='source-filter'){s.sourceFilter=event.target.value;updateSources();return;}
     if(event.target.id!=='findpatient')return;
     clearTimeout(filterTimer);
@@ -524,7 +549,10 @@
   document.addEventListener('submit',event=>{
     event.preventDefault();const form=event.target;
     if(form.id==='population'){if(form.question.value.trim())go('patients',form.question.value,true);return;}
-    if(form.id==='search'){go(s.page,form.query.value);return;}
+    if(form.id==='search'){
+      if(scoped()&&!form.query.value.trim()){form.query.focus();return;}
+      go(s.page,form.query.value,scoped());return;
+    }
     if(form.id==='generate')generate(form);
     if(form.id==='import')save(form);
     if(form.id==='assign')assign(form).catch(()=>{form.querySelector('.error').textContent='Check the patient ID against your directory.';});

@@ -7,7 +7,7 @@
     const disclosure = localModel
       ? (threadatlas?'ThreadAtlas processes your fictional chart’s eligible notes together. ':'')+'This edition uses a local language model for synthetic note extraction and answers.'
       :local && saved
-      ? 'When you connect or refresh, Clearleaf automatically sends eligible synthetic note text to OpenRouter and its model providers using your saved key.'+
+      ? 'When you connect or refresh, Clearleaf automatically sends eligible synthetic note text to OpenRouter and its model providers using your saved key. Asking the agent sends your question and relevant excerpts.'+
         (threadatlas?' ThreadAtlas processes all eligible notes in your fictional chart together, including earlier notes.':'')
       : '';
     return `<div class="welcome">

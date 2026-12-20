@@ -129,7 +129,7 @@ test('a ranked source can reach a matching claim after deduplication by document
   assert.doesNotMatch(JSON.stringify(state.evidence),/Photodermatitis/);
   assert.equal(AskView.build({hits},pid,'Photodermatitis',g,{expand:false}).evidence.length,0);
 });
-test('workspace controller reranks only within one selected chart and renders cited text',async t=>{
+test('workspace reranks only within a selected chart and offers a one-time key without a ranked list',async t=>{
   const {db,search}=fixture(t);
   const load=file=>readFileSync(require.resolve('../dist/'+file),'utf8');
   const scripts=load('workspace.html');
@@ -140,10 +140,16 @@ test('workspace controller reranks only within one selected chart and renders ci
   t.after(()=>{globalThis.PatientReranker=saved;});
   globalThis.PatientReranker={score:async(q,pairs)=>{calls.push({q,pairs});return [0,1];}};
   const element=()=>({events:{},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return null;}});
-  const app=element(),output={},panel={...element(),close(){},showModal(){}};
-  const document={...element(),querySelector:q=>({'#app':app,'#matches':output,'#panel':panel,'#toast':{}}[q]||null)};
+  const app=element(),output={},panel={...element(),close(){},showModal(){}},key={value:''},generated={},sent=[];
+  const form={id:'generate',isConnected:true,querySelector:q=>({'#answer-key':key,button:{},'.error':{}}[q])};
+  const document={...element(),querySelector:q=>({'#app':app,'#matches':output,'#panel':panel,'#toast':{},
+    '#generated':generated,'#generate':form}[q]||null)};
   const ctx={document,window:{...element(),scrollTo(){}},location:{hash:'',search:''},URLSearchParams,AbortController,
     setTimeout(){},clearTimeout(){},ChartGraph,Views:{...Views,main:()=>''},AskView,PatientIndex,Measurements,icon,
+    WikiAnswers:{...WikiAnswers,ask:async(q,rows,oneTimeKey)=>{
+      sent.push({q,rows,oneTimeKey});
+      return [{text:first,sources:[1]}];
+    }},
     Portal:{...Portal,api:async(route,body)=>{
       if(route==='wiki')return {ready:true,graph:db.projection(pid),rows:db.chart(pid)};
       if(route==='status')return {keySaved:false};
@@ -165,10 +171,18 @@ test('workspace controller reranks only within one selected chart and renders ci
   document.events.submit({target:{id:'search',query:{value:'Photodermatitis'}},preventDefault(){}});
   await tick();
   assert.equal(calls.length,1);
-  assert.match(output.innerHTML,/Reranked on this device with MiniLM/);
-  assert.match(output.innerHTML,/Rank 2 → 1/);
-  assert.match(output.innerHTML,/data-a="evidence"/);
-  assert.ok(output.innerHTML.includes(first));
+  assert.match(output.innerHTML,/id="answer-key"/);
+  assert.doesNotMatch(output.innerHTML,/id="ranked"|Retrieved records|Matching evidence/);
+  assert.equal(sent.length,0);
+  key.value='placeholder';
+  document.events.submit({target:form,preventDefault(){}});
+  await tick();
+  assert.equal(key.value,'');
+  assert.equal(sent.length,1);
+  assert.equal(sent[0].q,'Photodermatitis');
+  assert.equal(sent[0].rows[0].text,first);
+  assert.equal(sent[0].oneTimeKey,'placeholder');
+  assert.match(generated.innerHTML,/data-a="evidence"/);
 });
 test('reject stale offsets, identity headers, inactive sources, other owners, stale publication and dangling links',t=>{
   const {db}=fixture(t);

@@ -49,6 +49,56 @@ test('local workspace keeps ranked records, disables both external answer paths 
   assert.doesNotMatch(ui.output.innerHTML,/generate/);
   await ui.answer();assert.deepEqual(ui.answers,[]);
 });
+test('editing the chart question cancels pending submission and prevents a stale answer from replacing the next one',async()=>{
+  const pid='Patient/selected',source='DocumentReference/note',stats={threadatlas:true,keySaved:true};
+  const chart={patient:{key:pid,r:{}},nodes:new Map([[source,{row:{current:0}}]])};
+  const input={name:'query',value:'',form:{id:'search'}},root=node(),out={},generated={},options={},error={},button={};
+  const form={id:'generate',isConnected:true,querySelector:q=>({button,'.error':error})[q],closest:()=>options};
+  const panel={...node(),close(){}};
+  const document={...node(),querySelector:q=>({'#app':root,'#panel':panel,'#toast':{},'#matches':out,'#generated':generated,
+    '#search input':input,'#generate':form})[q]||null};
+  const initial=Promise.withResolvers(),slow=Promise.withResolvers(),prompts=[];
+  let preflight=false;
+  const ctx={window:{...node(),scrollTo(){}},document,location:{hash:'',search:''},URLSearchParams,AbortController,
+    setTimeout(){},clearTimeout(){},ChartGraph:{},Views:{main:()=>'',e:x=>x},icon:()=>'',Portal:{
+      hydrate:()=>chart,async api(route,body){
+        if(route==='directory')return {items:[]};
+        if(route==='wiki')return {ready:true,rows:[]};
+        if(route==='status')return preflight?{threadatlas:true,keySaved:false,localModel:true}:{...stats};
+        if(route==='search'){
+          if(body.question==='edited during search')await initial.promise;
+          if(body.question==='settings change')preflight=true;
+          return {hits:[]};
+        }
+        assert.equal(route,'ask-saved-chart');
+        prompts.push(body.question);
+        if(body.question==='slow answer')await slow.promise;
+        return {claims:[body.question]};
+      }},
+    PatientIndex:{shortlist:x=>x,rerank:async(_,hits)=>({hits})},
+    WikiAnswers:{excerpt:()=>({alias:'P1',date:'',kind:'Note',text:'Note text.'}),parse:raw=>JSON.parse(raw).claims},
+    AskView:{searchText:q=>q,build:(data,scope)=>({scope,evidence:[{alias:'P1',patient:pid,version:0,source,id:source}]}),
+      agent:()=>'<form id="generate"></form>',agentAnswer:(_,claims)=>claims[0]}};
+  run('app',ctx);await tick();
+  document.events.click({target:{closest:()=>({dataset:{a:'patient',id:pid}})}});await tick();
+  async function submit(question){
+    input.value=question;
+    document.events.submit({target:{id:'search',query:input},preventDefault(){}});
+    await tick();
+  }
+  const edit=()=>{input.value='draft';root.events.input({target:input});};
+  await submit('edited during search');
+  edit();initial.resolve();await tick();
+  assert.deepEqual(prompts,[]);
+  await submit('slow answer');
+  edit();await submit('latest question');
+  assert.equal(generated.innerHTML,'latest question');
+  slow.resolve();await tick();
+  assert.equal(generated.innerHTML,'latest question');
+  await submit('settings change');
+  assert.match(options.textContent,/settings changed/);
+  assert.deepEqual(prompts,['slow answer','latest question']);
+});
 test('ThreadAtlas import and settings describe chart rebuilds, retries and provider scope',async()=>{
   for(const config of [local,cloud,{...cloud,keySaved:true}]){
     const ui=await workspace({...config,threadatlas:true});

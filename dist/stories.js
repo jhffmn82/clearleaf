@@ -1,23 +1,27 @@
-// Fixed, standalone synthetic cases. Never read SMART storage, patient IDs or authentication state.
+// Standalone synthetic cases. Never read SMART storage, session tokens or saved cloud keys.
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id), e=Views.e;
  const cases={
   atlas:{data:ClearleafHistories.atlas,role:'Patient · Medication history',title:'What happened after my visit?',
-   intro:'Compare Mara’s prescription with her follow-up call. Check what she took, what she stopped and whose experience with nausea the note describes.',
-   prompts:['After I was prescribed propranolol for headaches, what did I actually take, what did I stop, and why?','What happened with the topiramate prescription, and who experienced nausea?','What did I actually try for my headaches, why did I stop, and what kept me from trying the other medicine?']},
+   intro:'Compare Mara’s prescription with her follow-up call. Check what she took, what she stopped and whose experience with nausea the note describes.'},
   treatment:{data:ClearleafHistories.patient,role:'Patient · Preparing for a specialist visit',title:'What did I actually try?',
-   intro:'A prescription shows what was ordered. The phone calls tell a different part of the story. See what June took, what she stopped and what she never picked up.',
-   prompts:['What does my chart say about propranolol and topiramate, including what I took, stopped or never picked up?','Which headache medicines did I actually take, and why did I stop or skip them?','When did I first mention feeling lightheaded, and what did I report later?']},
+   intro:'A prescription shows what was ordered. The phone calls tell a different part of the story. See what June took, what she stopped and what she never picked up.'},
   infection:{data:ClearleafHistories.infection,role:'Analyst · Review of a flagged procedure',title:'What changed after surgery?',
    intro:'Follow a right knee operation across three follow-ups. Separate the patient’s report from staff observations. Watch for another wound on the opposite leg.',
-   prompts:['What did the patient report about the right knee incision after surgery, and what did staff observe at later visits?','Was a swab planned, and is there evidence of a completed swab or a result?'],anchor:'Procedure/cldemo-op'}
+   anchor:'Procedure/cldemo-op'}
  };
- let item,index,view,found,seq=0,more=0,timer,request;
- function controls(busy){$('search').disabled=busy;$('alternate').disabled=busy}
+ const loopback=['localhost','127.0.0.1'].includes(location.hostname);
+ const cloudNotice=$('privacy').textContent;
+ let item,index,view,found,seq=0,request,checkLocal;
+ function controls(busy){
+  $('search').disabled=busy;
+  $('key').disabled=busy;
+ }
  function invalidate(){
   request?.abort();request=null;found=null;
-  if($('key'))$('key').value='';
+  $('key').value='';
+  $('access').open=false;
   $('results').replaceChildren();
   controls(!view);
  }
@@ -27,112 +31,140 @@
   const linked=n=>n.visits.some(v=>procedure.visits.includes(v)||
     v.r.reasonReference?.some(r=>ChartGraph.ref(r,'Procedure')===procedure.key));
   if($('scope-note'))$('scope-note').textContent=procedure?
-   'Only the operation and notes from visits explicitly linked to it can be selected. Those notes may also discuss other wounds.':
-   'Search the whole chart, including the preoperative visit. Check the site and date in each excerpt.';
+   'Only the operation and visits linked to it are included. Those notes can mention other wounds.':
+   'All visits are included, including the preoperative exam.';
   $('history').innerHTML=docs().map((n,i)=>'<button class="event" data-doc="'+i+'"><span>'+fmt(n.date)+
    (procedure?(linked(n)?' · Linked visit':' · Outside selected visits'):'')+'</span><b>'+e(n.title)+'</b><small>'+e(n.body)+'</small></button>').join('');
  }
  const fmt=day=>new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
  const docs=()=>view.chart.docs.filter(n=>n.body).sort((a,b)=>a.date.localeCompare(b.date));
- function showProgress(){
-  const {extractions:x,pending,modelFacts}=view.stats;
-  $('status').textContent=[view.localModel?'Local Qwen':view.keySaved?'Saved OpenRouter key':'Source search',
-   pending?pending+' rows awaiting embeddings':'', x.complete+' notes extracted',modelFacts+' proposed mentions',x.failed?x.failed+' failed':'', x.pending+x.running?(x.pending+x.running)+' without completed extraction':''].filter(Boolean).join('  ·  ');
- }
- async function refresh(run){
-  if(run!==seq)return;
-  const current=await index.chart();
-  if(run!==seq)return;
-  view=current;showProgress();
-  if(view.active||view.stats.pending)timer=setTimeout(()=>refresh(run).catch(()=>{}),1400);
- }
+ const records=()=>[item.data.patient,...item.data.resources];
  async function load(){
-  const run=++seq;more=0;clearTimeout(timer);index?.close();view=null;invalidate();
+  const run=++seq;index?.close();view=null;invalidate();
   $('source').close();$('original').replaceChildren();$('history').replaceChildren();$('visit-scope')?.remove();
   const key=location.hash==='#atlas'?'atlas':location.hash==='#infection'?'infection':'treatment';
   for(const k of Object.keys(cases))$(k).setAttribute('aria-current',k===key?'page':'false');
   item=cases[key];$('context').textContent=item.role;$('title').textContent=item.title;$('intro').textContent=item.intro;
-  $('question').value=item.prompts[0];$('who').textContent=item.data.patient.name[0].text;
+  $('question').value='';$('who').textContent=item.data.patient.name[0].text;
   $('status').textContent='Loading the fictional chart…';
+  checkLocal=loopback;
+  $('access').hidden=checkLocal;
+  $('privacy').textContent=checkLocal?'Use fictional details only. Clearleaf will check for a model on this computer when you ask.':cloudNotice;
   if(item.anchor){
-   $('ask').insertAdjacentHTML('afterbegin','<div id="visit-scope"><label for="scope">Evidence scope</label><select id="scope" aria-describedby="scope-note"><option value="linked">Right knee surgery and linked visits</option><option value="chart">Entire patient chart</option></select><p id="scope-note" class="fine"></p></div>');
+   $('ask').insertAdjacentHTML('afterbegin','<div id="visit-scope"><label for="scope">Which visits should I include?</label><select id="scope" aria-describedby="scope-note"><option value="linked">Right knee surgery and linked visits</option><option value="chart">Entire patient chart</option></select><p id="scope-note" class="fine"></p></div>');
    $('scope').onchange=()=>{invalidate();if(view)renderHistory()};
   }
-  let local=false;
   try{
-   if(['localhost','127.0.0.1'].includes(location.hostname)){
-    const r=await fetch('/api/patient/config',{credentials:'omit',cache:'no-store'});
-    if(r.ok){
-     const cfg=await r.json();
-     local=cfg.localModel===true; // do not auto-send bundled examples to a saved cloud key
-    }
-   }
+   // A browser-only index can show the timeline without starting inference.
+   index=new PatientIndex(false);
+   const data=await index.sync(records());
    if(run!==seq)return;
-   index=new PatientIndex(local);
-   const data=await index.sync([item.data.patient,...item.data.resources]);
-   if(run!==seq)return;
-   view=data;showProgress();
-   $('mode').textContent='Authored example outside SMART. '+(local?'Extraction and answers run on the local model.':'Search runs in this browser. Optional generation uses a free OpenRouter model.');
-   renderHistory();
-   controls(false);refresh(run).catch(()=>{});
-  }catch{if(run===seq)$('status').textContent='Unable to index this example. Reload to retry.'}
+   view=data;renderHistory();
+   $('status').textContent='';
+   controls(false);
+  }catch{if(run===seq)$('status').textContent='Unable to load this example. Reload to retry.'}
  }
- function link(i){return '<button class="cite" data-evidence="'+i+'">['+(i+1)+']</button>'}
+ async function useLocalModel(task){
+  let cfg;
+  try{
+   const r=await fetch('/api/patient/config',{credentials:'omit',cache:'no-store',redirect:'error',signal:task.signal});
+   if(r.ok)cfg=await r.json();
+  }catch{}
+  if(request!==task)return;
+  if(cfg?.localModel!==true||cfg.keySaved===true){
+   checkLocal=false;
+   $('access').hidden=false;
+   $('privacy').textContent=cloudNotice;
+   return;
+  }
+  const local=new PatientIndex(true);
+  try{
+   const next=await local.sync(records());
+   if(request!==task)return;
+   if(!next.localModel||next.keySaved||next.pid!==view.pid)throw Error('context');
+   index.close();index=local;view=next;
+   checkLocal=false;
+   $('privacy').textContent='Your question and fictional chart stay on this computer.';
+   renderHistory();
+  }finally{if(index!==local)local.close()}
+ }
+ function link(i){return '<button type="button" class="cite" data-evidence="'+i+'" aria-label="Read source '+(i+1)+'">['+(i+1)+']</button>'}
  function open(n,x){
   if(!n||n.owner!==view.pid||x&&n.row.current!==x.version)return;
   let html=n.body?e(n.body):x?'<mark>'+e(x.text)+'</mark>':e(n.title);
   if(x&&n.body){
-   let start=x.start??n.body.indexOf(x.text),end=x.end??start+x.text.length;
-   if(start>=0&&end>start&&end<=n.body.length)html=e(n.body.slice(0,start))+'<mark>'+e(n.body.slice(start,end))+'</mark>'+e(n.body.slice(end));
+   const start=x.start??n.body.indexOf(x.text),end=x.end??start+x.text.length;
+   if(start>=0&&end>start&&end<=n.body.length&&n.body.slice(start,end)===x.text)
+    html=e(n.body.slice(0,start))+'<mark>'+e(n.body.slice(start,end))+'</mark>'+e(n.body.slice(end));
   }
-  $('original').innerHTML='<div class="kicker">'+e(n.date)+' · '+e(n.kind)+'</div><h2>'+e(n.title)+'</h2><p class="full">'+html+'</p><small>'+e(n.key)+' · version '+(n.row.current+1)+'</small>';
+  $('original').innerHTML='<div class="kicker">'+e(n.date)+' · '+e(n.kind)+'</div><h2>'+e(n.title)+'</h2><p class="full">'+html+'</p>';
   $('source').showModal();
  }
- async function search(ev){
-  ev.preventDefault();invalidate();
-  const text=$('question').value.trim(),scope=anchor();if(!view||!text)return;
-  const task=new AbortController();request=task;
-  controls(true);$('results').innerHTML='<div class="box">Searching notes and reranking sources…</div>';
-  try{
-   const state=await index.search(text,view.chart,undefined,task.signal,scope?{anchor:scope}:{});
-   if(task!==request)return;
-   if(text!==$('question').value.trim()||scope!==anchor())return invalidate();
-   state.localModel=view.localModel;
-   found={state,text,scope};
-   const rows=state.evidence;
-   if(!rows.length){$('results').innerHTML='<div class="box">'+e(state.notice||'No supported answer in this chart.')+'</div>';return}
-   const order=new Map(state.data.hits.map((h,i)=>[h.bundle,h.priorRank?h.priorRank+' → '+(i+1):String(i+1)]));
-   $('results').innerHTML='<div class="box"><div class="kicker">Review before generation</div><h2>'+rows.length+(rows.length===1?' selected excerpt':' selected excerpts')+'</h2><p class="fine">'+(state.data.semantic?'Keyword and BGE search':'Keyword search only')+(state.data.reranked?' · MiniLM reranked':' · Original order')+'</p><div id="answer"></div>'+
-    '<form id="generate">'+(view.localModel?'<p class="fine">The local model receives the question and these numbered excerpts.</p>':'<label>One-time OpenRouter key<input type="password" id="key" required autocomplete="off"></label><p class="fine">Generation sends the displayed question and excerpts to OpenRouter and a free model provider. Use synthetic text only. The key is not saved.</p>')+
-    '<button>Generate answer</button></form><p class="fine">'+e(text)+'</p>'+
-    rows.map((x,i)=>'<article>'+link(i)+' <b>'+e(x.date)+'</b> · '+e(x.kind)+'<p class="full">'+e(x.text)+'</p><small>'+e([x.origin,order.has(x.source)?'Source rank '+order.get(x.source):'Outside ranked matches'].filter(Boolean).join(' · '))+'</small></article>').join('')+'</div>';
-   $('generate').onsubmit=generate;
-  }catch{if(task===request)$('results').innerHTML='<div class="box">Unable to search the chart. Reload to retry.</div>'}
-  finally{if(task===request)controls(false)}
+ function show(message,answer=[]){
+  const sources=found?.state.evidence||[];
+  const body=answer.length?'<div class="draft"><h2>Answer</h2>'+
+   answer.map(x=>'<p>'+e(x.text)+' '+x.sources.map(i=>link(i-1)).join(' ')+'</p>').join('')+'</div>':'<p>'+e(message)+'</p>';
+  const details=sources.length?'<details class="sub"><summary>Sources</summary>'+
+   sources.map((x,i)=>'<article>'+link(i)+' <b>'+e(x.date)+'</b> · '+e(view.chart.nodes.get(x.source)?.title||x.kind)+
+    '<p class="full">'+e(x.text)+'</p></article>').join('')+'</details>':'';
+  $('results').innerHTML='<div class="box">'+body+details+'</div>';
  }
- async function generate(ev){
-  ev.preventDefault();const form=ev.target,prev=found;
-  if(!prev||form!==$('generate')||form.hidden||form.querySelector('button').disabled)return;
-  if(prev.text!==$('question').value.trim()||prev.scope!==anchor())return invalidate();
-  const key=$('key')?.value.trim()||'';
-  if($('key'))$('key').value='';
-  form.querySelector('button').disabled=true;$('answer').textContent='Reading the selected passages…';
+ function needKey(message){
+  show(message);
+  $('access').open=true;
+  $('key').disabled=false;
+  $('key').focus();
+ }
+ async function ask(ev){
+  ev.preventDefault();
+  if(request||!view)return;
+  const text=$('question').value.trim(),scope=anchor();
+  if(!text)return invalidate();
+  if(found&&(found.text!==text||found.scope!==scope))return invalidate();
+  const key=$('access').hidden?'':$('key').value.trim();
+  $('key').value='';
+  $('access').open=false;
+  const task=request=new AbortController();
+  const current=()=>task===request&&text===$('question').value.trim()&&scope===anchor();
+  controls(true);
+  $('results').innerHTML='<div class="box">Reading the chart…</div>';
   try{
-   const rows=await index.answer(prev.text,prev.state,key,request.signal);
-   if(found!==prev)return;
-   $('answer').innerHTML='<div class="draft"><div class="kicker">Model draft · verify every claim</div>'+
-   (rows.length?rows.map(x=>'<p>'+e(x.text)+' '+x.sources.map(i=>link(i-1)).join(' ')+'</p>').join(''):'No supported claim returned. Review the notes.')+'</div>';
-   form.hidden=true;
-  }catch(error){if(found===prev){$('answer').textContent=error?.status===429?'OpenRouter’s free route is rate limited. Your evidence is still available. Try again later.':'No verified response. The request or citation checks failed. Your evidence is still available.';form.querySelector('button').disabled=false}}
+   if(checkLocal)await useLocalModel(task);
+   if(!current())return;
+   if(!found){
+    const state=await index.search(text,view.chart,undefined,task.signal,scope?{anchor:scope}:{});
+    if(!current())return;
+    state.localModel=!!view.localModel;
+    found={state,text,scope};
+   }
+   const {state}=found;
+   if(!state.evidence.length)return show('I couldn’t find supporting notes for that question.');
+   if(!state.localModel&&!key)return needKey('Enter a one-time key above to get an answer. You can read the sources without a key.');
+   const answer=await index.answer(text,state,key,task.signal);
+   if(current())show('The model returned no supported answer. You can review the sources below.',answer);
+  }catch(error){
+   if(!current())return;
+   if(error?.status===429||/rate limit/i.test(error?.message))show('OpenRouter’s free model is rate limited (HTTP 429). Try later. Your sources are still available.');
+   else if(!view.localModel&&/OpenRouter (?:rejected|key)/i.test(error?.message))needKey('Check your OpenRouter key and try again.');
+   else show(found?'An answer could not be verified. Review the sources or try again.':'Unable to read this chart. Please try again.');
+  }finally{
+   if(task===request){
+    if(!current())invalidate();
+    else{request=null;controls(false)}
+   }
+  }
  }
  document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!view)return;
   if(b.dataset.doc!==undefined)open(docs()[+b.dataset.doc]);
-  if(b.dataset.evidence!==undefined&&found){const x=found.state.evidence[+b.dataset.evidence];open(view.chart.nodes.get(x.source),x)}
+  if(b.dataset.evidence!==undefined&&found){
+   const x=found.state.evidence[+b.dataset.evidence];
+   if(x)open(view.chart.nodes.get(x.source),x);
+  }
  });
- $('alternate').onclick=()=>{$('question').value=item.prompts[++more%item.prompts.length];$('ask').requestSubmit()};
  $('question').oninput=invalidate;
- $('ask').onsubmit=search;window.addEventListener('hashchange',load);
- window.addEventListener('pagehide',()=>{seq++;clearTimeout(timer);view=null;invalidate();index?.close()});window.addEventListener('pageshow',ev=>{if(ev.persisted)load()});
+ $('ask').onsubmit=ask;window.addEventListener('hashchange',load);
+ window.addEventListener('pagehide',()=>{seq++;view=null;invalidate();index?.close()});
+ window.addEventListener('pageshow',ev=>{if(ev.persisted)load()});
  load();
 })();

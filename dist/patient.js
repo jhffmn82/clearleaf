@@ -110,38 +110,22 @@
   }
   function progress(){
     const area=$('#patient-progress');if(!area)return;
-    const {extractions:x,pending}=s.stats;
-    const text=[];
-    if(pending)text.push('Indexing '+pending+' items for semantic search');
-    if(s.active)text.push('Reading synthetic notes · '+x.complete+' complete');
-    else if(s.chart.atlas?.size)text.push(s.chart.atlas.size+' ThreadAtlas records · check against sources');
-    else if(x.complete)text.push(s.stats.modelFacts+(s.stats.modelFacts===1?' AI mention':' AI mentions')+' · check against sources');
-    if(x.failed)text.push(x.failed+(x.failed===1?' note':' notes')+' could not be extracted');
-    if(x.pending&&!s.active)text.push(x.pending+(x.pending===1?' note':' notes')+' searchable without AI extraction');
-    area.innerHTML=text.length?e(text.join(' · '))+' '+button('settings','Details','inline'):'';
+    const warning=s.stats.extractions.failed?'Some notes couldn’t be processed. You can still read them.':'';
+    area.innerHTML=warning?warning+' '+button('settings','Details','inline'):'';
   }
-  function render(){
+  function render(askNow=false){
     if(!visible())return;
     discard();app.innerHTML=main(s,s.chart);progress();
-    if(s.query)search();
+    if(s.query)search(askNow);
     else if(s.page==='about')About.render();
     else if(s.page==='table')table();
     else if(s.page==='allergies'&&s.chart.buckets.allergies.length&&s.coverage.some(x=>x.type==='AllergyIntolerance'&&x.status!=='ok')){
       $('main .intro')?.insertAdjacentHTML('beforeend','<p class="warning">The allergy request was incomplete. Allergy status is unknown.</p>');
     }
-    else if(s.page==='overview'){
-      const g=s.chart;
-      const prompts=[];
-      if(g.buckets.medications.length||g.docs?.some(n=>n.body))prompts.push('Which medicines did I actually try, and why did I stop?');
-      if(g.docs?.some(n=>n.body))prompts.push('What symptoms did I report, and what changed at later visits?');
-      if(g.visits.some(v=>v.r.status==='finished'))prompts.push('What follow-up was planned, and what happened next?');
-      if(!prompts.length)return;
-      $('.patient-search')?.insertAdjacentHTML('afterend',`<div class="suggested">${prompts.map(q=>button('prompt',e(q),'inline',q)).join('')}</div>`);
-    }
   }
   function go(page,query='',asking=false){
     if(!visible()||!pages.has(page))return;
-    close();Object.assign(s,{page,query:query.trim(),asking});render();window.scrollTo(0,0);schedule();
+    close();Object.assign(s,{page,query:query.trim()});render(asking);window.scrollTo(0,0);schedule();
   }
   function sources(kind=''){
     Object.assign(s,{sourceKind:kind,sourceFilter:'',sourceOrder:'newest',sourcePage:0});go('sources');
@@ -184,8 +168,8 @@
     <p>${local?'Your chart uses a temporary, separate SQLite database on this computer.':'Your chart is built in this tab.'} Refresh replaces it with the records the sandbox currently returns. Sign out to end this session.</p>
     <div class="actions">${button('sync','Refresh records','outline')}${button('leave','Sign out','outline')}</div>
     <h3>AI and search</h3><p>${total} eligible text sources · ${x.complete} extracted · ${x.failed} failed · ${s.threadatlas||s.chart.atlas?.size?(s.chart.atlas?.size||0)+' ThreadAtlas records':s.stats.modelFacts+' verified quotes'}. Structured facts and source text remain searchable without model access.</p>
-    ${s.threadatlas?'<p>ThreadAtlas reads eligible notes together to extract relationships, narratives and abstracts. Search can find these generated records. Answers use the original source passages, which you can review before sending.</p>':''}
-    ${s.localModel?'<p>Local model enabled. Synthetic note extraction and answers run on this computer. Review claims against the original passages.</p>':s.keySaved?'<p>Your saved Windows key automatically sends eligible synthetic text to OpenRouter. AI answers require a separate request.</p>':index.browserAI?'<p>OpenRouter is enabled in this tab until sign-out. Only use fictional records.</p>':local?'<p>No saved key. A one-time key can be used when asking a question.</p>':
+    ${s.threadatlas?'<p>ThreadAtlas reads eligible notes together. The agent answers from original passages. Open a citation to check the wording.</p>':''}
+    ${s.localModel?'<p>Local model enabled. Synthetic note extraction and answers run on this computer. Review claims against the original passages.</p>':s.keySaved?'<p>Your saved Windows key enables automatic note extraction. Asking the agent sends your question and relevant fictional excerpts to OpenRouter.</p>':index.browserAI?'<p>OpenRouter is enabled in this tab until sign-out. Only use fictional records.</p>':local?'<p>No saved key. A one-time key can be used when asking a question.</p>':
     `<form id="enable-ai"><p>Optional for synthetic data only. Enable OpenRouter for this tab to extract all eligible text and use the same key for answers. Model providers receive note text. No paid fallback.</p>
     <label>OpenRouter API key<input type="password" required autocomplete="off" id="tab-key"></label><button class="primary">Enable AI for this tab</button></form>`}
     <h3>Last check · ${e(s.checked)}</h3><p>${s.chart.sources.length} related records returned. Missing data cannot rule anything out.</p>
@@ -214,45 +198,50 @@
     else if(page==='about')show('About the abstract','<h2>How the abstract works</h2><p>Rules select dated conditions, your latest completed encounter and upcoming appointments, a note excerpt and a care plan when available. The result can be incomplete. Use each numbered citation to check the original source.</p>');
     else stack.pop();
   }
-  async function search(){
+  async function search(askNow){
     const id=searchID,out=$('#matches'),q=s.query;
     const task=request=new AbortController();
-    const status=msg=>{if(id===searchID)out.innerHTML=`<h2>${icon('search')}${e(msg)}</h2>`;};
-    status('Searching my chart…');
+    const status=msg=>{if(id===searchID)out.innerHTML=`<section class="card agent-card" role="status">${e(msg)}</section>`;};
+    const ask=$('#search [data-a="ask"]');
+    if(ask)ask.disabled=true;
+    status('Reading your chart…');
     try{
-      const state=await index.search(q,s.chart,(n,total,stage)=>status(stage==='rerank'?'Reranking '+total+' sources on this device…':'Indexing my chart · '+n+' / '+total),task.signal);
+      const state=await index.search(q,s.chart,undefined,task.signal);
       if(id!==searchID)return;
       state.localModel=s.localModel;state.keySaved=s.keySaved;state.browserAI=index.browserAI;answerState=state;
-      const data=state.data;
       const allergyFailure=/allerg/i.test(q)&&s.coverage.some(x=>x.type==='AllergyIntolerance'&&x.status!=='ok');
       if(allergyFailure&&state.notice)state.notice='The allergy search was incomplete. Available records cannot establish allergy status.';
-      out.innerHTML=`<div class="intro"><span class="eyebrow">My chart only · ${e(s.chart.patient.title)}</span><h1>Search results</h1>
-      <p>${data.semantic?'Keyword + BGE semantic search':'Keyword search'} · ${data.hits.length} source record${data.hits.length===1?'':'s'}${AskView.rankingLabel(data)}</p>
-      ${data.pending?'<p>Semantic indexing is still in progress. Some matches may be missing.</p>':''}</div>
-      ${AskView.summary(state)}
-      ${state.notice||state.panel?'':Views.trendCard(Measurements.match(s.chart.trends,q))}
-      ${AskView.form(state,q,s.asking)}
-      <div id="ranked">${AskView.listHTML(state)}</div>`;
+      out.innerHTML=AskView.agent(state,q);
+      const form=$('#generate');
+      if(form&&askNow&&WikiSmart.active()&&$('#search input')?.value.trim()===q){
+        if(state.keySaved||state.localModel||state.browserAI){
+          request=null;
+          await generate(form);
+        }else $('#answer-key')?.focus({preventScroll:true});
+      }
     }catch(err){
       if(id!==searchID)return;
       if(['expired','context'].includes(err.message))return leave(expired);
-      status('Search unavailable. Try again or open the Evidence table.');
-    }finally{if(request===task)request=null;}
+      status('I couldn’t read the chart. Please try again.');
+    }finally{if(request===task)request=null;if(id===searchID&&ask)ask.disabled=false;}
   }
   async function generate(form){
     const state=answerState;
-    if(!state||state.scope!==s.pid||!state.evidence.length||request||!form.isConnected)return;
+    if(!state||state.scope!==s.pid||!state.evidence.length||request||!form.isConnected||
+       !WikiSmart.active()||$('#search input')?.value.trim()!==s.query)return;
     const field=form.querySelector('#answer-key'),key=field?.value.trim(),submit=form.querySelector('button');
     if(field)field.value='';
-    submit.disabled=true;submit.textContent='Generating…';
+    const label=submit.textContent,ask=$('#search [data-a="ask"]');
+    if(ask)ask.disabled=true;
+    submit.disabled=true;submit.textContent='Writing an answer…';
     const task=request=new AbortController();
     form.querySelector('.error').textContent='';
     try{
       const claims=await index.answer(s.query,state,key,task.signal);
       if(state===answerState&&form.isConnected){
         const box=$('#generated');
-        box.innerHTML=AskView.answer(state,claims);
-        box.scrollIntoView({block:'center',behavior:'smooth'});
+        box.innerHTML=AskView.agentAnswer(state,claims);
+        box.scrollIntoView({block:'nearest',behavior:'smooth'});
       }
     }catch(err){
       if(!form.isConnected)return;
@@ -260,7 +249,8 @@
       form.querySelector('.error').textContent=err.message==='request'?'No verified AI answer was returned. The model may be unavailable or its reply failed citation checks. Review the sources below.':err.message;
     }finally{
       if(request===task)request=null;
-      submit.disabled=false;submit.textContent='Generate answer';
+      if(ask&&state===answerState)ask.disabled=false;
+      submit.disabled=false;submit.textContent=label;
     }
   }
   function hideMenu(){
@@ -311,12 +301,6 @@
         if(x?.patient===s.pid&&s.chart.nodes.get(x.source)?.owner===s.pid)push('source',x.id,x.version,x);
         break;
       }
-      case 'ask':{
-        const input=$('#search input');
-        if(!input.value.trim()){input.focus();notify('Enter a question in the search field first.');}
-        else go(s.page,input.value,true);break;
-      }
-      case 'prompt':go(s.page,id,true);break;
       case 'sync':refresh();break;
       case 'settings':case 'map':case 'about':case 'visit':case 'source':
         push(a,id,version===undefined?undefined:Number(version));break;
@@ -327,14 +311,19 @@
     const {id,value}=event.target;
     if(id==='source-kind'){s.sourceKind=value;updateSources();}
     if(id==='source-order'){s.sourceOrder=value;updateSources();}
-    if(id==='record-filter'&&answerState)$('#ranked').innerHTML=AskView.listHTML(answerState,value);
     if(id==='series'){s.series=Number(value);render();$('#series')?.focus({preventScroll:true});}
   });
-  app.addEventListener('input',ev=>{if(ev.target.id==='source-filter'){s.sourceFilter=ev.target.value;updateSources();}});
+  app.addEventListener('input',ev=>{
+    if(ev.target.id==='source-filter'){s.sourceFilter=ev.target.value;updateSources();}
+    if(ev.target.name==='query'&&s.query){
+      discard();$('#matches')?.replaceChildren();
+      const ask=$('#search [data-a="ask"]');if(ask)ask.disabled=false;
+    }
+  });
   document.addEventListener('submit',event=>{
     event.preventDefault();const form=event.target;
     if(!visible()||!WikiSmart.active())return leave(expired);
-    if(form.id==='search')go(s.page,form.query.value);
+    if(form.id==='search'&&form.query.value.trim()&&!request)go(s.page,form.query.value,true);
     if(form.id==='generate')generate(form);
     if(form.id==='enable-ai'){
       const key=$('#tab-key').value.trim();$('#tab-key').value='';

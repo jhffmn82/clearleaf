@@ -179,7 +179,9 @@ for(const cloud of [false,true])test('workspace controller uses only its selecte
   const node=()=>({events:{},addEventListener(k,f){this.events[k]=f;},querySelector(){return null;}});
   const app=node(),panel={...node(),close(){}},out={},generated={},options={},error={},button={};
   const form={id:'generate',isConnected:true,querySelector:k=>({button,'.error':error})[k],closest:()=>options};
-  const document={...node(),querySelector:k=>({'#app':app,'#panel':panel,'#toast':{},'#matches':out,'#generated':generated})[k]||null};
+  const input={name:'query',value:question,form:{id:'search'}};
+  const document={...node(),querySelector:k=>({'#app':app,'#panel':panel,'#toast':{},'#matches':out,'#generated':generated,
+    '#search input':input,'#generate':out.innerHTML?.includes('id="generate"')?form:null})[k]||null};
   let changed=false;
   const ctx={window:{...node(),scrollTo(){}},document,location:{hash:'',search:''},URLSearchParams,AbortController,
     setTimeout(){},clearTimeout(){},ChartGraph,Views:{...Views,main:()=>''},AskView,PatientIndex,Measurements,icon,
@@ -197,24 +199,26 @@ for(const cloud of [false,true])test('workspace controller uses only its selecte
   await tick();
   document.events.click({target:{closest:()=>({dataset:{a:'patient',id:pid}})}});
   await tick();
-  await submit({id:'search',query:{value:question}});
-  assert.match(out.innerHTML,cloud?/OpenRouter · free/:/Local model · Qwen/);
-  assert.match(out.innerHTML,/Generated relation about photosensitivity/);
+  // A click triggers the browser's native form submission once. No second
+  // click on a generated answer control is needed.
+  document.events.click({target:{closest:()=>({dataset:{a:'ask'}})}});
+  await submit({id:'search',query:input});
+  assert.equal(model.mock.callCount(),1);
   assert.match(out.innerHTML,/id="generate"/);
-  assert.doesNotMatch(out.innerHTML,cloud?/Local model · Qwen|id="answer-key"/:/OpenRouter|id="answer-key"/);
-  await submit(form);
-  assert.match(generated.innerHTML,/Answer from the selected records/);
+  assert.doesNotMatch(out.innerHTML,/id="answer-key"|id="ranked"|Retrieved records|Matching evidence/);
   assert.match(generated.innerHTML,/data-a="evidence"/);
   assert.ok(generated.innerHTML.includes(quote));
-  await submit({id:'search',query:{value:question}});
+  document.events.click({target:{closest:()=>({dataset:{a:'order'}})}});
+  await tick();
+  assert.equal(model.mock.callCount(),1,'passive renders must not send a second prompt');
   if(cloud){
     limited=true;
-    await submit(form);
+    await submit({id:'search',query:input});
     assert.match(error.textContent,/OpenRouter.*HTTP 429/);
     assert.doesNotMatch(error.textContent,/synthetic-placeholder/);
   }
   changed=true;
-  await submit(form);
-  assert.match(options.textContent,/settings changed/);
+  await submit({id:'search',query:input});
+  assert.match(out.textContent,/settings changed/);
   assert.equal(model.mock.callCount(),cloud?2:1);
 });

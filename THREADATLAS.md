@@ -4,7 +4,13 @@
 
 Run `node openrouter.cjs` for the [OpenRouter workspace](http://127.0.0.1:4187/) and the [separate SMART patient portal](http://127.0.0.1:4186/). Both use the free OpenRouter route for language generation. BGE, MiniLM, ThreadAtlas and SQLite run locally. OpenRouter chooses the underlying free model. A Windows key saved in the app is available to both services. Only use fictional data.
 
-The [launcher](openrouter.cjs) seeds the workspace once with two synthetic notes and previously captured free-provider replies. Of ten accepted free replies, eight apply to this two-note chart. The other two belong to the earlier single-note pass. Neither local Qwen response enters the OpenRouter database. The latest live attempt returned HTTP 429 for the daily allowance while requesting the entity abstract. Full OpenRouter adjudication and generation are still unverified. No partial ThreadAtlas package is published. Original notes remain searchable. **Note processing → Extract all** resumes incomplete work after the allowance resets. **Check status** reloads the chart.
+The [launcher](openrouter.cjs) seeds the workspace once with two synthetic notes and previously captured free-provider replies. Of ten accepted free replies, eight apply to this two-note chart. The other two belong to the earlier single-note pass. Neither local Qwen response enters the OpenRouter database. The latest live attempt returned HTTP 429 for the daily allowance while requesting the entity abstract. Full OpenRouter adjudication and generation are still unverified. No partial ThreadAtlas package is published. Original notes remain available. **Note processing → Extract all** resumes incomplete work after the allowance resets. **Check status** reloads the chart.
+
+### Ask about one patient
+
+Open **Mara Lake** in the workspace. Type a question about what happened after the prescription. Press **Enter** or select **Ask an AI Agent**. With a key configured, Clearleaf retrieves and reranks passages internally and requests an answer in one step. Follow an inline citation to its source. Expand **Sources** to read the selected excerpts. In the SMART patient portal, **All sources** and **Evidence table** let you search the chart separately.
+
+The [hosted two-note case](https://jhffmn82.github.io/clearleaf/stories.html#atlas) runs browser retrieval over fictional records. Type your own question, enter your own key under **One-time OpenRouter key** and select **Ask an AI Agent**. GitHub Pages supplies no credential. The case timeline remains readable without a key or if OpenRouter returns HTTP 429. The Python and SQLite extraction pipeline requires the local service.
 
 ## Earlier mixed-model experiment
 
@@ -24,9 +30,9 @@ node evaluation/atlas-replay.cjs --serve
 Open the [isolated workspace](http://127.0.0.1:4187/). This opens a temporary research workspace with one fictional patient. It skips SMART sign-in. The real patient app uses the [separate SMART launch](README.md#reviewer-launch).
 
 1. Open **Mara Lake**. Expand **Extracted facts** under **From the notes**. Select the link for stopping propranolol. The highlight must identify the sentence that mentions lightheadedness.
-2. Ask **What did I actually try for my headaches, why did I stop, and what kept me from trying the other medicine?**
-3. Expand **How the evidence was found** and **Generated search match**. Compare the indexed narrative with the original dated excerpt. The later call should be first in the recorded run.
-4. For fresh generation, start [the local model](README.md#reproduce-the-narrated-examples-with-a-local-model) and launch the replay with `node evaluation/atlas-replay.cjs --answer --serve`. Select **Ask AI about this evidence**, inspect the two excerpts and press **Generate answer**. Follow all three links. An exact, unique, complete sentence can have its own highlight. Paraphrases retain their source passage.
+2. For the historical question and its original answer, open the [recorded run](evaluation/atlas-evidence/run.json). Compare the `retrieval.promptEvidence` excerpts with the cited claims under `generation`.
+3. Compare `retrieval.bundles` with `withoutExtraction.bundles` in that file. The later call came first after reranking. The recorded ranks are available for inspection separately from the patient interface.
+4. To repeat generation in this historical environment, start [the local model](README.md#reproduce-the-narrated-examples-with-a-local-model) and launch the replay with `node evaluation/atlas-replay.cjs --answer --serve`. Enter the recorded question and select **Ask an AI Agent**. Follow any inline citations and expand **Sources**. An exact, unique, complete sentence can have its own highlight. Paraphrases retain their source passage.
 5. Stop the replay with Ctrl+C. The replay uses a new temporary database, reads no saved credential and blocks server-side cloud inference. Leave browser model key fields blank. With no generator installed, inspect the saved answer under `generation` in the [recorded run](evaluation/atlas-evidence/run.json).
 
 Run `node evaluation/atlas-replay.cjs` for a terminal-only check. It uses previously captured extraction responses, runs both insertion orders and the comparison, and makes no new model requests. BGE and MiniLM run on this computer. The optional `--write` flag replaces the recorded results. Omit it to preserve the original run.
@@ -47,7 +53,7 @@ python evaluation/check-threadatlas.py path/to/threadatlas-document-ingestor.ipy
 | Transport | [The bridge](backend/atlas.cjs) substitutes one worker, local BGE inference, a protected parent-process transport and scoped prompt caching for the notebook runtime. The original provider setup, machine and model choices differ. Schema failures after the corrective retry abort the package. |
 | Publish | [The projection](backend/atlas-projection.cjs) checks source ownership, version, body digest, character offsets and graph references. [The queue](backend/atlas-jobs.cjs) keeps the original package, invalidates changed chart outputs and publishes the current projection after its index is ready. |
 | Retrieve | SQLite FTS5 and BGE Small supply candidates to [ThreadAtlas retrieval](backend/threadatlas/retrieval.py). Graph traversal follows links. The portal checks versions and keeps up to 20 distinct sources. [MiniLM](dist/ranking.js) scores question and passage pairs. Narrative queries sort the first five and remaining candidates separately. |
-| Generate | The [evidence selector](dist/ask-view.js) returns original text. A generated row can help find a note. Only reviewed excerpts go to the answer model. The single-chart local route checks source identity and version before and after generation. |
+| Generate | The [evidence selector](dist/ask-view.js) returns original text. A generated row can help find a note. The answer model receives the question and selected excerpts. The single-chart local route checks source identity and version before and after generation. |
 
 ## Observations and failures
 
