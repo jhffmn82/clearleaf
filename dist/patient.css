@@ -15,6 +15,8 @@
 .welcome-top{min-height:clamp(80px,10vh,110px)}
 .welcome-top .brand{padding:0;height:auto;font-size:28px}
 .welcome-top .leaf{height:38px;width:38px}
+.welcome-top .project-name{margin:0 auto 0 24px;border-left:1px solid #bad0c9;padding:4px 0 4px 22px;color:#345e53;font-size:15px;line-height:1.4;font-weight:500}
+@media(max-width:845px){.welcome-top .project-name{display:none}}
 .welcome-top .inline{min-height:44px;gap:8px}
 .welcome-main{width:100%;max-width:none;padding:0;margin:0 auto}
 .welcome-hero{

@@ -30,9 +30,12 @@ test('signed-out landing has one connect action and no chart data, local workspa
   assert.match(html,/data-a="info"/);
   assert.match(html,/https:\/\/github\.com\/jhffmn82\/clearleaf/);
   assert.match(html,/SMART Health IT sandbox/);
-  assert.match(html,/Synthetic records only/);
-  assert.match(html,/one chart/);
-  assert.doesNotMatch(html,/Maya|Eli Brooks|Patients|directory|Library|<video|<input|OpenRouter/i);
+  assert.match(html,/Empowering Patients Through Knowledge Extraction and RAG/);
+  assert.match(html,/Fictional patients · Read-only access/);
+  assert.match(html,/one fictional chart/);
+  assert.match(html,/Never enter a real password/);
+  assert.ok(html.indexOf('sign in through your health system')<html.indexOf('data-a="connect"'));
+  assert.doesNotMatch(html,/Maya|Eli Brooks|data-a="patients"|directory|Library|<video|<input|OpenRouter/i);
 });
 
 test('only automatic local extraction displays a disclosure and errors are always escaped',()=>{
@@ -41,7 +44,7 @@ test('only automatic local extraction displays a disclosure and errors are alway
   const html=Welcome.html({local:true,saved:true,error:'<img src=x onerror="bad()"> & \'danger\''});
   assert.match(html,/automatically sends eligible synthetic note text to OpenRouter/);
   assert.ok(html.indexOf('OpenRouter')<html.indexOf('data-a="connect"'));
-  assert.match(html,/aria-describedby="welcome-limits welcome-disclosure"/);
+  assert.match(html,/aria-describedby="welcome-limits sandbox-help welcome-disclosure"/);
   assert.match(html,/role="alert">&lt;img src=x onerror=&quot;bad\(\)&quot;&gt; &amp; &#39;danger&#39;/);
   assert.doesNotMatch(html,/<img|<script/);
 });

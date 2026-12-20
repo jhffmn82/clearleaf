@@ -65,7 +65,7 @@
     q=q.replace(/\bunclassified\b/g,()=>{set('period','Unclassified');return ' ';});
     q=q.replace(new RegExp('\\b(?:all )?'+api.charts+' (?:charts|patients)\\b','g'),' charts ');
     if(/\d/.test(q))throw Error(periods);
-    const patientCount=/\b(?:patients?|people|charts?)\b/.test(q.replace(/\b(?:chart abstracts?|fhir patient|across (?:all )?(?:patients|charts))\b/g,''));
+    const patientCount=/\b(?:patients?|people|charts?)\b/.test(q.replace(/\b(?:chart abstracts?|fhir patient|(?:across|for) (?:all )?(?:patients|charts))\b/g,''));
     // Recognize FHIR names both as DiagnosticReport and diagnostic reports.
     // Category names take precedence unless the FHIR source is named explicitly.
     for(const type of [...api.options.source].sort((a,b)=>b.length-a.length)){

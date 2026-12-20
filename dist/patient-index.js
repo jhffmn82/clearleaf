@@ -133,17 +133,21 @@
       const version=this.#version;
       signal=signal?AbortSignal.any([signal,this.controller.signal]):this.controller.signal;
       let data;
+      const query=AskView.searchText(q);
       if(this.local){
-        data=await post('search',this.#session,{question:q},signal);
+        data=await post('search',this.#session,{question:query},signal);
       }else{
         let scores=null;
-        try{scores=await WikiVectors.score(q,g.records,progress);}catch{}
+        try{scores=await WikiVectors.score(query,g.records,progress);}catch{}
         if(this.#closed||signal.aborted)throw Error('expired');
-        data={hits:browserHits(q,g,scores),semantic:!!scores};
+        data={hits:browserHits(query,g,scores),semantic:!!scores};
       }
       if(this.#closed||version!==this.#version||signal.aborted)throw Error('expired');
       const hits=limited(data.hits,g);
-      const state=AskView.build({...data,hits},this.pid,q);
+      if(hits.length>1&&globalThis.ChartRanking)progress?.(0,hits.length,'rerank');
+      const order=globalThis.ChartRanking?await ChartRanking.apply(q,hits,signal):{hits,reranked:false};
+      if(this.#closed||version!==this.#version||signal.aborted)throw Error('expired');
+      const state=AskView.build({...data,...order},this.pid,q,g);
       if(state.evidence.length>LIMIT||state.evidence.some(x=>x.patient!==this.pid))throw Error('context');
       return state;
     }
@@ -153,13 +157,17 @@
       const version=this.#version;
       signal=signal?AbortSignal.any([signal,this.controller.signal]):this.controller.signal;
       if(!state.keySaved&&!state.localModel){
-        const result=await WikiAnswers.ask(question,state.evidence,key||this.#key,signal);
+        const result=await WikiAnswers.ask(question,state.evidence,key||this.#key,signal,!!state.panel);
         if(this.#closed||version!==this.#version||signal.aborted)throw Error('expired');
         return result;
       }
       if(!this.local||!this.#session)throw Error('expired');
       const rows=state.evidence.map(WikiAnswers.excerpt);
-      const claims=await post('ask',this.#session,{question,evidence:rows,scope:'chart'},signal);
+      const payload={question,evidence:rows,scope:'chart'};
+      // The loopback service verifies these report links locally. No resource IDs
+      // are sent to a language model, including when the server uses OpenRouter.
+      if(state.panel)payload.panel=state.evidence.map(x=>x.source);
+      const claims=await post('ask',this.#session,payload,signal);
       if(this.#closed||version!==this.#version||signal.aborted)throw Error('expired');
       return WikiAnswers.parse(JSON.stringify(claims),rows);
     }

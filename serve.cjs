@@ -15,10 +15,10 @@ const maxBytes = 10 * 1024 * 1024;
 const patientAssets=new Set([
   'index.html','patient.js','patient-scope.js','patient.css','welcome.js','about.css',
   'style.css','leaf.svg','landscape.svg','icons.js','wiki-smart.js','wiki-text.js',
-  'wiki-search.js','wiki-vectors.js','extra-fhir.js','ledger.js','measurements.js',
+  'wiki-search.js','wiki-vectors.js','reranker.js','ranking.js','study.html','study.css','study.js','study-data.js','extra-fhir.js','ledger.js','measurements.js',
   'source-body.js','graph.js','identity.js','answers.js','views.js','about.js',
   'ask-view.js','read-note.js','research.html','research.css','research.js','cohort-counts.js',
-  'research-ask.js','question.js','patient-index.js','table.css'
+  'research-ask.js','research-panels.js','research-panel-data.js','question.js','patient-index.js','table.css'
 ]);
 const isString = x => typeof x === 'string';
 const patient = pid => isString(pid) && /^(?:Patient\/(?!\.{1,2}$)[A-Za-z0-9.-]{1,64})?$/.test(pid);
@@ -146,6 +146,10 @@ function createServer({ file = process.env.CLEARLEAF_DB || path.join(__dirname, 
       // Workspace only. The server rebuilds the aggregate from fixed choices,
       // never accepting a prompt, custom SQL, a patient scope or raw evidence.
       check(db===store,404);
+      if(body.plan?.kind==='panels'){
+        check(localModel&&Object.keys(body).length===1,400);
+        return require('./dist/research-panels.js').localAnswer(body.plan,require('./backend/local-model.cjs').generate);
+      }
       check(Object.keys(body).length===1&&Object.hasOwn(body,'plan')&&
         body.plan&&typeof body.plan==='object'&&!Array.isArray(body.plan));
       if(!research){

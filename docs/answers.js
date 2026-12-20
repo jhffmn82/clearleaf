@@ -39,7 +39,7 @@
   // Keep the preview, local relay and direct provider requests in sync.
   // Patient names, source IDs and citation targets stay in the page.
   const excerpt=({date,kind,text,alias})=>({alias:alias||'P1',date:date||'',kind,text});
-  async function ask(question,evidence,apiKey,signal){
+  async function ask(question,evidence,apiKey,signal,panel=false){
     if(!evidence.length)return [];
     if(!apiKey?.trim()||/\s/.test(apiKey.trim()))throw Error('Enter a valid OpenRouter key.');
     const rows=evidence.map((row,i)=>({number:i+1,...excerpt(row)}));
@@ -51,13 +51,14 @@
         signal:signal?AbortSignal.any([signal,timeout]):timeout,
         headers:{Authorization:'Bearer '+apiKey.trim(),'Content-Type':'application/json'},
         body:JSON.stringify({model:'openrouter/free',response_format:{type:'json_object'},temperature:0,
-          messages:[{role:'system',content:SYSTEM},{role:'user',content:JSON.stringify({question,evidence:rows})}]})
+          messages:[{role:'system',content:SYSTEM+(panel?' The report in source 2 explicitly references the requested test (1) and the additional results in sources 3 onward. Name the other tests from those results. Cite the report and every additional result you describe.':'')},{role:'user',content:JSON.stringify({question,evidence:rows})}]})
       });
     }catch{throw Error('The request failed or timed out. Your local results are still available.');}
     if(!response.ok)throw Error(response.status===401?'OpenRouter rejected the API key.':response.status===429?'OpenRouter is rate limiting requests. Please try later.':'OpenRouter could not answer. Try again or inspect the sources.');
     try{
       const data=await response.json();
       const claims=parse(data.choices[0].message.content,rows);
+      if(panel&&claims.some(c=>!c.sources.includes(2)||!c.sources.some(i=>i>2)))throw Error();
       if(claims.some(c=>c.text.includes(apiKey.trim())))throw Error();
       return claims;
     }catch{throw Error('The answer failed citation or format checks. Review the sources or try again.');}

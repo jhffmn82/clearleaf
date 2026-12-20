@@ -20,12 +20,30 @@
     return ids.size===1?[...ids][0]:'';
   };
   const declared = r => r.subject != null || r.patient != null || ExtraFHIR.patientRefs(r).length>0;
-  const date = r => [r.effectiveDateTime, r.effectivePeriod?.start, r.performedDateTime, r.performedPeriod?.start,
+  const date = r => [r.effectiveDateTime, r.effectiveInstant, r.effectivePeriod?.start, r.performedDateTime, r.performedPeriod?.start,
     r.occurrenceDateTime, r.onsetDateTime, r.period?.start, r.date, r.authoredOn, r.recordedDate, r.dateAsserted,
     r.issued, r.created, r.context?.period?.start, r.content?.[0]?.attachment?.creation
-  ].map(str).find(d=>/^\d{4}(-\d\d(-\d\d)?)?(T|$)/.test(d))?.split('T')[0] || '';
-  const dates = 'effectiveDateTime effectivePeriod.start performedDateTime performedPeriod.start occurrenceDateTime onsetDateTime period.start date authoredOn recordedDate dateAsserted issued created context.period.start content.0.attachment.creation';
-  const newest = (a,b)=>b.date.localeCompare(a.date);
+  ].map(str).find(d=>/^\d{4}(-\d\d(-\d\d)?)?(T|$)/.test(d)) || '';
+  const dates = 'effectiveDateTime effectiveInstant effectivePeriod.start performedDateTime performedPeriod.start occurrenceDateTime onsetDateTime period.start date authoredOn recordedDate dateAsserted issued created context.period.start content.0.attachment.creation';
+  // Keep the source day used by the evidence index. Sort exact, offset-aware
+  // timestamps by instant rather than by input order. An extracted quote can
+  // describe another day and must never inherit a document's time.
+  function timeOf(item){
+    if(!item||item.start!=null||item.ai)return '';
+    const n=item.source||item;
+    const stamp=n.timestamp??(n.r?date(n.r):'');
+    return stamp&&stamp.startsWith(item.date+'T')&&/T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(stamp)
+      &&Number.isFinite(Date.parse(stamp))?stamp:'';
+  }
+  const orderTime=x=>x.instant??Date.parse(timeOf(x)||x.date);
+  const newest=(a,b)=>orderTime(b)-orderTime(a)||b.date.localeCompare(a.date);
+  function visitSummary(visits){
+    const completed=visits.find(v=>v.r.status==='finished');
+    // Choose the first planned visit following the last completed encounter.
+    // A plan in this snapshot does not establish that the appointment occurred.
+    const planned=visits.findLast(v=>v.r.status==='planned'&&v.date&&(!completed||newest(v,completed)<0));
+    return {completed,planned};
+  }
   const labels = {
     Composition:'Composition', ClinicalImpression:'Clinical impression', Encounter:'Encounter', DiagnosticReport:'Report', DocumentReference:'Document', Note:'Note',
     Observation:'Observation', MedicationRequest:'Prescription', MedicationStatement:'Medication statement',
@@ -44,6 +62,8 @@
       const display=!q.comparator&&Number.isFinite(q.value)?Measurements.approximate(q.value):str(q.value);
       return [str(q.comparator)+display,str(q.unit)||str(q.code)].filter(Boolean).join(' ');
     }
+    const other=Measurements.limits(r.valueRange)||Measurements.ratio(r.valueRatio)||str(r.valueDateTime)||str(r.valueTime);
+    if(other)return other;
     const components = arr(r.component).filter(Boolean);
     if (components.length) return components.map(c=>(concept(c.code)||'Component')+' '+observation({...c,component:null})).join(', ');
     return str(r.valueString)||concept(r.valueCodeableConcept)||str(r.valueBoolean)||str(r.valueInteger)||
@@ -89,7 +109,7 @@
   function narrative(visit) {
     const facts = visit.linked.flatMap(n => n.facts);
     const day = f => f.date || f.source.date || visit.date || '9999-12-31';
-    facts.sort((a,b) => day(a).localeCompare(day(b)));
+    facts.sort((a,b) => day(a).localeCompare(day(b))||newest(b,a));
     const chosen = new Set();
     const notes = facts.filter(f => f.start != null);
     if (notes.length) {
@@ -110,14 +130,15 @@
   function describe(r) {
     if(cache.has(r)) return cache.get(r);
     const extra=ExtraFHIR.describe(r);
-    const type=r.resourceType, key=type+'/'+r.id, day=extra.date||date(r), label=extra.title||title(r);
+    const type=r.resourceType, key=type+'/'+r.id, rawDate=date(r), day=extra.date||rawDate.split('T')[0], label=extra.title||title(r);
     const own = str(r.status), state=[concept(r.clinicalStatus),concept(r.verificationStatus),own,str(r.docStatus)].filter(Boolean).join(' · ');
     const inactive=['entered-in-error','superseded'].includes(own) || [r.verificationStatus,r.clinicalStatus].some(s=>s?.coding?.[0]?.code==='entered-in-error') || r.docStatus==='entered-in-error';
     const fields=SourceBody.fields(r);
     let offset=0;
     const spans=fields.map(({text,path,format})=>{const start=offset;offset+=text.length+2;return {start,end:start+text.length,path,format};});
     const body=fields.map(v=>v.text).join('\n\n');
-    const source={key,type,date:day,title:label,body,state,inactive,kind:extra.kind||labels[type]||type,
+    const timestamp=timeOf({date:day,timestamp:rawDate});
+    const source={key,type,date:day,timestamp,instant:timestamp?Date.parse(timestamp):undefined,title:label,body,state,inactive,kind:extra.kind||labels[type]||type,
       parts:inactive?[]:extra.parts.map(p=>({...p,date:day})),references:extra.references,excerpts:[],spans};
     const add=(category,text,paths,extra={}) => {
       source.parts.push({category,text,date:day,paths:(paths+' '+dates+' status docStatus clinicalStatus verificationStatus').split(' '),...extra});
@@ -142,7 +163,7 @@
       }
       case 'Immunization':add('immunizations',label+status,details+' vaccineCode');break;
       case 'Procedure':add('procedures',label+status,details);break;
-      case 'Observation':add('results',label+' — '+observation(r)+status,details+' component valueQuantity valueString valueCodeableConcept valueBoolean valueInteger dataAbsentReason');break;
+      case 'Observation':add('results',label+' — '+observation(r)+status,details+' component valueQuantity valueString valueCodeableConcept valueBoolean valueInteger valueRange valueRatio valueDateTime valueTime dataAbsentReason');break;
       case 'CarePlan':if(r.title||r.category?.length)add('care',(str(r.title)||concept(r.category?.[0])||'Care plan')+status,details);break;
 
     }
@@ -181,7 +202,8 @@
           n.parts.push({...item,text:item.quote,model:item.model||models.join(', '),ai:true,paths:span?[span.path]:[],format:span?.format});
         }
       }
-      n.facts=n.parts.map((part,i)=>({...part,key:n.key,id:n.key+'#'+i,source:n}));
+      n.facts=n.parts.map((part,i)=>({...part,key:n.key,id:n.key+'#'+i,source:n,
+        ...(n.timestamp&&part.date===n.date&&part.start==null&&!part.ai?{timestamp:n.timestamp,instant:n.instant}:{})}));
       nodes.set(n.key,n);
     }
     // Every lookup below is constrained to the selected namespace. A missing
@@ -267,13 +289,15 @@
     const trends=Measurements.series({patient,buckets});
     if(patient){
       const note=facts.find(f=>f.start!=null);
-      const selected=[visits[0],...buckets.conditions.filter(f=>f.source.type==='Condition').slice(0,3),note,buckets.care.find(f=>f.source.type==='CarePlan')].filter(Boolean);
+      const {completed,planned}=visitSummary(visits);
+      const selected=[completed,planned,...buckets.conditions.filter(f=>f.source.type==='Condition').slice(0,3),note,buckets.care.find(f=>f.source.type==='CarePlan')].filter(Boolean);
       if(!note && trends.length)selected.push(...trends[0].points.slice(0,2).map(p=>p.f));
       if(!selected.length)selected.push(facts[0]||docs[0]||patient);
-      const abstract=record(patient,'abstract','abstract',selected.map(x=>x.text || x.title).join('. '),selected);
+      const abstract=record(patient,'abstract','abstract',selected.map(x=>x.type==='Encounter'?
+        [x.r.status,x.title,x.date].filter(Boolean).join(' · '):x.text||x.title).join('. '),selected);
       for(const f of selected)connect(abstract,f.record,'summary','abstract');
     }
     return {people,patient,nodes,sources,visits,docs,facts,buckets,records,trends};
   }
-  globalThis.ChartGraph={build,describe,name,categories,patientRef,ownerFields,declared,ref,newest};
+  globalThis.ChartGraph={build,describe,name,categories,patientRef,ownerFields,declared,ref,newest,timeOf,visitSummary};
 })();

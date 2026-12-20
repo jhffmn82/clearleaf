@@ -114,9 +114,9 @@
     const text=[];
     if(pending)text.push('Indexing '+pending+' items for semantic search');
     if(s.active)text.push('Reading synthetic notes · '+x.complete+' complete');
-    else if(x.complete)text.push(s.stats.modelFacts+' AI mentions · check against sources');
+    else if(x.complete)text.push(s.stats.modelFacts+(s.stats.modelFacts===1?' AI mention':' AI mentions')+' · check against sources');
     if(x.failed)text.push(x.failed+(x.failed===1?' note':' notes')+' could not be extracted');
-    if(x.pending&&!s.active)text.push(x.pending+' notes searchable without AI labels');
+    if(x.pending&&!s.active)text.push(x.pending+(x.pending===1?' note':' notes')+' searchable without AI labels');
     area.innerHTML=text.length?e(text.join(' · '))+' '+button('settings','Details','inline'):'';
   }
   function render(){
@@ -125,11 +125,20 @@
     if(s.query)search();
     else if(s.page==='about')About.render();
     else if(s.page==='table')table();
+    else if(s.page==='allergies'&&s.chart.buckets.allergies.length&&s.coverage.some(x=>x.type==='AllergyIntolerance'&&x.status!=='ok')){
+      $('main .intro')?.insertAdjacentHTML('beforeend','<p class="warning">The allergy request was incomplete. Allergy status is unknown.</p>');
+    }
     else if(s.page==='overview'){
       const g=s.chart;
       const sample=g.trends[0];
-      const prompts=[sample?'How has my '+(sample.alias||sample.title)+' changed?':'What were my latest results?',
-        g.buckets.medications.length?'Which medications were ordered?':'What happened at my last visit?'];
+      const prompts=[];
+      const anchor=g.buckets.results.find(f=>!f.ai&&f.date?.length===10&&f.source.reports?.some(r=>r.results?.length>1)&&Measurements.matchesTest('Total cholesterol',f.source.r));
+      if(anchor)prompts.push('What other tests were on the same panel as my total cholesterol on '+Views.format(anchor.date,true)+'?');
+      if(sample)prompts.push('How has my '+(sample.alias||sample.title)+' changed?');
+      else if(g.buckets.results.length)prompts.push('What were my latest results?');
+      if(g.buckets.medications.length)prompts.push('Which medications were ordered?');
+      else if(g.visits.some(v=>v.r.status==='finished'))prompts.push('What happened at my last visit?');
+      if(!prompts.length)return;
       $('.patient-search')?.insertAdjacentHTML('afterend',`<div class="suggested">${prompts.map(q=>button('prompt',e(q),'inline',q)).join('')}</div>`);
     }
   }
@@ -161,7 +170,7 @@
       const records=g.records.filter(r=>(!k||k===r.kind)&&(!c||r.items.some(x=>x.category===c))&&
         [r.text,r.source.type,r.source.date,r.source.title].join(' ').toLowerCase().includes(q));
       const count=records.length,total=Math.ceil(count/25);
-      $('#row-results').innerHTML=`<div class="heading"><h2>${count.toLocaleString()} matching rows</h2>
+      $('#row-results').innerHTML=`<div class="heading"><h2>${count.toLocaleString()} matching row${count===1?"":"s"}</h2>
         <div>${page?button('previous-row','Previous','inline'):''} ${page+1<total?button('next-row','Next','inline'):''}</div></div>
         <div class="row-scroll"><table class="my-evidence"><thead><tr><th>Date</th><th>Row type</th><th>Searchable text</th><th>Sources</th></tr></thead><tbody>${records.slice(page*25,page*25+25).map(r=>
           `<tr><td>${dt(r.items[0]?.date||r.source.date)}</td><td>${labels[r.kind]}</td><td>${e(r.text)}</td><td>${r.items.map((x,i)=>button('row-source',e((x.source||x).kind)+' ['+(i+1)+']','inline',r.id,'data-position="'+i+'"')).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
@@ -203,8 +212,8 @@
     if(page==='source'&&n)show('Source evidence',evidence(n,i,version,x,true));
     else if(page==='visit'&&n)show('Encounter',visitPanel(n));
     else if(page==='settings')show('My chart',settings());
-    else if(page==='map')show('Record map',`<h2>${e(g.patient.title)}</h2>${network(g)}<p>Select a point to see a source. Up to ten visits and eighteen links per visit are shown. The rest remain searchable.</p>`,true);
-    else if(page==='about')show('About the abstract','<h2>How the abstract works</h2><p>Rules select dated conditions, your latest available encounter, a note excerpt and a care plan when available. The result can be incomplete. Use each numbered citation to check the original source.</p>');
+    else if(page==='map')show('Record map',`<h2>${e(g.patient.title)}</h2>${network(g)}<p>Select a point to see its source. This map samples recent visits and records. All sources remain searchable.</p>`,true);
+    else if(page==='about')show('About the abstract','<h2>How the abstract works</h2><p>Rules select dated conditions, your latest completed encounter and upcoming appointments, a note excerpt and a care plan when available. The result can be incomplete. Use each numbered citation to check the original source.</p>');
     else stack.pop();
   }
   async function search(){
@@ -213,15 +222,18 @@
     const status=msg=>{if(id===searchID)out.innerHTML=`<h2>${icon('search')}${e(msg)}</h2>`;};
     status('Searching my chart…');
     try{
-      const state=await index.search(q,s.chart,(n,total)=>status('Indexing my chart · '+n+' / '+total),task.signal);
+      const state=await index.search(q,s.chart,(n,total,stage)=>status(stage==='rerank'?'Reranking '+total+' sources on this device…':'Indexing my chart · '+n+' / '+total),task.signal);
       if(id!==searchID)return;
       state.localModel=s.localModel;state.keySaved=s.keySaved;state.browserAI=index.browserAI;answerState=state;
       const data=state.data;
+      const allergyFailure=/allerg/i.test(q)&&s.coverage.some(x=>x.type==='AllergyIntolerance'&&x.status!=='ok');
+      if(allergyFailure&&state.notice)state.notice='The allergy search was incomplete. Available records cannot establish allergy status.';
       out.innerHTML=`<div class="intro"><span class="eyebrow">My chart only · ${e(s.chart.patient.title)}</span><h1>Search results</h1>
-      <p>${data.semantic?'Keyword + BGE semantic search':'Keyword search'} · ${data.hits.length} source records returned · Up to 20 sources per question.</p>
+      <p>${data.semantic?'Keyword + BGE semantic search':'Keyword search'} · ${data.hits.length} source record${data.hits.length===1?'':'s'}${data.reranked?' · Reranked on this device with MiniLM':data.hits.length>1?' · Original order (reranker unavailable)':''}</p>
       ${data.pending?'<p>Semantic indexing is still in progress. Some matches may be missing.</p>':''}</div>
+      ${AskView.summary(state)}
+      ${state.notice||state.panel?'':Views.trendCard(Measurements.match(s.chart.trends,q))}
       ${AskView.form(state,q,s.asking)}
-      ${Views.trendCard(Measurements.match(s.chart.trends,q))}
       <div id="ranked">${AskView.listHTML(state)}</div>`;
     }catch(err){
       if(id!==searchID)return;
@@ -239,7 +251,11 @@
     form.querySelector('.error').textContent='';
     try{
       const claims=await index.answer(s.query,state,key,task.signal);
-      if(state===answerState&&form.isConnected)$('#generated').innerHTML=AskView.answer(state,claims);
+      if(state===answerState&&form.isConnected){
+        const box=$('#generated');
+        box.innerHTML=AskView.answer(state,claims);
+        box.scrollIntoView({block:'center',behavior:'smooth'});
+      }
     }catch(err){
       if(!form.isConnected)return;
       if(['expired','context'].includes(err.message))return leave(expired);
@@ -249,11 +265,17 @@
       submit.disabled=false;submit.textContent='Generate answer';
     }
   }
+  function hideMenu(){
+    const side=$('aside.open');
+    if(!side)return;
+    side.classList.remove('open');
+    $('[data-a="menu"]')?.setAttribute('aria-expanded','false');
+  }
   document.addEventListener('click',event=>{
     const b=event.target.closest('[data-a]');
-    if(!b){if(event.target===panel)close();if(!event.target.closest('aside'))$('aside')?.classList.remove('open');return;}
+    if(!b){if(event.target===panel)close();if(!event.target.closest('aside'))hideMenu();return;}
     const {a,id,version}=b.dataset;
-    if(a!=='menu')$('aside')?.classList.remove('open');
+    if(a!=='menu')hideMenu();
     if(a==='close')return close();
     if(a==='leave')return leave();
     if(!visible()){
@@ -263,7 +285,14 @@
     }
     if(!WikiSmart.active())return leave(expired);
     switch(a){
-      case 'menu':$('aside')?.classList.toggle('open');break;
+      case 'menu':{
+        const side=$('aside');
+        if(!side)break;
+        const opened=side.classList.toggle('open');
+        b.setAttribute('aria-expanded',String(opened));
+        if(opened)side.querySelector('button')?.focus();
+        break;
+      }
       case 'go':if(id==='sources')sources();else go(id);break;
       case 'patient':if(id===s.pid)go('overview');break;
       case 'source-kind':sources(id);break;
@@ -318,9 +347,18 @@
   });
   panel.addEventListener('cancel',event=>{event.preventDefault();close();});
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape')$('aside')?.classList.remove('open');
+    const drawer=$('aside.open');
+    if(drawer&&event.key==='Escape'){hideMenu();$('[data-a="menu"]')?.focus();return;}
+    if(drawer&&event.key==='Tab'){
+      const items=[...drawer.querySelectorAll('a[href],button:not([disabled])')].filter(x=>x.getClientRects().length);
+      const first=items[0],last=items.at(-1);
+      if(items.length&&(!drawer.contains(document.activeElement)||document.activeElement===(event.shiftKey?first:last))){
+        event.preventDefault();(event.shiftKey?last:first).focus();
+      }
+      return;
+    }
     if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!panel.open){
-      event.preventDefault();$('#search input')?.focus();
+      event.preventDefault();hideMenu();$('#search input')?.focus();
     }
     if(['Enter',' '].includes(event.key)&&event.target.matches('.vertex')){
       event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));

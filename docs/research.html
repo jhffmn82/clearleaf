@@ -10,6 +10,8 @@
   <script defer src="cohort-counts.js"></script>
   <script defer src="research.js"></script>
   <script defer src="research-ask.js"></script>
+  <script defer src="research-panel-data.js"></script>
+  <script defer src="research-panels.js"></script>
 </head>
 <body>
   <header class="top"><nav class="wrap" aria-label="Clearleaf">
@@ -24,9 +26,15 @@
       <section class="intro">
         <div class="eyebrow">Synthea · Synthetic data only</div>
         <h1>Cohort explorer</h1>
-        <p>Explore <strong id="total"></strong> indexed rows across <strong id="population"></strong> fictional patient charts.
-          This separate snapshot excludes SMART imports and shows aggregate counts only.</p>
+        <p>Explore <strong id="total"></strong> indexed rows across <strong id="population"></strong> fictional charts.
+          This separate research snapshot excludes SMART sessions.</p>
       </section>
+      <div id="research-modes" hidden>
+        <button type="button" aria-controls="panel-study" aria-pressed="true">Linked panels</button>
+        <button type="button" aria-controls="aggregate-study" aria-pressed="false">Aggregate counts</button>
+      </div>
+      <div id="panel-study" hidden></div>
+      <div id="aggregate-study">
       <div id="research-ask"></div>
       <section class="card filters" aria-labelledby="filter-title">
         <div class="line"><h2 id="filter-title">Explore the index</h2>
@@ -96,6 +104,7 @@
           <p>Use fictional data only. Review every generated claim against its sources.</p>
         </div>
       </section>
+      </div>
       <footer>Clearleaf research · Synthea 5-2019 cohort · Snapshot generated <span id="as-of"></span></footer>
     </div>
   </main>

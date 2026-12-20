@@ -32,17 +32,25 @@ function validate(list){
 // Match the exact reviewed quote, date and source type, including the
 // separately labeled AI qualifiers shown by AskView. Never accept evidence
 // from another tab, an earlier snapshot, or a directory-wide prompt.
-function verifyEvidence({store,pid},rows){
+function verifyEvidence({store,pid},rows,panel){
   check(Array.isArray(rows)&&rows.length>0&&rows.length<=20);
-  const pending=new Set(rows.map(row=>{
+  if(panel!==undefined){
+    check(Array.isArray(panel)&&panel.length===rows.length&&panel.length>=3&&new Set(panel).size===panel.length);
+    check(panel.every((key,i)=>typeof key==='string'&&key.startsWith(i===1?'DiagnosticReport/':'Observation/')));
+    const report=store.stmt('SELECT data FROM graph_node WHERE pid=? AND key=?').get(pid,panel[1]);
+    check(report);
+    const linked=new Set(JSON.parse(report.data).results);
+    check(panel.every((key,i)=>i===1||linked.has(key)));
+  }
+  const pending=new Set(rows.map((row,i)=>{
     check(row?.alias==='P1'&&typeof row.text==='string'&&row.text.length<=4096);
-    return JSON.stringify([row.date,row.kind,row.text]);
+    return JSON.stringify([row.date,row.kind,row.text,panel?.[i]]);
   }));
   for(const record of store.stmt('SELECT evidence FROM record WHERE pid=?').iterate(pid)){
     for(const item of JSON.parse(record.evidence)){
       const text=item.ai&&item.focus?
         `AI labels · subject ${item.subject||'unclear'} · assertion ${item.assertion||'unclear'} · focus “${item.focus}”\nSource quote · ${item.text}`:item.text;
-      pending.delete(JSON.stringify([item.date||'',item.kind,text]));
+      pending.delete(JSON.stringify([item.date||'',item.kind,text,panel?item.source:undefined]));
     }
     if(!pending.size)return;
   }
@@ -168,10 +176,12 @@ class PatientSessions{
       }
       result={...result,hits:[...sources.values()]};
     }else{
-      fields(body,'question','scope','evidence');
+        const panel=Object.hasOwn(body,'panel');
+        fields(body,'question','scope','evidence',...(panel?['panel']:[]));
       check(body.scope==='chart');
-      verifyEvidence(snapshot,body.evidence);
-      result=this.localModel?await require('./local-model.cjs').patient(body.question,body.evidence):await askSaved(body,this.credentials);
+        verifyEvidence(snapshot,body.evidence,body.panel);
+        const {question,scope,evidence}=body;
+        result=this.localModel?await require('./local-model.cjs').patient(question,evidence,panel):await askSaved({question,scope,evidence},this.credentials,panel);
     }
     // An in-flight operation may have raced a sync, close or idle expiry.
     this.expire();

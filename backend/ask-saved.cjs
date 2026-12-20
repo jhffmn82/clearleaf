@@ -36,14 +36,14 @@ function reviewed(body) {
   }
 }
 
-async function askSaved(body, credentials) {
+async function askSaved(body, credentials, panel=false) {
   reviewed(body);
   let key;
   try { key = await credentials.read(); }
   catch { throw Error('credentials'); }
   if (typeof key !== 'string' || !key.trim()) throw Error('credentials');
   try {
-    const claims = await ask(body.question,body.evidence,key);
+    const claims = await ask(body.question,body.evidence,key,undefined,panel);
     return {claims};
   } catch {
     // Keep upstream errors, response bodies and credentials on the server.

@@ -38,17 +38,16 @@
     },
     ask: {
       label: 'Patient search and optional answer generation',
-      description: 'Search combines keyword and semantic ranks and follows chart links. Up to twenty sources support an evidence preview. Open the originals directly or request an optional answer with citations.',
+      description: 'Start with a test and date. Rerank search matches on this device and look up the precise measurement. Follow its report to the other results. Inspect the original evidence or request a cited summary.',
       code: `flowchart LR
-  Q("My question") --> K("Keyword rank")
-  Q --> B("BGE similarity")
-  K --> R("Combine ranks")
-  B --> R
-  R --> G("Follow links")
-  G --> P("Up to 20 sources")
-  P --> C("Check originals")
-  P -. "Generate answer" .-> A("Cited AI draft")
-  A --> C
+  Q("Patient question") --> K("Keywords + BGE")
+  K --> L("Rank fusion + chart links")
+  L --> R("MiniLM reranker")
+  R --> T("Test and date")
+  T --> G("Linked lab report")
+  G --> P("Referenced results")
+  P --> C("Source preview")
+  C -. "Optional model" .-> A("Cited answer")
   class Q source
   class P focus
   class C evidence
@@ -56,17 +55,16 @@
     },
     cohort: {
       label: 'A separate research dataset',
-      description: 'The research page uses a separate Synthea import. A local export counts rows and distinct patients. A supported question selects matching aggregate counts and displays equivalent SQL. A model can explain those counts with row citations.',
+      description: 'One synthetic import feeds two views. Linked reports let us compare two dates within a chart. A separate count export supports totals. Each comparison can be traced to its original measurements.',
       code: `flowchart LR
-  S("Synthea import") --> I("Indexed rows")
-  I --> R("Count rows")
-  I --> D("Count distinct patients")
-  R --> E("Aggregate export")
-  D --> E
-  Q("Research question") --> F("Supported filters")
-  F --> T("SQL and totals")
+  S("Synthetic import") --> I("Report references")
+  I --> R("Complete lipid panels")
+  R --> E("Two dates per chart")
+  Q("Comparison") --> T("Matching charts")
   E --> T
-  T -. "Optional AI" .-> A("Cited explanation")
+  T --> D("Source values")
+  D -. "Optional model" .-> A("Cited examples")
+  S --> N("Aggregate counts")
   class S,Q source
   class E focus
   class T evidence
@@ -160,8 +158,8 @@
     const walkthrough = hosted ? `
       <section class="card about-step">
         <span class="eyebrow">Captioned video</span>
-        <h2><a href="./Clearleaf-feedback.mp4?v=obs-window" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough</a></h2>
-        <p>See the sandbox connection, follow a result to its source and explore aggregate research questions. The recording uses the local edition with fictional patient data.</p>
+        <h2><a href="./Clearleaf-feedback.mp4?v=panels" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough</a></h2>
+        <p>Follow a result to a lab report, inspect the evidence for a generated answer, then compare paired reports in a separate research dataset. The recording uses the local edition and fictional data.</p>
       </section>` : '';
     const storage = hosted
       ? 'On this hosted site the chart and search index stay in browser memory. A key entered for one answer lasts for that request. In <b>Data &amp; settings</b>, <b>Enable AI for this tab</b> uses a temporary key to extract eligible synthetic text automatically and to answer questions. Sign out to clear it.'
@@ -169,15 +167,16 @@
     return `<div class="about-page">
       <div class="intro">
         <span class="eyebrow">About Clearleaf</span>
-        <h1>How your chart comes together</h1>
-        <p>Clearleaf brings visits, results and notes into one searchable chart. Follow a citation to see where an entry came from and what the original record says.</p>
+        <h1>Empowering Patients Through Knowledge Extraction and RAG</h1>
+        <p>Clearleaf builds a patient portal and a knowledge graph from structured results and the text in clinical notes. Search in your own words, then follow each citation back to a highlighted passage or measurement.</p>
         <p><b>Synthetic data only.</b> This is an educational demonstration. Do not use it for clinical decisions.</p>
       </div>
       ${walkthrough}
 
       <section class="card about-step">
         ${step('01', 'Connect to one chart')}
-        <p><b>Connect my health records</b> opens the SMART Health IT R4 sandbox. Choose a fictional patient there and approve read access. The portal shows one authorized patient at a time. Use <b>Sign out</b> to end the session before switching.</p>
+        <p><b>Connect my health records</b> opens the SMART Health IT R4 sandbox. Its list of fictional patients simulates sign-in. Never enter a real password in the sandbox.</p>
+        <p>In a real connection you sign in with your health system. It limits access to your chart or one you are authorized to manage, such as a child’s. You review what the app wants to read. Clearleaf receives permission for one authorized patient at a time and never sees your password. <b>Sign out</b> ends the Clearleaf session. Your health system has a separate sign-out.</p>
         ${figure('build')}
         <details><summary>How does SMART authorization work?</summary>
           <p>This standalone launch uses the sandbox’s FHIR base URL to discover its authorization and token endpoints. The public client ID <code>my_web_app</code> identifies Clearleaf. It grants no access by itself. <code>launch/patient</code> asks the server to identify the selected patient.</p>
@@ -210,21 +209,29 @@
 
       <section class="card about-step">
         ${step('03', 'Ask about the same patient')}
-        <p>Try “What measurements appear in my recent visits?” Search runs on this device within the authorized chart. You can open the sources without requesting an AI answer.</p>
+        <p>Try “What other tests were on the same panel as my total cholesterol?” Include a date from your chart. Search runs on this device and needs no key. Open a result to check the measurement, report and visit.</p>
         ${figure('ask')}
         <div class="about-points">
-          <div><h3>Find evidence</h3><p>Keyword matches and similar meanings help find up to <b>20 distinct sources</b>. The results are ranked and may miss records.</p></div>
-          <div><h3>Review the preview</h3><p><b>Ask AI</b> gathers up to 20 excerpts within a budget of about 26,000 characters. Check the dates, wording and source labels.</p></div>
+          <div><h3>Find evidence</h3><p>The first search ranks up to <b>20 distinct sources</b>. For a panel, Clearleaf looks up the requested test and date, follows its report and checks the other results explicitly linked to that report.</p></div>
+          <div><h3>Review the preview</h3><p><b>Ask AI</b> gathers up to 20 excerpts within a budget of about 26,000 characters. Open <b>How the evidence was found</b> to see the ranking and additional links. Review the dates and wording before you send anything.</p></div>
           <div><h3>Check citations</h3><p><b>Generate answer</b> requests a draft based on those excerpts. Follow each numbered citation. A citation alone cannot establish accuracy.</p></div>
         </div>
         <details><summary>How do ThreadAtlas and retrieval-augmented generation work?</summary>
           <p>BM25 ranks keyword matches. A local BGE model splits long passages into overlapping windows and converts each window to a vector of 384 numbers. A record’s strongest matching window supplies its similarity score. Reciprocal rank fusion combines both lists. The search can follow links up to two steps away, then groups evidence by source.</p>
+          <p>A second model, a MiniLM cross-encoder, reads your question together with text from each of up to 20 candidate sources. It runs in the browser and reranks them by relevance. Compare the original and new positions under <b>How the evidence was found</b>. If the model is unavailable, the original order stays visible.</p>
+          <p>A higher rank is a search suggestion. Clearleaf checks the actual test, date and report references before grouping results. A verified link can add a result the search missed.</p>
           <p>The hosted portal uses a browser adaptation of <a href="https://github.com/jhffmn82/threadatlas" target="_blank" rel="noopener noreferrer">ThreadAtlas</a>. The local patient server runs the Python retrieval code against the same tab’s isolated SQLite database and FTS5 index. Keyword search can still work when vector ranking is unavailable.</p>
-          <p>Retrieval-augmented generation (RAG) gives the model the evidence preview as context. The patient search and answer stay scoped to one chart. No other patient’s records are added from the research dataset.</p>
+          <p>Retrieval-augmented generation (RAG) sends selected evidence with the question. For a panel, the evidence includes the first measurement, its report and the other referenced results. A test performed on the same day can belong to a different report. The patient search and answer stay scoped to one chart. No other patient’s records are added from the research dataset.</p>
+        </details>
+        <p><a href="./study.html" target="_blank" rel="noopener noreferrer">Compare rankings across 12 synthetic charts →</a></p>
+        <details><summary>Did report links improve retrieval?</summary>
+          <p>In a <a href="https://github.com/jhffmn82/clearleaf/blob/main/PANEL-EVAL.md" target="_blank" rel="noopener noreferrer">12-chart synthetic test</a>, the first 20 results contained 33 of 36 expected companion measurements. A general two-step graph search found the same 33. Following the specific report references brought all 36 into the evidence previews.</p>
+          <p>We also checked the first five sources per chart, including the requested measurement and report. MiniLM moved the requested measurement higher in eight charts and lower in one, with three unchanged. Before and after reranking, 44 of 60 positions contained an expected source. The linked previews contained all 60 by following the same references used to define the test. This small study measures retrieval, not answer accuracy.</p>
+          <p>Test names and date formats have limited coverage. An unrecognized phrase can still produce irrelevant matches. Clearleaf asks for clarification if several reports fit. Missing references and truncated previews can leave gaps.</p>
         </details>
         <details><summary>What leaves this device?</summary>
           <p>The SMART sandbox receives the authorization and record requests. In OpenRouter mode, optional extraction sends eligible text to OpenRouter and its model providers. For an answer, <b>Generate answer</b> sends your question, a patient alias, source types, dates, excerpts and any AI labels. Names can still occur in text. Both use <code>openrouter/free</code> with no paid fallback.</p>
-          <p>The presentation uses the local edition with Qwen running on the same computer. In that mode the patient chart and aggregate explorer use the local model for answers. A small model can select the wrong result, mislabel a quote or fail to extract text. Check the original record.</p>
+          <p>The presentation uses the local edition with Qwen running on the same computer. In that mode the patient chart and research explorer in the walkthrough use a local model for answers. A small model can select the wrong result, mislabel a quote or fail to extract text. Check the original record.</p>
           <p>${storage}</p>
           <p>The SMART client uses tab session storage for authorization. The portal signs out after 15 minutes of inactivity. Keep credentials, tokens and callback URLs out of shared material. Sign-out cannot recall text already sent.</p>
           <p>For identified patient data we would require an <b>in-house language model</b> inside the healthcare organization’s controlled environment, with access limited to authorized records. This prototype does not provide that environment.</p>
@@ -233,13 +240,13 @@
 
       <section class="card about-step">
         ${step('04', 'Explore a separate research dataset')}
-        <p>The <a href="./research.html" target="_blank" rel="noopener noreferrer">cohort explorer</a> uses aggregate counts from a separate bulk import of <b>625 fictional Synthea charts</b>. The public table excludes SMART sessions and contains no patient names, IDs or note text.</p>
+        <p>The <a href="./research.html" target="_blank" rel="noopener noreferrer">cohort explorer</a> uses a separate import of <b>625 fictional Synthea charts</b>. This dataset excludes SMART sessions. It contains aggregate totals and selected dated measurements under anonymous chart numbers. Names, source identifiers and note text stay out of this export.</p>
         ${figure('cohort')}
-        <p>Try “How many patients have medication facts?” Compare the displayed query with the returned rows. A patient can appear in several source groups. The total counts each patient once. Recorded facts can include denials and repeated mentions, so counts cannot establish diagnoses or prevalence.</p>
+        <p>Try “Where did LDL and triglycerides move in opposite directions?” The exporter followed each report to its four measurements. Of 433 charts with complete panels, 408 have a usable pair. The app compares the two most recent qualifying dates per chart. Open a citation to see the dated source values. A change on a chart cannot explain its cause.</p>
         <details><summary>How is the larger table organized?</summary>
           <p>Each local index row in <code>record</code> links a chart (<code>pid</code>) and an entry (<code>rid</code>) to a source (<code>bundle</code>). The <code>kind</code> identifies a fact, passage, visit narrative or chart abstract. The row also holds searchable text (<code>body</code>), relationships (<code>edges</code>) and citations (<code>evidence</code>).</p>
           <p>The public export groups by indexed kind, FHIR source type, fact category and evidence period. Each combination includes row count, distinct patients, distinct types and rows in date bands. Supported questions select precomputed totals and show the equivalent SQLite query.</p>
-          <p>For a research answer, the model receives only a normalized question, filter labels and numbered aggregate counts. Each citation leads to a row. The separate local research workspace can retrieve original records across its own synthetic dataset. A connected SMART chart never enters that workspace.</p>
+          <p>Linked panels supports four comparisons. The app computes directions, then an optional model describes selected pairs using only their dated trend rows. Aggregate counts uses a separate normalized question, filter labels and numbered totals. Counts can include repeated mentions or denials and cannot establish diagnoses. The separate local research workspace can retrieve original records across its own synthetic dataset. A connected SMART chart never enters that workspace.</p>
         </details>
       </section>
       <div id="about-metrics"></div>

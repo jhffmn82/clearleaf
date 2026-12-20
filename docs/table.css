@@ -11,3 +11,30 @@
 #patient-table #row-filter{padding:10px 12px;border:1px solid #cfe0da;border-radius:10px;width:100%}
 .welcome-links{display:flex;gap:20px;flex-wrap:wrap;align-items:center}.welcome-links a{color:#096554;font-weight:bold}
 @media(max-width:660px){.suggested{margin-top:0;gap:6px}.my-evidence td,.my-evidence th{padding:10px 8px}}
+
+#patient-progress:not(:empty){display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;color:#41605c}
+.evidenceSummary,.answerOptions{overflow-wrap:anywhere}
+.evidencePath{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;background:#eef8f4;padding:12px 14px;border-radius:10px;color:#30665b;font-weight:600}
+.evidencePath button{font-size:inherit;text-align:left}
+.evidenceResults>.fact{margin:0;padding:12px 4px}
+.evidenceTrail{margin:8px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.evidenceSummary summary,.askBox summary,.answerOptions>summary{color:#096554;font-weight:650;cursor:pointer;padding:5px 0}
+.evidencePrompt{padding-inline-start:28px}
+.evidencePrompt li{margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.evidencePrompt .inline{text-align:left}
+.evidenceSummary p,.answerOptions p{line-height:1.55}
+.askBox .answer{background:#edf7f3;padding:17px 20px;border-radius:12px;margin:12px 0 0}
+.askBox .ref{min-width:30px;padding:4px}
+#ranked{margin-top:22px}
+#ranked>div.heading{flex-wrap:wrap;gap:8px}
+@media(max-width:760px){
+ .my-evidence,.my-evidence tbody,.my-evidence td{display:block;min-width:0!important;width:100%;max-width:none!important}
+ .my-evidence thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .my-evidence tr{display:block;border-block-start:1px solid #cfdfd9;padding:12px 0}
+ .my-evidence td{padding:3px 0;border:none;overflow-wrap:anywhere}
+ .my-evidence td:first-child,.my-evidence td:nth-child(2){display:inline;width:auto;color:#436560}
+ .my-evidence td:first-child:after{content:" · "}
+ .my-evidence td button{display:inline-block;margin-right:14px;min-height:34px}
+ .my-evidence td:last-child:before{content:"Sources";display:block;font-size:12px;color:#436560;margin-top:6px}
+ .evidencePath{font-size:14px}
+}

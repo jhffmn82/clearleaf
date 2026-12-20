@@ -8,6 +8,15 @@ const format = (d,short=false) => {
   return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:short?'short':'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 };
 const dt=d=>e(format(d,true));
+function recordedAt(item){
+  const date=format(item.date,true);
+  const time=ChartGraph.timeOf(item).split('T')[1];
+  if(!time)return date;
+  const clock=time.replace(/(Z|[+-]\d\d:\d\d)$/,(_,zone)=>' UTC'+(zone==='Z'?'':zone))
+    .replace(/^(\d\d:\d\d):00(?:\.0+)? UTC/,'$1 UTC');
+  return date+' · '+clock;
+}
+const stamp=item=>e(recordedAt(item));
 const initial=p=>name(p).split(' ').map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase();
 const button=(action,label,cl='',id='',at='')=>`<button type="button" class="${cl}" data-a="${action}" data-id="${e(id)}" ${at}>${label}</button>`;
 const actionLink=(id,text)=>button('go',text+' '+icon('arrow',15),'inline',id);
@@ -22,7 +31,7 @@ const documentNode=n=>n.body||['Note','DocumentReference','DiagnosticReport','Cl
 const fileIcon=n=> n.type==='DiagnosticReport'?'<i class="square blue">'+icon('flask')+'</i>':
   n.type==='Encounter'?'<i class="square">'+icon('calendar')+'</i>':'<i class="square violet">'+icon('file')+'</i>';
 function doc(n,compact=false) {
-  return button('source',`${fileIcon(n)}<span class="stretch"><strong>${e(n.title)}</strong><small>${line(dt(n.date),compact?'':e(status(n)),n.row.versions.length>1?'v'+(n.row.current+1):'')}</small>${extraction(n,true)}</span>${icon('next',15)}`,'entry',n.key);
+  return button('source',`${fileIcon(n)}<span class="stretch"><strong>${e(n.title)}</strong><small>${line(stamp(n),compact?'':e(status(n)),n.row.versions.length>1?'v'+(n.row.current+1):'')}</small>${extraction(n,true)}</span>${icon('next',15)}`,'entry',n.key);
 }
 function extraction(n,compact=false){
   const info=n.extraction;
@@ -51,7 +60,7 @@ function focused(text,focus){
 // Shared by chart rows, source panels, retrieved records and AI previews.
 function entryContent(x,kind='',prefix=''){
   const ai=mention(x);
-  const metadata=line(dt(x.date),e(kind),e(topic(x)),ai?'AI · '+e(x.model||'model unavailable'):x.start!=null?'Source excerpt':'');
+  const metadata=line(stamp(x),e(kind),e(topic(x)),ai?'AI · '+e(x.model||'model unavailable'):x.start!=null?'Source excerpt':'');
   const content=ai?`<strong>${prefix}${e(x.focus)}</strong><small>${qualifier(x)}</small>
       <span>“${focused(x.text,x.focus)}”</span>`:`<strong>${prefix}${e(x.text)}</strong>`;
   return `<span class="stretch">${content}<small>${metadata}</small></span>${icon('link',16)}`;
@@ -130,16 +139,20 @@ function abstract(g){
   const cite=(x,label)=>src(x,`${e(label)}<sup>${++i}</sup>`,'cite');
   const conditions=a.items.filter(x=>x.start==null&&x.source?.type==='Condition');
   const note=a.items.find(x=>x.start!=null);
-  const v=g.visits[0];
+  const {completed,planned}=ChartGraph.visitSummary(g.visits);
   const list=items=>items.length<2?items.join(''):items.slice(0,-1).join(', ')+' and '+items.at(-1);
   const chunks=[];
   if(conditions.length)chunks.push('The chart lists '+list(conditions.map(f=>cite(f,/^(active · confirmed)$/i.test(f.source.state)?f.source.title:f.text)))+'.');
-  if(v)chunks.push('The latest encounter was '+cite(v,v.title+(v.date?' on '+format(v.date,true):'')+(v.r.status!=='finished'?' ('+(v.r.status||'status unavailable')+')':''))+'.');
+  if(completed)chunks.push((completed.date?'The last completed visit was ':'A completed visit was ')+cite(completed,completed.title+(completed.date?' on '+format(completed.date,true):''))+'.');
+  if(planned)chunks.push('A planned visit is listed for '+cite(planned,planned.title+' on '+format(planned.date,true))+'.');
   if(note)chunks.push('A note records '+cite(note,'“'+note.text+'”'));
   else if(g.trends.length){
     const t=g.trends[0], [last,previous]=t.points;
-    const reading=p=>cite(p.f,Measurements.approximate(p.value)+' '+t.unit+' on '+format(p.f.date,true));
-    chunks.push(e(t.title)+' was '+reading(last)+', compared with '+reading(previous)+'.');
+    const sameDay=last.f.date===previous.f.date;
+    const reading=p=>cite(p.f,Measurements.approximate(p.value)+' '+t.unit+' on '+(sameDay?recordedAt(p.f):format(p.f.date,true)));
+    if(sameDay&&unknownOrder(last,previous)){
+      chunks.push(e(t.title)+' has two readings, '+reading(last)+' and '+reading(previous)+'. Their order is unknown.');
+    }else chunks.push(e(t.title)+' was '+reading(last)+', compared with '+reading(previous)+'.');
   }
   const plan=a.items.find(f=>f.start==null&&f.source?.type==='CarePlan');
   if(plan && plan.source.title!=='Care plan')chunks.push('The care plan lists '+cite(plan,plan.text.replace(/\.$/,''))+'.');
@@ -160,43 +173,53 @@ function encounter(v,brief=false){
     </div></article>`;
 }
 function timeline(g,s,brief){
-  let visits=s.oldest&&!brief?[...g.visits].reverse():g.visits;
+  const visits=brief?g.visits.filter(v=>v.r.status==='finished'):s.oldest?[...g.visits].reverse():g.visits;
   return `<section class="card timeline">
-    <div class="heading"><h2>${brief?'Recent encounters':'Encounter timeline'}</h2>${brief?actionLink('encounters','View all'):button('order',s.oldest?'Oldest first':'Newest first','inline')}</div>
-    ${visits.length?visits.slice(0,brief?3:visits.length).map(v=>encounter(v,brief)).join(''):empty('No encounter records available.')}</section>`;
+    <div class="heading"><h2>${brief?'Recent completed visits':'Encounter timeline'}</h2>${brief?actionLink('encounters','View all'):button('order',s.oldest?'Oldest first':'Newest first','inline')}</div>
+    ${visits.length?visits.slice(0,brief?3:visits.length).map(v=>encounter(v,brief)).join(''):empty(brief?'No completed visits recorded.':'No encounter records available.')}</section>`;
 }
 function network(g) {
-  // Each outer node is one actual source. Preserve all visit and result links.
+  // A compact sample with stable, separated targets. Keep the full chart
+  // available via visit links and the source browser, even on dense charts.
   const pts=new Map(), links=[], circles=[];
   const center=[160,101];
-  const circle=(n,x,y,r,color,cl='')=>{
+  const circle=(n,x,y,r,color,label='')=>{
     pts.set(n.key,[x,y]);
-    circles.push(`<g data-a="${n.type==='Encounter'?'visit':'source'}" data-id="${e(n.key)}" role="button" tabindex="0" class="vertex ${cl}" aria-label="${e(n.title)}"><title>${e(n.title)} · ${dt(n.date)}</title><circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="white" stroke-width="1.25"/></g>`);
+    const description=e(n.title+' · '+recordedAt(n));
+    circles.push(`<g data-a="${n.type==='Encounter'?'visit':'source'}" data-id="${e(n.key)}" role="button" tabindex="0" class="vertex" aria-label="${description}"><title>${description}</title><rect x="${x-14}" y="${y-14}" width="28" height="28" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="white" stroke-width="1.25"/>${label}</g>`);
   };
   const edge=(a,b,stroke='#b2d4cc',w=1)=>links.push(`<path d="M${a.join(' ')}L${b.join(' ')}" stroke="${stroke}" stroke-width="${w}"/>`);
-  const groups=g.visits.slice(0,10).map(v=>({v,attached:v.linked.slice(0,18)}));
-  const other=g.sources.filter(n=>!n.visits.length && n.type!=='Encounter');
-  if(other.length)groups.push({attached:other.slice(0,14)});
-  const count=groups.length, rad=2*Math.PI/count;
-  groups.forEach(({v,attached},i)=>{
-    const angle=(i+.06)*rad-.45;
-    const pos=v?[160+Math.cos(angle)*88,101+Math.sin(angle)*60]:center;
-    if(v) {edge(center,pos,'#81b9ac',1.55);circle(v,...pos,7,'#15967e');}
-    attached.forEach((n,j)=>{
-      const ring=j<8?0:1;
-      const a=angle+(j-(ring?12:3.5))*(ring?.5:.72);
-      const xy=v?[pos[0]+Math.cos(a)*(ring?45:26),pos[1]+Math.sin(a)*(ring?32:19)]:[160+Math.cos(j*6.28/attached.length)*120,101+Math.sin(j*6.28/attached.length)*84];
-      const doc=g.docs.includes(n);
-      if(pts.has(n.key)){edge(pos,pts.get(n.key));return;}
-      edge(pos,xy,doc?'#b5addb':'#c3d2e3');
-      circle(n,...xy,doc?5.4:3.6,doc?'#8b79cb':'#659dd4');
-    });
+  const add=(origin,n,xy)=>{
+    const doc=documentNode(n);
+    edge(origin,pts.get(n.key)||xy,doc?'#b5addb':'#c3d2e3',1.4);
+    if(!pts.has(n.key))circle(n,...xy,doc?7:6,doc?'#8b79cb':'#659dd4');
+  };
+  const visits=g.visits.slice(0,4);
+  visits.forEach((v,i)=>{
+    const dx=i%2?1:-1,dy=i>1?1:-1;
+    const x=160+dx*75,y=101+dy*43;
+    const slots=[[x+dx*60,y],[x+dx*36,y+dy*34],[x-dx*6,y+dy*38]];
+    edge(center,[x,y],'#81b9ac',1.8);
+    circle(v,x,y,10,'#15967e',`<text x="${x}" y="${y-dy*24+3}" fill="#20584f" text-anchor="middle" font-size="10" font-weight="600">${v.date?dt(v.date):'Visit'}</text>`);
+    const attached=v.linked.filter(n=>!n.inactive&&n.type!=='Encounter');
+    const report=attached.find(n=>n.results.length);
+    const result=report?.results.find(o=>o.visits.includes(v));
+    const chosen=new Set([report,result,attached.find(n=>documentNode(n)&&n!==report)].filter(Boolean));
+    for(const n of attached){if(chosen.size===slots.length)break;chosen.add(n);}
+    [...chosen].forEach((n,j)=>add([x,y],n,slots[j]));
+  });
+  const other=g.sources.filter(n=>!n.inactive&&!n.visits.length&&n.type!=='Encounter').slice(0,visits.length?4:10);
+  const freeSlots=[[141,31],[179,31],[141,171],[179,171]];
+  other.forEach((n,i)=>{
+    const angle=2*Math.PI*i/other.length-Math.PI/2;
+    add(center,n,visits.length?freeSlots[i]:[160+Math.cos(angle)*120,101+Math.sin(angle)*76]);
   });
   for(const n of g.docs)for(const result of n.results)if(pts.has(n.key)&&pts.has(result.key))edge(pts.get(n.key),pts.get(result.key),'#d7ccea',.7);
   return `<svg viewBox="0 0 320 202" class="network" aria-label="Linked sources for this patient">${links.join('')}${circles.join('')}<g class="vertex" tabindex="0" role="button" data-a="source" data-id="${e(g.patient.key)}"><title>${e(g.patient.title)}</title><circle cx="160" cy="101" r="21" fill="#c2ebdf"/><circle cx="160" cy="101" r="17.5" fill="#086a58"/><text x="160" y="105" fill="white" text-anchor="middle" font-size="11" font-weight="700">${e(initial(g.patient.r))}</text></g></svg>`;
 }
 function mapCard(g){
   return `<section class="card map"><div class="heading"><h2>Record map</h2>${button('map',icon('expand',17),'mini','','aria-label="Expand record map"')}</div>${network(g)}
+  <small>Preview of recent records. ${g.visits.length?'Select a green point to open a visit.':'Select a point to see its source.'}</small>
   <div class="legend">${[['encounters','Encounters',g.visits.length],['documents','Documents',g.docs.length],['all','Facts',g.facts.length]].map(([id,label,count])=>button('go',`<b>${count}</b><span><i></i>${label}</span>`,'stat',id)).join('')}</div></section>`;
 }
 const requestType=type=>type.endsWith('Request')||type==='RequestGroup';
@@ -238,30 +261,40 @@ function overview(g,s){
   <section class="card"><div class="heading"><h2>Recent documents</h2>${actionLink('documents','View all')}</div>
   ${g.docs.length?g.docs.slice(0,4).map(n=>doc(n,true)).join(''):empty('No documents available.')}</section></div></div>`;
 }
+function unknownOrder(a,b){
+  if(a.f.date!==b.f.date)return false;
+  const left=Date.parse(ChartGraph.timeOf(a.f)),right=Date.parse(ChartGraph.timeOf(b.f));
+  return !Number.isFinite(left)||!Number.isFinite(right)||left===right;
+}
 function trendCard(t,groups){
   if(!t)return '';
   const pts=t.points.slice(0,18).reverse();
   const val=p=>Measurements.approximate(p.value);
   const low=Math.min(...pts.map(p=>p.value)),high=Math.max(...pts.map(p=>p.value));
-  const start=Date.parse(pts[0].f.date),end=Date.parse(pts.at(-1).f.date);
-  const coords=pts.map(p=>[38+544*((Date.parse(p.f.date)-start)/(end-start||1)),high===low?77:117-76*(p.value-low)/(high-low)]);
+  const ambiguous=pts.some((p,i)=>i>0&&unknownOrder(p,pts[i-1]));
+  const times=pts.map(p=>Date.parse(ChartGraph.timeOf(p.f)||p.f.date));
+  const elapsed=times.at(-1)-times[0];
+  const crowded=!elapsed||times.some((t,i)=>i>0&&544*(t-times[i-1])/elapsed<44);
+  const coords=pts.map((p,i)=>[38+544*(crowded?i/(pts.length-1||1):(times[i]-times[0])/elapsed),high===low?77:117-76*(p.value-low)/(high-low)]);
   const locations=coords.map(p=>p.join(',')).join(' ');
   const select=groups?`<select id="series" aria-label="Measurement history">${groups.map((g,i)=>`<option value="${i}" ${g===t?'selected':''}>${e(g.title)} · ${e(g.unit)}</option>`).join('')}</select>`:'';
   return `<section class="card trendbox"><div class="heading"><h2>${icon('trend',20)}Measurement history</h2>${select}</div>
     <strong>${e(t.title)} · ${e(t.unit)}</strong>
     <svg class="series" viewBox="0 0 620 149" role="group" aria-label="Measurement history with linked sources">
     <path d="M38 41H582M38 79H582M38 117H582" stroke="#dfece7" stroke-dasharray="3 4" fill="none"/>
-    <polyline points="${locations}" stroke="#16826b" stroke-width="2.3" stroke-linejoin="round" fill="none"/>
+    ${ambiguous?'':`<polyline points="${locations}" stroke="#16826b" stroke-width="2.3" stroke-linejoin="round" fill="none"/>`}
     ${coords.map(([x,y],i)=>{
-      const p=pts[i],legend=e(format(p.f.date,true)+' · '+val(p)+' '+t.unit);
+      const p=pts[i],legend=e(recordedAt(p.f)+' · '+val(p)+' '+t.unit);
       const space=Math.min(x-(coords[i-1]?.[0]??-50),(coords[i+1]?.[0]??670)-x);
+      const target=Math.min(29,space/2);
       return `<g tabindex="0" role="button" class="vertex" data-a="source" data-id="${e(p.f.id)}" aria-label="${legend}"><title>${legend}</title>
-      <rect x="${x-12}" y="${y-26}" width="24" height="38" fill="transparent"/>
+      <rect x="${x-target}" y="${y-29}" width="${2*target}" height="58" fill="transparent"/>
       <circle cx="${x}" cy="${y}" r="6" fill="#087661" stroke="white" stroke-width="2"/>
       ${space>60?`<text x="${x}" y="${y-13}" text-anchor="middle">${e(val(p))}</text>`:''}</g>`;
     }).join('')}</svg>
-    <div class="endpoints">${[pts[0],pts.at(-1)].map(p=>src(p,`<strong>${e(val(p))} ${e(t.unit)}</strong><small>${dt(p.f.date)} ${icon('link',12)}</small>`,'reading')).join('')}</div>
-    <small>${pts.length} dated observations · Select a point to inspect the source. ≈ marks a rounded value.</small></section>`;
+    <div class="endpoints">${[pts[0],pts.at(-1)].map(p=>src(p.f,`<strong>${e(val(p))} ${e(t.unit)}</strong><small>${stamp(p.f)} ${icon('link',12)}</small>`,'reading')).join('')}</div>
+    <small>${pts.length<t.points.length?'Latest '+pts.length+' of '+t.points.length:pts.length} dated observations · Select any point or reading for its source. ≈ marks a rounded value.${crowded?' Points are spaced evenly for readability.':''}${ambiguous?' Some same-day readings have no distinct recorded time. Their order is unknown.':''}</small>
+    ${pts.length>2?`<details><summary>View all ${pts.length} plotted readings</summary>${pts.reverse().map(p=>fact(p.f)).join('')}</details>`:''}</section>`;
 }
 const sourcePageSize=24;
 const fold=text=>String(text).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
@@ -290,7 +323,7 @@ function sourceResults(s,g){
     return terms.every(term=>text.includes(term));
   });
   if(grouped)records.sort((a,b)=>a.kind.localeCompare(b.kind)||ChartGraph.newest(a,b));
-  if(s.sourceOrder==='oldest')records.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  if(s.sourceOrder==='oldest')records.sort((a,b)=>a.date&&b.date?ChartGraph.newest(b,a):(a.date||'9999').localeCompare(b.date||'9999'));
   const pages=Math.ceil(records.length/sourcePageSize);
   const page=Math.max(0,Math.min(s.sourcePage||0,pages-1)),start=page*sourcePageSize;
   const shown=records.slice(start,start+sourcePageSize);
@@ -322,6 +355,19 @@ function sources(s,g){
       <label>Order<select id="source-order">${order.map(([id,label])=>`<option value="${id}"${id===(s.sourceOrder||'newest')?' selected':''}>${label}</option>`).join('')}</select></label>
     </div><div id="source-results" tabindex="-1">${sourceResults(s,g)}</div></section>`;
 }
+// Bound the initial reading and keyboard path without hiding older entries
+// behind a separate search or requiring a script for paging.
+function entries(list){
+  const render=x=>x.source?fact(x):doc(x);
+  if(list.length<=24)return list.map(render).join('');
+  let html=`<div class="source-summary">Latest 10 of ${list.length} entries</div>`+list.slice(0,10).map(render).join('');
+  for(let start=10;start<list.length;start+=24){
+    const group=list.slice(start,start+24);
+    const range=[...new Set([dt(group[0].date),dt(group.at(-1).date)])].join(' – ');
+    html+=`<details><summary>${range} · ${group.length} ${group.length===1?'entry':'entries'}</summary>${group.map(render).join('')}</details>`;
+  }
+  return html;
+}
 function article(s,g) {
   const id=s.page;
   if(id==='overview')return overview(g,s);
@@ -331,7 +377,13 @@ function article(s,g) {
   if(id==='encounters')return start+timeline(g,s,false);
   const list=id==='documents'?g.docs:id==='library'?g.sources:g.buckets[id]||g.facts;
   const trend=id==='results'?trendCard(g.trends[s.series]||g.trends[0],g.trends):'';
-  return start+trend+`<section class="card list">${list.length?list.map(x=>x.source?fact(x):doc(x)).join(''):empty(id==='library'?'The library is empty. Add records without a patient ID from Patients.':'No matching records available. Missing information cannot rule anything out.')}</section>`;
+  const allergyStatus=id==='allergies'?s.coverage?.find(x=>x.type==='AllergyIntolerance')?.status:'';
+  const missing=id==='library'?'The library is empty. Add records without a patient ID from Patients.':
+    id!=='allergies'?'No matching records available. Missing information cannot rule anything out.':
+    allergyStatus==='failed'?'Allergy records could not be retrieved. Allergy status is unknown.':
+    allergyStatus==='partial'?'Only part of the allergy history was available. Allergy status is unknown.':
+    'No allergy information was found in the available records. Allergy status is unknown.';
+  return start+trend+`<section class="card list">${list.length?entries(list):empty(missing)}</section>`;
 }
 function workspaceStatus(s){
   return `<section class="about-page">
@@ -374,16 +426,12 @@ const scalar=v=>['string','number','boolean'].includes(typeof v)?String(v):'';
 const coded=v=>scalar(v)||scalar(v?.text)||scalar(v?.display)||
   scalar(listOf(v?.coding).find(c=>c?.display)?.display)||scalar(v?.coding?.[0]?.code)||scalar(v?.code);
 const concepts=v=>listOf(v).map(coded).filter(Boolean).join(', ');
-const quantity=q=>scalar(q?.value)?[scalar(q.comparator)+q.value,scalar(q.unit)||scalar(q.code)].filter(Boolean).join(' '):'';
-const limits=r=>[quantity(r?.low),quantity(r?.high)].filter(Boolean).length===2?
-  quantity(r.low)+' – '+quantity(r.high):quantity(r?.low)?'Low '+quantity(r.low):quantity(r?.high)?'High '+quantity(r.high):'';
+const {quantity,limits}=Measurements;
 function reading(r){
   if(!r)return '';
-  const ratio=r.valueRatio;
   return quantity(r.valueQuantity)||scalar(r.valueString)||coded(r.valueCodeableConcept)||
     (typeof r.valueBoolean==='boolean'?(r.valueBoolean?'Yes':'No'):'')||scalar(r.valueInteger)||
-    limits(r.valueRange)||(quantity(ratio?.numerator)&&quantity(ratio?.denominator)?
-      quantity(ratio.numerator)+' / '+quantity(ratio.denominator):'')||
+    limits(r.valueRange)||Measurements.ratio(r.valueRatio)||
     scalar(r.valueDateTime)||scalar(r.valueTime)||(coded(r.dataAbsentReason)?'Unavailable · '+coded(r.dataAbsentReason):'');
 }
 function readableFields(r,d,selected,stale,quote){
@@ -517,7 +565,7 @@ function evidence(n,entry,vi,span,smart=false) {
     ${converted?'<small>HTML formatting has been removed for readability.</small>':''}
     <div class="bodytext">${excerpt}</div>${exact?`<small>${line(e(topic(f)),...new Set(fields.map(x=>passageLabel(x.path))),f.date?dt(f.date):'','characters '+(f.start+1)+'–'+f.end)}</small>`:''}`:'';
   const rev=row.versions.length>1?`<label>Source version<select id="version" data-key="${e(n.key)}">${row.versions.map(({raw},i)=>`<option value="${i}" ${i===index?'selected':''}>${i+1} · ${e(raw.meta?.lastUpdated||raw.meta?.versionId||'Import '+(i+1))} ${i===row.current?'(current)':''}</option>`).join('')}</select></label>`:'';
-  return `<div class="srcmeta">${tag(e(d.kind))} ${dt(d.date)}</div>
+  return `<div class="srcmeta">${tag(e(d.kind))} ${stamp(d)}</div>
     <h2>${e(d.title)}</h2>${rev}
     ${d.inactive||!active?'<div class="warning">This version is excluded from current facts.</div>':''}
     ${stale?'<div class="warning">This citation could not be verified against the selected source version. Run the search again.</div>':''}
@@ -539,7 +587,7 @@ function evidence(n,entry,vi,span,smart=false) {
 function visitPanel(v) {
   const docs=v.linked.filter(documentNode);
   const facts=v.linked.flatMap(n=>n.facts).sort(ChartGraph.newest);
-  return `<div class="srcmeta">${dt(v.date)} · ${e(v.r.status||'Status unavailable')}</div><h2>${e(v.title)}</h2>${src(v,line(e(v.who),e(v.reason),icon('link',16)),'byline')}
+  return `<div class="srcmeta">${stamp(v)} · ${e(v.r.status||'Status unavailable')}</div><h2>${e(v.title)}</h2>${src(v,line(e(v.who),e(v.reason),icon('link',16)),'byline')}
    <p>${src(v,'View original encounter')} </p>
    <h3>Linked documents</h3>${docs.map(n=>doc(n)).join('')||empty('No linked documents yet.')}
    <h3>Entries from this encounter</h3>${facts.map(f=>fact(f)).join('')||empty('No linked entries yet.')}`;

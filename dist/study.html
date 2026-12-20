@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>How the evidence was found · Clearleaf</title>
+<link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="study.css">
+<script defer src="study-data.js"></script>
+<script defer src="study.js"></script>
+</head>
+<body>
+<header class="top"><nav class="wrap"><a class="brand" href="./"><img src="leaf.svg" width="34" height="34" alt="">Clearleaf</a>
+<span class="section">Retrieval study</span><a class="return" href="./">← Back to app</a></nav></header>
+<main class="wrap">
+<div class="intro"><div class="eyebrow">12 synthetic charts · Same 20 candidates per question</div>
+<h1>How the evidence was found</h1>
+<p>Did reranking bring the requested cholesterol result closer to the top? Did it bring the rest of the panel with it?</p></div>
+<div class="study-grid">
+<section class="box">
+<h2>Position of the requested result</h2>
+<p>Keyword + BGE search with chart links → MiniLM reranking</p>
+<div class="chart-ranks" id="ranks"></div>
+<div class="legend" id="legend"></div>
+</section>
+<section class="box">
+<h2>Relevant sources in the first five</h2>
+<p>Each question needs four measurements and one report.</p>
+<div class="bars" id="bars"></div>
+<p id="finding" aria-live="polite"></p>
+<button type="button" id="all">Show all charts</button>
+</section>
+</div>
+<section class="notes"><h2>What counts as a match?</h2>
+<p>Each question specifies a total cholesterol result and a date. Clearleaf compares the first five retrieved sources against the four observations and one report recorded in that panel. The last row uses those same report links to assemble the preview. It measures whether Clearleaf followed the references correctly. It cannot tell us whether a generated answer was correct.</p>
+<p>These are saved results from the local patient pipeline. No connected patient or live record is used here. <a href="https://github.com/jhffmn82/clearleaf/blob/main/PANEL-EVAL.md" target="_blank" rel="noopener noreferrer">Read the method and reproduce the study</a></p></section>
+<noscript>Enable JavaScript to compare the chart rankings.</noscript>
+</main></body></html>
