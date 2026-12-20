@@ -1,6 +1,6 @@
 # Clearleaf · A patient portal with a chart-based AI assistant
 
-[Open the patient portal](https://jhffmn82.github.io/clearleaf/) · [Open the provider view](https://jhffmn82.github.io/clearleaf/provider.html) · [Recording guide](DEMO.md)
+[Open the patient portal](https://jhffmn82.github.io/clearleaf/) · [Open the provider view](https://jhffmn82.github.io/clearleaf/provider.html) · [Recording guide](DEMO.md) · [Technical review](REVIEW.md)
 
 A patient preparing for an appointment may remember calling about a symptom without remembering the date or which office answered. Clearleaf lets them ask a question across their own visits, read a short answer and follow each claim to the original record. It uses **retrieval-augmented generation (RAG)**. The app searches the chart first, then gives a language model the relevant notes and structured records to answer the question.
 
