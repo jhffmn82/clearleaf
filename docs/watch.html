@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Clearleaf · Video walkthrough</title>
+<link rel="icon" href="./leaf.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f9f8;color:#183e35;font:16px/1.6 system-ui,sans-serif}
+main{width:min(1140px,93%);margin:clamp(18px,4vh,48px) auto}
+header,footer,a{display:flex;align-items:center;gap:10px}
+header,footer{flex-wrap:wrap;justify-content:space-between}
+header a{font-size:25px;font-weight:750;letter-spacing:-1px;text-decoration:none}
+a{color:#086657;font-weight:600;text-underline-offset:3px}
+h1{font:normal clamp(25px,3.5vw,38px)/1.2 Georgia,serif;letter-spacing:-.035em;margin:0}
+video{width:100%;max-height:74vh;background:#132523;border-radius:12px}
+video:not([hidden]){display:block}
+section{margin:22px auto 16px}
+p{border:1px solid #d3e4dd;background:white;padding:26px;border-radius:14px}
+[hidden]{display:none}
+footer{font-size:15px}
+small{display:block;margin-top:18px;color:#4c665e}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="./portal.html"><img src="./leaf.svg" width="34" height="34" alt="">Clearleaf</a>
+    <h1>Video walkthrough</h1>
+  </header>
+  <section>
+    <p id="status" role="status">Open the complete link from the email in a browser with JavaScript enabled.</p>
+    <video hidden controls playsinline preload="metadata" aria-label="Clearleaf portal walkthrough with narration and captions"></video>
+  </section>
+  <footer>
+    <a href="./portal.html">Open Clearleaf</a>
+    <a id="save" hidden download="Clearleaf-Live-Portal.mp4">Download MP4</a>
+  </footer>
+  <small>Anyone with the complete link can view this recording. Please keep it private.</small>
+</main>
+<script src="./watch.js"></script>
+</body>
+</html>
