@@ -133,7 +133,8 @@ function createProviderServer({
         if (!res.destroyed) json(200,result);
         return;
       }
-      const asset = req.url === '/' ? '/provider.html' : req.url;
+      const pathname = req.url.split('?')[0];
+      const asset = pathname === '/' ? '/provider.html' : pathname;
       check(assets.has(asset),404);
       check(req.method === 'GET' || req.method === 'HEAD',405);
       let data = await fs.promises.readFile(path.join(__dirname,'dist',asset));

@@ -75,7 +75,7 @@
   let demo, runtime;
   async function loadDemo() {
     await Promise.all(['histories','patient-scope','extra-fhir','source-body','measurements','wiki-search',
-      'wiki-vectors','reranker','note-graph','note-rag','answers'].map(name => import('./'+name+'.js')));
+      'wiki-vectors','reranker','note-graph','note-rag','answers'].map(name => import('./'+name+'.js?v=f61bdfe')));
     return createDemo(ClearleafHistories,async (question,rows,signal) => {
       // ONNX Runtime is shipped as a classic script. Both models load their
       // weights from this site only when someone searches these examples.

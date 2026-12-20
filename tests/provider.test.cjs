@@ -61,7 +61,7 @@ test('provider is loopback only, rejects SMART credentials and exposes only its 
     const html = await page.text();
     assert.match(html,/<body data-local>/);
     for (const pattern of [/Provider view/,/Find evidence/,/Ask an AI Agent/,/in-house LLM/,/no-training agreement/,/structured records/]) assert.match(html,pattern);
-    for (const url of ['/provider.js','/provider.css','/style.css','/leaf.svg','/landscape.svg','/vendor/manrope.woff2']) {
+    for (const url of ['/provider.js','/provider.js?v=f61bdfe','/provider.css','/style.css','/leaf.svg','/landscape.svg','/vendor/manrope.woff2']) {
       const file = await get(url);
       assert.equal(file.status,200);
       await file.arrayBuffer();

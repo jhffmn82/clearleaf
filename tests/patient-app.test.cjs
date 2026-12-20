@@ -5,7 +5,7 @@ const {readFileSync}=require('node:fs');
 const {runInContext,createContext}=require('node:vm');
 
 const read=name=>readFileSync(require.resolve('../dist/'+name),'utf8');
-const scripts=[...read('index.html').matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]);
+const scripts=[...read('index.html').matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
 const base='https://demo.invalid/clearleaf/';
 const callback=base+'?code=sample-code&state=tab-state';
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
