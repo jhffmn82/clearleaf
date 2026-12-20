@@ -25,6 +25,13 @@
   const headache={resourceType:'Condition',id:'cldemo-headache',code:{text:'Recurring headaches'},subject:{reference:'Patient/'+patient.patient.id},onsetDateTime:'2025-05-07'};
   for(const v of patient.resources.filter(x=>x.resourceType==='Encounter'))v.diagnosis=[{condition:{reference:'Condition/'+headache.id}}];
   patient.resources.push(headache);
+  // Orders are separate from the patient's later reports of use or non-use.
+  for(const [date,drug] of [['2025-05-07','Propranolol'],['2025-06-14','Topiramate']]){
+    patient.resources.push({resourceType:'MedicationRequest',id:'cldemo-rx-'+date,
+      subject:{reference:'Patient/'+patient.patient.id},encounter:{reference:'Encounter/cldemo-treatment-'+date},
+      authoredOn:date,status:'unknown',intent:'order',medicationCodeableConcept:{text:drug},
+      reasonCode:[{text:'Recurring headaches'}]});
+  }
   const infection=history('incision','Devon Park',[
     ['2026-01-04','Preoperative exam','A small abrasion on the left shin was draining clear fluid. The skin over the right knee was intact.'],
     ['2026-01-06','Operative report','Right knee arthroscopy was performed. The incision was dry at discharge.'],

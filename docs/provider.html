@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Provider view · Clearleaf</title>
+  <link rel="icon" href="./leaf.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./provider.css">
+  <script defer src="./provider.js"></script>
+</head>
+<body>
+  <main>
+    <div class="provider-top">
+      <div class="brand"><i class="leaf"></i>Clearleaf</div>
+      <small><a id="home" href="./">Patient portal</a> <span id="mode">· Fictional patients</span></small>
+    </div>
+    <div class="hero">
+      <div class="identity">
+        <div class="eyebrow">Provider view</div>
+        <h1 id="scope">All patients</h1>
+        <div class="bio" id="scope-info">Search clinical notes and structured records across the patient list.</div>
+        <button id="all" class="inline" hidden>← All patients</button>
+      </div>
+    </div>
+    <form id="query" role="search" aria-label="Clinical records" autocomplete="off">
+      <input id="question" type="search" aria-label="Question about the selected records" placeholder="What would you like to know about these records?" maxlength="4096" required>
+      <button class="outline" id="find">Find evidence</button>
+      <button class="primary" id="ask" disabled>Ask an AI Agent</button>
+      <button class="outline" id="cancel" type="button" hidden>Cancel</button>
+    </form>
+    <p class="privacy">Search runs on this computer. Asking the agent sends only your question and the retrieved fictional notes and record fields to OpenRouter. A hospital deployment would require an approved in-house LLM with a no-training agreement.</p>
+    <p id="key" hidden>No saved OpenRouter key is available. You can still find and read evidence locally.</p>
+    <p id="status" role="status"></p>
+    <section id="results" class="card" aria-label="Results" hidden></section>
+    <section class="card">
+      <div class="provider-row">
+        <h2 id="list-title">Patients</h2>
+        <form id="filter" role="search" aria-label="Patient list" autocomplete="off">
+          <input id="name" type="search" aria-label="Patient name" placeholder="Filter by patient name" maxlength="200">
+          <button class="outline">Filter</button>
+        </form>
+      </div>
+      <div id="list" aria-live="polite"></div>
+      <div id="pages" class="provider-row" hidden>
+        <button class="inline" id="previous">← Previous</button>
+        <small id="range"></small>
+        <button class="inline" id="next">Next →</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="agent" aria-labelledby="agent-title">
+    <div class="inside">
+      <h2 id="agent-title">Ask an AI Agent</h2>
+      <p>The demo uses your own OpenRouter key for this question only. The question and matching fictional records go directly to OpenRouter’s free model. Keep real patient information out of the demo.</p>
+      <form id="confirm" autocomplete="off">
+        <label for="token">One-time OpenRouter key</label>
+        <input id="token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="1024">
+        <button id="dismiss" class="outline" type="button">Cancel</button>
+        <button class="primary">Ask with this key</button>
+      </form>
+    </div>
+  </dialog>
+  <dialog id="source" class="wide" aria-labelledby="source-title">
+    <div class="bar">Source record <button class="outline" id="close">Close</button></div>
+    <div class="inside">
+      <small id="byline"></small>
+      <h2 id="source-title"></h2>
+      <div id="match"></div>
+      <p id="note"></p>
+    </div>
+  </dialog>
+</body>
+</html>

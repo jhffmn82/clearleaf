@@ -23,7 +23,7 @@ async function local(t,{saved=false,now=Date.now,provider,search,realPool=false}
   const credentials={saved:()=>saved,read:async()=>saved?secret:''};
   const workers=[];
   const server=createPatientServer({
-    credentials,tempRoot,now,
+    sessionClass:require('../backend/patient.cjs').PatientSessions,credentials,tempRoot,now,
     workers(file,store){
       const worker={file,store,closed:false,close(){this.closed=true;},async search(question,pid){
         assert.match(pid,/^Patient\//);

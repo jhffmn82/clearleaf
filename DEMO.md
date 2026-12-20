@@ -1,69 +1,134 @@
-# Empowering Patients Through Knowledge Extraction and RAG
+# Clearleaf · Ten-minute recording guide
 
-**Current build.** Show SMART authorization in the [hosted portal](https://jhffmn82.github.io/clearleaf/) and open the [fictional two-note case](https://jhffmn82.github.io/clearleaf/stories.html#atlas) separately. To demonstrate the Python extraction pipeline, run `node openrouter.cjs` and use the [local workspace](THREADATLAS.md). Verify that extraction is complete before presenting generated facts. The last live extraction reached the daily free limit (HTTP 429). If the limit persists, show the original sources and say which steps remain unverified.
+[Patient portal](https://jhffmn82.github.io/clearleaf/) · [SMART code](dist/wiki-smart.js) · [Medication case](https://jhffmn82.github.io/clearleaf/stories.html#treatment) · [Surgery case](https://jhffmn82.github.io/clearleaf/stories.html#infection) · [Provider demo](https://jhffmn82.github.io/clearleaf/provider.html)
 
-## Clearleaf recording guide
+Record your own screen and microphone in OBS Studio. A camera is optional. Show the live app and SMART code and explain requirements 1 through 5. The **entire YouTube upload must be 10 minutes or less**. This script reserves the last 15 seconds for transitions. Rehearse at a comfortable pace, leave time to click and pause, and trim pauses if necessary. Review the words for accuracy and adapt them to your own experience.
 
-[Open the patient portal](https://jhffmn82.github.io/clearleaf/) · [Review the SMART code](dist/wiki-smart.js) · [Watch the rehearsal](https://jhffmn82.github.io/clearleaf/Clearleaf-feedback.mp4?v=panels) · [Read the timed captions](docs/Clearleaf-feedback.vtt)
+Before recording, open the links above in separate tabs. Increase the editor font size. Practice the SMART launch with a fictional patient who has several visits. Sign out, then start the recording on the welcome page. Keep credentials, browser history, authorization codes, callback parameters and tokens out of the recording. For an AI answer, test a one-time OpenRouter key beforehand and hide credential entry from capture. The public demo does not supply a key. Use only synthetic data.
 
-The earlier rehearsal shows [Clearleaf running locally with Qwen](README.md#reproduce-the-narrated-examples-with-a-local-model) for lab panels and cross-chart comparisons. It predates the patient histories and readmission investigation. It was recorded with OBS Studio’s Window Capture and edited for time, with a restored pointer, captions and narration generated with ElevenLabs’ Fionnait voice.
+Read the paragraphs aloud. The italic lines are screen directions. Use the alternate paragraph only if the model is unavailable.
 
-**For the credential, record your own screen and microphone in OBS Studio.** Explain the working app in your own words. Aim for 6–8 minutes. The **entire upload must be 10:00 or shorter**. A camera is optional. Show and explain requirements 1–5 in the video, including the actual SMART code. Submit an accessible YouTube link.
+## 0:00–0:50 · The patient’s question
 
-## Before recording
+*Show the patient portal. Point to the two ways to explore it.*
 
-**Before connecting, explain that the sandbox lets you choose a fictional patient to simulate sign-in. Never enter real login credentials in the demo.** In a live portal, the health system authenticates a patient or authorized proxy through their own portal account. They can access only permitted charts and cannot browse a patient directory. SMART authorization separately gives Clearleaf a scoped token and patient context for one chart. Clearleaf never receives the portal password.
+Hi, I’m Jessica Hoffman. I’m an infection prevention analyst at UnityPoint Health, and I’m excited to share my project, Clearleaf.
 
-- Follow the [local setup](README.md#local-edition). Test the [reviewer launch](README.md#reviewer-launch) in a fresh tab. Find a synthetic chart with an available note or linked lab report. Check which resources and permissions were returned. Sign out so the recording opens on the welcome page.
-- You can browse records through **All sources** and **Evidence table** without a key. The shared Google service is limited to the three authored cases. Verify that it is enabled before presenting. Connected charts use a separate key. Keep any credential entry off screen. If generation is unavailable, review the original passages without claiming a generated answer.
-- For the OpenRouter demonstration, prepare [the patient portal](http://127.0.0.1:4186/) and [the separate workspace](http://127.0.0.1:4187/) after running `node openrouter.cjs`. If you also show the optional [historical readmission investigation](README.md#readmission-review), prepare its [separate local-model workspace](http://127.0.0.1:4177/review.html) in advance with a dedicated fictional database.
-- In OBS, add a Window Capture source for the browser. If you use an editor, prepare a separate scene for the code or open the code in the browser. Select your microphone, enlarge the relevant lines and record a 15-second sample. Play it back and confirm that the type list, settings, cursor movements and narration are clear.
-- Keep browser storage, network logs, personal tabs, password prompts, API keys and callback URLs with live parameters off screen. Show the configured return address in source code or **Data & settings**.
+Imagine you’re seeing a specialist. They ask which headache medicines you’ve tried. You remember one prescription, maybe two, and a phone call about side effects. Where would you look for those details?
 
-## Suggested sequence
+A SQL query can list medication orders. It’s harder to find out why someone stopped a medicine when the reason is buried in a phone note. I wanted patients to ask that question in their own words.
 
-These are planning times for your own recording. Use the actual dates, counts and permissions visible in your session.
+## 0:50–1:50 · Authorize one patient
 
-| Time | What to show and explain |
-|---|---|
-| 0:00–0:25 | Start with “I’m seeing a specialist. Which medicines did I actually try, and why did I stop?” Explain how follow-up notes, search and dated citations extend the starter chart. |
-| 0:25–1:05 | Explain simulated sign-in and the separate permission decision. Select **Open SMART sandbox**. In the SMART Health IT R4 sandbox, choose a fictional patient and review the requested access. Confirm the selected chart on **Overview**. |
-| 1:05–3:25 | Trace the actual SMART code with the checklist below. Return to **Data & settings** and expand **SMART configuration**. Compare requested and granted scopes where available. Review counts and status for the available note or lab resources. |
-| 3:25–4:10 | Open **All sources** and search for a term from this chart, or filter **Evidence table**. Open an original note or [trace one panel](README.md#follow-a-panel-from-question-to-source). On **Overview**, submit your own question with **Enter** or **Ask an AI Agent**. Follow a citation if available. Explain how missing records or permissions limit the answer. Sign out. |
-| 4:10–5:35 | Choose **Try the AI demo**. State that the history was written for this demonstration. Use the [patient replay](#replay-the-cases) below. Compare a prescription, phone call and pharmacy note. Follow an inline citation and expand **Sources**. Identify any missing visit or unsupported claim. |
-| 5:35–6:20 | Switch to **Infection prevention**. Open the telephone triage and later examination. Contrast what the patient reported with what staff could see. Point out the different wound site and the planned swab. Explain who makes the determination. |
-| 6:20–7:25 | In the separate local workspace, show the January readmission cohort. Explain the SQL date rule and why a chart without a note stays in the denominator. Compare two passages, record a reasoned review and check the tally. |
-| 7:25–8:00 | Close with privacy and limits. Explain where the optional model runs, which inputs can leave the device, how credentials stay out of source and why a correctly cited draft still needs checking. |
+*Select **Open SMART sandbox**. Show the fictional patient picker and the access request. Approve the grant. Keep the address bar out of the capture during the return.*
 
-## Replay the cases
+I’ll start in the SMART Health IT sandbox. Everyone I’m showing today is fictional. Picking a patient here simulates signing in.
 
-Use these cues in your own words. If the app shows an omission, conflict or validation failure, demonstrate how you check the original source. Avoid promising a particular model response.
+In an actual health system, I’d sign in with my own portal account. The health system would verify my identity and determine which records I’m allowed to see. That might include a child’s chart if I had proxy access. I wouldn’t get a directory of other patients.
 
-1. **Patient history.** Open [Preparing for a visit on Pages](https://jhffmn82.github.io/clearleaf/stories.html#treatment) or the [local case viewer](http://127.0.0.1:4176/stories.html#treatment). Enter a question in your own words about which prescribed medicines the patient took. Select **Ask an AI Agent** once. Follow the inline citations and expand **Sources**. Compare the May 29 call with the June 14 prescription and July 12 follow-up. Check the reason for stopping, the unfilled prescription and who experienced nausea. Open the timeline to inspect any omitted note.
-2. **Procedure review.** Open [Infection prevention on Pages](https://jhffmn82.github.io/clearleaf/stories.html#infection) or the [local case viewer](http://127.0.0.1:4176/stories.html#infection). Enter your own question about how the wound changed and select **Ask an AI Agent**. Compare the patient’s January 9 phone report with the nurse’s examination of the right knee the next day. Check the location of the left shin abrasion separately. Open January 13 and distinguish a planned swab from a recorded result.
-3. **Population review.** Follow the [workspace instructions](README.md#readmission-review). Select **Build cohort** with the default transportation question. Show what happens when a note mentions a ride but denies a problem. Compare that with conflicting explanations and a chart without documentation. Check the passages supporting your decision, enter a reason and choose **Save review**. “A missing note cannot tell us whether someone had transportation. Every eligible patient remains in the denominator.” If time allows, demonstrate **Find similar histories** and compare both passages.
-4. **Optional evaluation replay.** Follow the [runbook](evaluation/RUNBOOK.md) for the independent, held-out questions. Show a required quotation and its exact source version. Explain that finding the evidence and generating a supported answer are separate tests. Identify whether the run included language-model extraction.
+I also get to decide what Clearleaf can read. Here I’m approving read-only access to a single chart. Clearleaf never sees my password and can’t write anything back.
 
-## SMART code checklist
+## 1:50–2:40 · Check what came back
 
-Keep the relevant lines visible while explaining each step. The [scope table](README.md#requirement-2-fhir-data-retrieval-and-use) gives the purpose of every resource permission.
+*On **Overview**, verify the patient. Open **Data & settings**, show the coverage rows and expand **SMART configuration**.*
 
-1. **Launch and server discovery.** Show the [preset, resource types and settings](dist/wiki-smart.js#L4-L23). Clearleaf starts outside an EHR. The preset supplies the sandbox FHIR base URL, `iss`. The FHIR JavaScript client uses `{iss}/.well-known/smart-configuration` to discover authorization and token endpoints.
-2. **Client and scopes.** Explain why the public ID `my_web_app` identifies the app but grants no access. The browser holds no client secret. An access token authorizes requests. Explain why `launch/patient` requests patient context. Point to the generated `patient/{type}.read` scopes and explain **each of the 14 resource types**, including Patient. The server can grant fewer permissions or omit the scope list.
-3. **Redirect and authorization.** Show the [redirect setting](dist/wiki-smart.js#L15-L22) and [connect()](dist/wiki-smart.js#L38-L51). The browser returns to `https://jhffmn82.github.io/clearleaf/` on Pages, `http://127.0.0.1:4186/` with the OpenRouter launcher or `http://127.0.0.1:4176/` with the standalone patient server. The registered return address must match so the code reaches the intended client. Explain random state for this tab and how `FHIR.oauth2.authorize()` redirects to the sandbox authorization server with a PKCE challenge.
-4. **Return and exchange.** Show [authorizedClient()](dist/wiki-smart.js#L53-L73). After approval the browser returns with a temporary code and state. Explain the state check and how `FHIR.oauth2.ready()` exchanges the code and matching PKCE verifier for an access token or resumes this tab’s session. Point out server, token and expiry checks.
-5. **Patient context and reads.** Show [complete()](dist/wiki-smart.js#L145-L176) and [search()](dist/wiki-smart.js#L109-L143). Follow the returned patient context to `client.patient.id`, `client.patient.read()` and `client.request()` for `Observation?patient={id}&_count=100`. Explain how the SDK sends the bearer token, how Clearleaf [checks ownership and next-page links](dist/wiki-smart.js#L75-L103) and why results can be partial.
+First I check whose record I’m looking at. Then I check which kinds of records I received and whether the requests succeeded.
 
-## Explain what the evidence proves
+An empty result and a failed request have different meanings. If I don’t see any allergies here, I can say I didn’t receive an allergy record. I can’t tell someone they have no allergies.
 
-- **Patient retrieval.** A single submission runs the ranking steps internally. ThreadAtlas combines keyword matches, BGE Small semantic similarity and chart links. Clearleaf keeps up to 20 distinct sources after checking chart ownership and record versions. Before evidence selection, a [MiniLM cross-encoder](dist/reranker.js) scores the question together with each source excerpt. Both editions run this model in the browser using ONNX Runtime without an external API. If the model is unavailable, [Clearleaf keeps the initial order](dist/ranking.js).
-- **Evidence selection.** The [selector](dist/ask-view.js) can keep another passage from the same document or a care plan linked to a diagnosis. Open the exact source wording and distinguish patient reports from clinician observations. For a panel, it checks the date and follows [the report’s explicit links](dist/graph.js#L180-L226).
-- **Earlier panel check.** In the [12-chart test](PANEL-EVAL.md), the top 20 sources contained 33 of 36 expected measurements with or without a general two-step graph search. Report links recovered all 36. The expected set came from the same references. This exercise checked retrieval on complete panels. It did not assess clinical accuracy.
-- **Research comparison.** [Linked panels](README.md#linked-panels) uses a fixed 625-chart import without reranking. Of 408 comparable charts, 216 showed opposite LDL and triglyceride changes. The app calculates the count before any optional **Summarize examples** request. Each example has two report citations. Changes alone cannot explain their cause. **Aggregate counts** reads a separate table of precomputed totals.
-- **Limitations and privacy.** An empty allergy list leaves allergy status unknown. The SDK keeps authorization state in tab session storage. Keep secrets out of source, logs and submitted materials. On the public site, submitting with a key sends the question and selected synthetic excerpts to OpenRouter and a model provider. Enabling tab extraction separately sends eligible note text. Identified records would require an approved in-house model and controlled access. The prototype offers no diagnosis, treatment advice or write-back.
+I can also compare the permissions I requested with what the server reported granting. It can grant less than I requested, and sometimes it doesn’t return that list.
 
-## Final checks and submission
+## 2:40–3:45 · Show the SMART launch code
 
-1. Confirm the [deployed app](https://jhffmn82.github.io/clearleaf/) and [repository](https://github.com/jhffmn82/clearleaf) open when signed out. Repeat the README launch steps. Make sure the repository contains the version shown in the video. The [README](README.md#requirement-6-not-applicable) marks requirement 6 inapplicable because the portal has no patient sharing workflow.
-2. Upload your OBS presentation to YouTube. Watch the entire upload in a signed-out browser. Check reviewer access, duration, readable code, clear narration and the absence of exposed credentials.
-3. Review the [HL7 credential requirements](https://confluence.hl7.org/spaces/HBC2C/pages/513541787/Week+12-13+Fall+2026+Credential+Requirements). The [HL7 Break the Code page](https://info.hl7.org/break-the-code) links to the [official submission form](https://1ag54.share.hsforms.com/2TRiVqguPQEahVtnUXiwMIw). Have the deployed app URL, repository with README and YouTube URL ready. Submit by **December 27, 2026, at 11:59 p.m. EST**.
+*Switch to [wiki-smart.js](dist/wiki-smart.js). Show the configuration, then scroll to `connect()` and `authorizedClient()`.*
+
+Here’s the sign-in code. Clearleaf launches outside the electronic health record, so this is a standalone launch.
+
+The setting called iss points to the sandbox’s FHIR server. The JavaScript client uses it to discover the authorization and token endpoints.
+
+The public client ID, my underscore web underscore app, identifies Clearleaf. It grants no access by itself. The redirect address must match the registered return address.
+
+Connect creates a random state value for this tab. The authorize call starts the redirect with a PKCE challenge. On return, I check state. The ready call exchanges the temporary code and matching verifier for an access token. I check the server and token expiration before using that connection.
+
+## 3:45–4:50 · Explain the requested permissions
+
+*Point to `scope` and the resource list. Switch briefly to the [scope table](README.md#requirement-2--fhir-retrieval-and-use) so the types and their uses are legible.*
+
+Launch slash patient asks which patient authorized the session. The remaining permissions let me read specific FHIR resources for that person.
+
+Patient identifies the person. Encounter puts visits on a timeline. Condition shows documented problems. Observation gives me measurements and units. DiagnosticReport puts results in context.
+
+Procedure tells me what was done. MedicationRequest tells me what was ordered. MedicationStatement can tell me what someone reported taking. That distinction is central to my example.
+
+AllergyIntolerance holds documented allergies and reactions. Immunization records vaccinations. CarePlan describes intended follow-up.
+
+DocumentReference can hold an attached note. ClinicalImpression can include a clinician’s assessment. Composition organizes written records into sections. All fourteen permissions are read-only.
+
+## 4:50–5:45 · Follow a patient-specific read
+
+*In the same file, show `complete()`, `search()`, `matchesPatient()` and `nextPage()`. Return to **All sources**. Open a dated record, then sign out.*
+
+Here I read the patient identified by the authorization server and verify that the returned ID matches.
+
+I search the other thirteen types by that ID. For example, I request up to a hundred observations per page. The client supplies the bearer token. I check where each page link goes and who each record belongs to.
+
+Back in the portal, I can open a dated record directly. That works without a language model. This chart is in the browser tab’s memory. Refresh replaces it, and signing out clears my session in Clearleaf.
+
+## 5:45–6:55 · Ask the patient assistant
+
+*Open **Preparing for a visit**. Show June’s timeline. Type the question below and choose **Ask an AI Agent**. Keep key entry off screen. While the search runs, point to the dated sources.*
+
+I’ve switched to a separate fictional history. It lets me demonstrate the same sequence of events regardless of which sandbox patient was available.
+
+I’ll ask, “Which headache medicines did I actually try, and why did I stop?”
+
+Here’s what happens before the assistant answers. Clearleaf searches by keyword and by meaning. Exact words help with a drug name. A small model called BGE can also match a question about cost with a sentence about a high copay. The browser computes those comparisons in memory when I ask.
+
+A second model, MiniLM, reads my question alongside the strongest match from each candidate record. That helps put the most relevant sources first. The first search can take a little longer while the models load.
+
+## 6:55–7:55 · Verify the answer
+
+*Open a numbered citation and the highlighted sentence. Expand **Sources** and use the timeline to open the May 29 and July 12 notes, including any source the draft missed.*
+
+One sentence can match, but I send the whole note once to preserve the context. For a structured record I send its readable fields. The limits are twenty sources and sixty thousand characters. I skip anything that won’t fit whole.
+
+That’s retrieval-augmented generation, or RAG. I ask the assistant to answer entirely from the selected records for this patient.
+
+*If no answer was generated, say this before continuing.*
+
+I didn’t get a usable answer. I’ll check the sources directly.
+
+*Read the original notes even if the model overlooked one.*
+
+June took propranolol for nine days and stopped because she felt lightheaded. The copay kept her from picking up topiramate. Look at the next sentence. Her sister reported nausea. An answer can cite the right note and still mix up those two people.
+
+## 7:55–8:45 · Compare what people reported and observed
+
+*Open **Infection prevention**. Keep the scope on the right knee surgery and linked visits. Open January 9, 10 and 13 from the timeline.*
+
+This example is closer to my own work. I’ve selected a right knee operation and its linked visits.
+
+On January ninth, the patient called about a wet dressing. Nobody could examine the incision over the phone. The next day, the nurse saw no visible drainage from the knee. The same note mentions moisture on the left shin. That’s a different wound.
+
+On January thirteenth, the surgeon observed a small opening and planned a swab. I don’t see the result here. I’d still have to review the record before making any determination about infection.
+
+## 8:45–9:15 · Show the separate provider demo
+
+*Open the [hosted provider demo](https://jhffmn82.github.io/clearleaf/provider.html). Search “Who reported trouble getting a ride?” with **Find evidence**. Open a source.*
+
+This provider demo searches eleven fictional histories in memory, separate from SMART. I can find evidence without a key. Mentioning a ride could mean the person had transportation. I’d check the context. Ranked matches alone can’t give me a reliable count.
+
+## 9:15–9:45 · Close with the deployment boundary
+
+*Return to **About Clearleaf** and open the privacy explanation.*
+
+For answers, OpenRouter and a provider receive my question and selected fictional records. For identified data I’d require hospital hosting, authorized access, an approved in-house model and a no-training agreement.
+
+I want patients to know what happened, where it was documented and what they still need to ask. Thank you.
+
+## Submission checklist
+
+1. Review the [HL7 credential requirements](https://confluence.hl7.org/spaces/HBC2C/pages/513541787/Week+12-13+Fall+2026+Credential+Requirements). Requirement 6 is inapplicable because Clearleaf has no patient-sharing workflow.
+2. Confirm that the [app](https://jhffmn82.github.io/clearleaf/) and [GitHub repository with README](https://github.com/jhffmn82/clearleaf) open for reviewers and show the same version you recorded. If submitting a personal fork, use its matching deployment and repository links.
+3. Upload the OBS recording to YouTube. Review the captions, audio, code readability and full runtime in a signed-out browser. Confirm that no credentials or real records appear.
+4. Use the [HL7 Break the Code page](https://info.hl7.org/break-the-code) to confirm the [submission form](https://1ag54.share.hsforms.com/2TRiVqguPQEahVtnUXiwMIw). Supply the deployed app, repository and accessible YouTube URLs. The course materials list **December 27, 2026 at 11:59 p.m. EST** as the deadline. Verify the deadline on the current form.

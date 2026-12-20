@@ -60,6 +60,13 @@ async function encode(texts) {
   return (await run(texts.map(text => model.windows(text, true)))).map(rows => rows[0]);
 }
 
+// Runtime-only document embeddings. Keep every window of long sentences.
+async function encodeSentences(texts) {
+  if (!texts.length) return [];
+  await ready();
+  return run(texts.map(text => model.windows(text)));
+}
+
 // Keep the transaction short. A record can disappear while the model runs.
 function openQueue(filename) {
   const { DatabaseSync } = require('node:sqlite');
@@ -137,7 +144,7 @@ function worker(filename) {
   poll();
 }
 
-module.exports = { encode, bucket, openQueue };
+module.exports = { encode, encodeSentences, bucket, openQueue };
 if (require.main === module) {
   if (!process.argv[2]) throw Error('Usage: node backend/embed.cjs DBFILE');
   worker(process.argv[2]);

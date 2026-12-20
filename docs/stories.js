@@ -38,10 +38,10 @@
    'Only the operation and visits linked to it are included. Those notes can mention other wounds.':
    'All visits are included, including the preoperative exam.';
   $('history').innerHTML=docs().map((n,i)=>'<button class="event" data-doc="'+i+'"><span>'+fmt(n.date)+
-   (procedure?(linked(n)?' · Linked visit':' · Outside selected visits'):'')+'</span><b>'+e(n.title)+'</b><small>'+e(n.body)+'</small></button>').join('');
+   (procedure?(linked(n)?' · Linked visit':' · Outside selected visits'):'')+'</span><b>'+e(n.title)+'</b><small>'+e(n.body).replace(/\n/g,'<br>')+'</small></button>').join('');
  }
  const fmt=day=>new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
- const docs=()=>view.chart.docs.filter(n=>n.body).sort((a,b)=>a.date.localeCompare(b.date));
+ const docs=()=>view.chart.sources.filter(n=>n.body&&(n.hasNote||n.type==='MedicationRequest'||n.type==='Observation')).sort((a,b)=>a.date.localeCompare(b.date));
  const records=()=>[item.data.patient,...item.data.resources];
  async function load(){
   const run=++seq;index?.close();view=null;invalidate();
@@ -53,17 +53,18 @@
   $('status').textContent='Loading the fictional chart…';
   checkLocal=loopback;
   $('access').hidden=checkLocal||hosted;
-  $('privacy').textContent=hosted?'Use fictional details only. Google Apps Script sends your question and selected case excerpts to OpenRouter and a free model provider.':
+  $('privacy').textContent=hosted?'Use fictional details only. Google Apps Script sends your question and selected complete fictional records to OpenRouter and a free model provider.':
    checkLocal?'Use fictional details only. Clearleaf will check for a model on this computer when you ask.':cloudNotice;
   if(item.anchor){
    $('ask').insertAdjacentHTML('afterbegin','<div id="visit-scope"><label for="scope">Which visits should I include?</label><select id="scope" aria-describedby="scope-note"><option value="linked">Right knee surgery and linked visits</option><option value="chart">Entire patient chart</option></select><p id="scope-note" class="fine"></p></div>');
    $('scope').onchange=()=>{invalidate();if(view)renderHistory()};
   }
   try{
-   // A browser-only index can show the timeline without starting inference.
-   index=new PatientIndex(false);
+   // Index only the current fictional example in tab memory.
+   index=new NoteIndex();
    const data=await index.sync(records());
    if(run!==seq)return;
+   if(!data.chart)throw Error('unprepared');
    view=data;renderHistory();
    $('status').textContent='';
    controls(false);
@@ -82,7 +83,7 @@
    $('privacy').textContent=cloudNotice;
    return;
   }
-  const local=new PatientIndex(true);
+  const local=new NoteIndex({localModel:true});
   try{
    const next=await local.sync(records());
    if(request!==task)return;
@@ -127,10 +128,8 @@
   const sources=state.evidence.map(x=>{
    const n=view.chart.nodes.get(x.source);
    if(!n||x.patient!==view.pid||n.owner!==view.pid||x.version!==n.row.current)throw Error('context');
-   if(x.id!==x.source||x.start==null)return x.id;
-   const chunk=n.chunks?.find(c=>c.start===x.start&&c.end===x.end);
-   if(!chunk||n.body.slice(x.start,x.end)!==x.text)throw Error('context');
-   return chunk.id;
+   if(x.id!==x.source||n.body!==x.text)throw Error('context');
+   return x.id;
   });
   let data;
   try{
@@ -194,7 +193,7 @@
   if(b.dataset.doc!==undefined)open(docs()[+b.dataset.doc]);
   if(b.dataset.evidence!==undefined&&found){
    const x=found.state.evidence[+b.dataset.evidence];
-   if(x)open(view.chart.nodes.get(x.source),x);
+   if(x)open(view.chart.nodes.get(x.source),found.state.targets[x.index]);
   }
  });
  $('question').oninput=invalidate;

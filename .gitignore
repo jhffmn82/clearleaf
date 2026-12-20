@@ -1,5 +1,7 @@
 # Local stores, SQLite journals, exports and temporary test runs
 /data/
+/docs/prepared/
+/dist/prepared/
 *.dpapi
 *.dpapi.tmp
 *.requested

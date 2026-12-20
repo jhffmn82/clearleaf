@@ -1,0 +1,208 @@
+// Sentence retrieval for the patient and provider views. Only the parent
+// document of a matching sentence can enter the answer context.
+(() => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  if (node) {
+    require('./wiki-search.js');
+    require('./note-graph.js');
+    require('./measurements.js');
+  }
+  const LIMIT = 20, BUDGET = 60000;
+  const check = ok => { if (!ok) throw Error('context'); };
+
+  // Scores and highlights share the same UTF-16 offsets in the original
+  // readable text. Never normalize or split that text a second time.
+  function rows(graph) {
+    check(typeof graph?.pid === 'string' && graph.pid && Array.isArray(graph.documents));
+    const seen = new Set(), result = [];
+    for (const doc of graph.documents) {
+      check(doc?.pid === graph.pid && doc.version === 0 && typeof doc.id === 'string' &&
+        doc.id && !seen.has(doc.id) && typeof doc.body === 'string' && Array.isArray(doc.sentences));
+      seen.add(doc.id);
+      let previous = 0;
+      for (const {start, end} of doc.sentences) {
+        check(Number.isInteger(start) && Number.isInteger(end) &&
+          start >= previous && end > start && end <= doc.body.length);
+        result.push({id:doc.id + '@' + start, kind:'chunk', pid:doc.pid, source:doc.id,
+          text:doc.body.slice(start, end), start, end});
+        previous = end;
+      }
+    }
+    return result;
+  }
+
+  function validScores(values, length) {
+    if (values?.length !== length) return false;
+    for (let i = 0; i < length; i++) if (!Number.isFinite(values[i])) return false;
+    return true;
+  }
+
+  // Expand the keyword query only. The BGE query, MiniLM and answer model
+  // all use the patient's own words. Dates come from the source metadata.
+  function intent(question) {
+    const pressure = /\b(?:blood pressure|bp|systolic|diastolic)\b/i;
+    const glucose = /\b(?:blood sugar|glucose)\b/i;
+    const allergy = /\ballerg(?:y|ies|ic|ens?)\b/i;
+    const medicine = /\b(?:meds?|medications?|medicines?|prescriptions?|prescribed|drugs?|pills?)\b/i;
+    const tests = globalThis.Measurements?.identities(question) || [];
+    const terms = [question.replace(/\bblood (pressure|sugar)\b/gi, '$1'), ...tests];
+    const targets = [];
+    if (tests.length) {
+      targets.push(doc => doc.kind === 'Observation' &&
+        Measurements.identities(doc.title).some(name => tests.includes(name)));
+      if (tests.includes('Hemoglobin A1c')) terms.push('A1c HbA1c');
+    }
+    for (const [pattern,words] of [[pressure,'pressure systolic diastolic'],[glucose,'glucose']]) {
+      if (!pattern.test(question)) continue;
+      terms.push(words);
+      targets.push(doc => doc.kind === 'Observation' && pattern.test(doc.semanticText || doc.title));
+    }
+    if (allergy.test(question)) {
+      terms.push('allergy allergies allergic');
+      targets.push(doc => doc.id.startsWith('AllergyIntolerance/'));
+    }
+    if (medicine.test(question)) {
+      terms.push('medication prescription prescribed');
+      if (/\b(?:try|tried|take|taken|taking|took|start|stop|stopped|quit|discontinue)\b/i.test(question))
+        terms.push('took taking stopped discontinued picked');
+      if (/\b(?:latest|most recent|last|newest|prescribed|prescriptions?)\b/i.test(question))
+        targets.push(doc => doc.id.startsWith('MedicationRequest/'));
+    }
+    return {
+      terms:terms.join(' ').replace(/\b(a|an|the|my|me|i|it|and|or|in|to|of|at|on|for|from|with|that|this|what|how|which|who|where|when|why|is|are|was|were|did|do|does|has|have|had|please|show|tell|chart|patient|latest|most|recent|last|documented|recorded|records?|notes?|describe|status)\b/gi, ' '),
+      period:globalThis.Measurements?.period(question) || '',
+      latest:/\b(?:latest|most recent|last|newest)\b/i.test(question),
+      target:doc => doc.structured && targets.some(matches => matches(doc))
+    };
+  }
+
+  // Keep both halves of a mixed question in contention for the reranker,
+  // e.g. symptoms described in notes and a medication order. Each source
+  // still needs its own matching term. Pure recency queries stay date-first.
+  function shortlist(ranked, query) {
+    const available = ranked.filter(r => r.doc.body.length <= BUDGET);
+    if (query.latest || available.length <= LIMIT) return available.slice(0, LIMIT);
+    const selected = new Set(available.slice(0, LIMIT - 4));
+    for (const group of [r => r.target, r => r.doc.hasNote || !r.doc.structured]) {
+      const hits = available.filter(r => group(r) && r.hits.some(h => h.keyword));
+      for (const hit of hits.slice(0,2)) selected.add(hit);
+    }
+    for (const hit of available) {
+      if (selected.size >= LIMIT) break;
+      selected.add(hit);
+    }
+    return available.filter(hit => selected.has(hit));
+  }
+
+  // Reciprocal rank fusion uses independent sentence ranks. Cap each
+  // input by distinct parents so a long note cannot fill all the slots.
+  function fuse(records, query, vectors) {
+    const candidates = new Map();
+    // Only an explicit recency request takes precedence over relevance.
+    // Otherwise a category like "prescriptions" can crowd out notes about
+    // the symptoms and follow-up a mixed question also asks about.
+    const priority = query.latest
+      ? (a,b) => Number(b.target) - Number(a.target) ||
+        (a.target ? (b.doc.date || '').localeCompare(a.doc.date || '') : 0)
+      : () => 0;
+    function collect(ordered, route) {
+      const parents = new Set();
+      let rank = 0;
+      for (const row of ordered) {
+        parents.add(row.doc);
+        if (parents.size > LIMIT * 2) break;
+        if (!candidates.has(row.doc)) candidates.set(row.doc, []);
+        if (!row.rank) candidates.get(row.doc).push(row);
+        row[route] = true;
+        row.rank += 1 / (60 + ++rank);
+      }
+    }
+    const keywords = WikiSearch.keyword(query.terms, records);
+    collect(query.latest ? keywords.sort(priority) : keywords, 'keyword');
+    if (vectors) collect(records.filter(r => r.cosine >= 0.30)
+      .sort((a,b) => priority(a,b) || b.cosine - a.cosine), 'semantic');
+
+    const ranked = [];
+    for (const [doc,hits] of candidates) {
+      hits.sort((a,b) => b.rank - a.rank || b.cosine - a.cosine);
+      ranked.push({doc, best:hits[0], hits:hits.slice(0,3), target:hits[0].target});
+    }
+    return {ranked:ranked.sort((a,b) => priority(a,b) || b.best.rank - a.best.rank), priority};
+  }
+
+  async function retrieve({question, graphs, scores, rerank, signal, anchor}) {
+    signal?.throwIfAborted();
+    check(Array.isArray(graphs) && (!anchor || graphs.length === 1));
+    const charts = new Set(), records = [];
+    const query = intent(question || '');
+    let position = 0;
+    for (const graph of graphs) {
+      check(!charts.has(graph.pid));
+      charts.add(graph.pid);
+      const allowed = anchor ? new Set(NoteGraph.scope(graph, anchor)) : null;
+      const docs = new Map();
+      for (const doc of graph.documents) {
+        if (allowed && !allowed.has(doc.id)) continue;
+        if (query.period && !doc.date?.startsWith(query.period)) continue;
+        docs.set(doc.id, doc);
+      }
+      // Preserve original score positions across procedure and date filters.
+      for (const row of rows(graph)) {
+        const index = position++, doc = docs.get(row.source);
+        if (!doc || !row.text.trim()) continue;
+        row.doc = doc;
+        row.cosine = scores?.[index] ?? 0;
+        row.rank = 0;
+        row.target = !!query.target(doc);
+        records.push(row);
+      }
+    }
+    const evidence = [];
+    let reranked = false, omitted = 0;
+    if (!question?.trim() || !records.length) return {evidence, reranked, omitted};
+
+    const {ranked, priority} = fuse(records, query, validScores(scores, position));
+    const seeds = shortlist(ranked, query);
+    omitted = ranked.length - seeds.length;
+    // Snapshot just the selected source strings before the asynchronous model call.
+    for (const seed of seeds) seed.doc = {...seed.doc};
+    if (seeds.length && rerank) {
+      try {
+        const passages = seeds.map(({doc,best}) =>
+          [[doc.date,doc.kind,doc.title].filter(Boolean).join(' · '),best.text].filter(Boolean).join('\n'));
+        const logits = await rerank(question, passages, signal);
+        signal?.throwIfAborted();
+        if (validScores(logits, seeds.length)) {
+          seeds.forEach((doc,i) => { doc.logit = logits[i]; });
+          seeds.sort((a,b) => priority(a,b) || b.logit - a.logit);
+          reranked = true;
+        }
+      } catch (error) {
+        signal?.throwIfAborted();
+        if (error?.name === 'AbortError') throw error;
+        // The initial ordering remains usable when MiniLM is unavailable.
+      }
+    }
+    const aliases = new Map();
+    let remaining = BUDGET;
+    for (const {doc, best, hits, logit} of seeds) {
+      // MiniLM scores are logits. Keep weak and conflicting evidence, but
+      // leave out very low-scoring semantic guesses unrelated to the question.
+      if (!best.keyword && !best.target && reranked && logit < -10.5) continue;
+      if (doc.body.length > remaining) { omitted++; continue; }
+      remaining -= doc.body.length;
+      if (!aliases.has(doc.pid)) aliases.set(doc.pid, 'P' + (aliases.size + 1));
+      const matches = hits.filter(h => h === best || h.keyword || h.cosine >= best.cosine - 0.04)
+        .map(({start,end}) => ({start,end}));
+      const via = best.keyword ? best.semantic ? 'Keyword + semantic' : 'Keyword' : 'Semantic';
+      evidence.push({alias:aliases.get(doc.pid), patient:doc.pid, source:doc.id, id:doc.id,
+        version:doc.version, date:doc.date, kind:doc.kind, title:doc.title, text:doc.body,
+        structured:!!doc.structured, start:best.start, end:best.end, matches, via});
+    }
+    return {evidence, reranked, omitted};
+  }
+
+  globalThis.NoteRAG = Object.freeze({rows, retrieve});
+  if (node) module.exports = globalThis.NoteRAG;
+})();

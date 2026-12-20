@@ -4,7 +4,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const histories=require('../dist/histories.js');
-for(const name of ['wiki-text','ledger','source-body','measurements','graph','answers','patient-scope'])
+for(const name of ['wiki-text','ledger','source-body','measurements','graph','answers','patient-scope','note-graph'])
   require('../dist/'+name+'.js');
 
 function fixtures(){
@@ -13,24 +13,11 @@ function fixtures(){
     atlas:histories.atlas,treatment:histories.patient,infection:histories.infection
   })){
     const records=[history.patient,...history.resources];
-    const pid=PatientScope.validate(records);
-    const {rows,ignored,rejected}=Ledger.ingest([],records);
-    if(ignored||rejected||rows.length!==records.length)throw Error('Invalid fictional chart');
-    const chart=ChartGraph.build(rows,pid);
+    const index=NoteGraph.build(records,{structured:true});
     const sources=cases[id]={};
-    for(const n of chart.nodes.values()){
-      if(n.owner!==pid||n.type==='Patient'||n.inactive||n.r.status==='cancelled')continue;
-      const add=(key,date,text)=>{
-        if(!key||!text||Object.hasOwn(sources,key))throw Error('Invalid source '+key);
-        sources[key]={date,kind:n.kind,text};
-      };
-      if(n.type==='Encounter'){
-        add(n.key,n.date,[n.title,n.reason,n.who,n.state].filter(Boolean).join(' · '));
-      }
-      for(const chunk of n.chunks||[])add(chunk.id,n.date,n.body.slice(chunk.start,chunk.end));
-      for(const fact of n.facts||[]){
-        if(!fact.ai&&fact.start==null)add(fact.id,fact.date,fact.text);
-      }
+    for(const {id:key,date,kind,body:text} of index.documents){
+      if(!text||Object.hasOwn(sources,key))throw Error('Invalid fictional record');
+      sources[key]={date,kind,text};
     }
   }
   return cases;

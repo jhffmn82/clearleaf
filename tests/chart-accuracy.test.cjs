@@ -27,7 +27,8 @@ test('same-day sorting uses instants and keeps the source day in the index',()=>
     assert.equal(g.facts[0].date,'2026-06-11');
     assert.equal(g.facts[0].timestamp,evening.effectiveDateTime);
     const summary=render(g,'overview');
-    assert.match(summary,/134 mg\/dL on Jun 11, 2026 · 19:45 UTC.*139 mg\/dL on Jun 11, 2026 · 07:15 UTC/);
+    assert.doesNotMatch(summary,/Your health summary|Patient abstract|The chart lists/);
+    assert.match(Views.trendCard(g.trends[0]),/Jun 11, 2026 · 07:15 UTC · 139 mg\/dL[\s\S]*Jun 11, 2026 · 19:45 UTC · 134 mg\/dL/);
     assert.match(Views.evidence(g.facts[0].source,0),/19:45 UTC/);
     const chart=Views.trendCard(g.trends[0]);
     const endpoints=chart.match(/<div class="endpoints">(.+?)<\/div>/)[1];
@@ -40,7 +41,7 @@ test('same-day sorting uses instants and keeps the source day in the index',()=>
   assert.deepEqual(oneDay.trends[0].points.map(p=>p.value),[145,134,139]);
   assert.match(Views.trendCard(oneDay.trends[0]),/14:46 UTC-05:00/);
   const uncertain=build(older,evening,lab('unknown','2026-06-11',121));
-  assert.match(render(uncertain,'overview'),/order is unknown/);
+  assert.match(Views.trendCard(uncertain.trends[0]),/order is unknown/);
   assert.doesNotMatch(Views.trendCard(uncertain.trends[0]),/<polyline/);
 });
 
@@ -48,8 +49,10 @@ test('planned encounters remain separate from completed visits in the chart and 
   const g=build(visit('review','2025-04-14','finished'),visit('future','2027-01-04','planned'),
     visit('cancelled','2028-01-08','cancelled'),visit('prior','2024-01-01','finished'));
   const html=render(g,'overview');
-  assert.match(html,/last completed visit was .*Visit review on Apr 14, 2025/);
-  assert.match(html,/planned visit is listed for .*Visit future on Jan 4, 2027/);
+  const recent=html.split('Recent completed visits').at(-1).split('</section>')[0];
+  assert.match(recent,/Apr 14[\s\S]*2025[\s\S]*Visit review/);
+  assert.doesNotMatch(recent,/Visit future|Visit cancelled/);
+  assert.match(render(g,'encounters'),/Jan 4[\s\S]*2027[\s\S]*Visit future[\s\S]*planned/);
   const index=g.records.find(x=>x.kind==='abstract');
   assert.match(index.text,/finished · Visit review.*planned · Visit future/);
   assert.doesNotMatch(index.text,/Visit cancelled/);

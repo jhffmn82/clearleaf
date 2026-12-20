@@ -6,7 +6,7 @@ const previous=globalThis.WikiVectors;
 globalThis.WikiVectors={score:async()=>null,clear(){}};
 test.after(()=>{if(previous)globalThis.WikiVectors=previous;else delete globalThis.WikiVectors;});
 for(const name of ['wiki-text','ledger','source-body','measurements','graph','wiki-search','icons','views',
-  'answers','ask-view','patient-scope','patient-index'])require('../dist/'+name+'.js');
+  'answers','ask-view','patient-scope','source-only','note-rag','runtime-notes'])require('../dist/'+name+'.js');
 const ClearleafHistories=require('../dist/histories.js');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const event=target=>({target,preventDefault(){}});
@@ -27,8 +27,8 @@ async function story(hash,{config,error,url=pages,deployment='',reply,online=tru
     el.scope={value:'linked'};el['scope-note']=node();
     el['visit-scope']={remove(){delete el.scope;delete el['scope-note'];delete el['visit-scope'];}};
   };
-  class Index extends PatientIndex{
-    constructor(local){super(false);this.loopback=local;localModes.push(local);}
+  class Index extends NoteIndex{
+    constructor(opts={}){super(opts);this.loopback=!!opts.localModel;localModes.push(this.loopback);}
     async sync(records){return {...await super.sync(records),localModel:this.loopback};}
     async search(...args){searches.push(args[3]);return super.search(...args);}
     async answer(question,state,key,signal){
@@ -40,7 +40,7 @@ async function story(hash,{config,error,url=pages,deployment='',reply,online=tru
   }
   const location=new URL(config?'http://127.0.0.1:4186/stories.html':url);
   location.hash=hash;
-  const context={Views,ChartGraph,ClearleafHistories,PatientIndex:Index,AbortController,AbortSignal,location,
+  const context={Views,ChartGraph,ClearleafHistories,NoteIndex:Index,AbortController,AbortSignal,location,
     ClearleafDemoEndpoint:deployment,WikiAnswers,navigator:{onLine:online},
     fetch:async (url,options)=>{
       requests.push(url);calls.push(options);
@@ -61,7 +61,7 @@ test('only one question action is shown beside a private one-time key and a tran
   const form=html.match(/<form id="ask"[\s\S]*?<\/form>/)[0];
   assert.equal(form.match(/<button/g).length,1);
   assert.match(form,/Ask an AI Agent/);
-  assert.match(form,/question and relevant excerpts go to OpenRouter/);
+  assert.match(form,/question and matched records, including complete notes, go to OpenRouter/);
   assert.match(form,/<details id="access" hidden>.*One-time OpenRouter key/);
   assert.match(form,/type="password" id="key" autocomplete="off"/);
   assert.doesNotMatch(form,/Find evidence|Try another|Generate answer/);
@@ -232,7 +232,7 @@ test('hosted mode posts only the currently selected case and linked evidence',as
   await search();
   const linked=JSON.parse(calls[0].body);
   assert.equal(linked.caseId,'infection');
-  assert.ok(linked.sources.includes('Procedure/cldemo-op#0'));
+  assert.ok(linked.sources.includes('Procedure/cldemo-op'));
   assert.ok(!linked.sources.some(id=>id.includes('2026-01-04')));
   el.scope.value='chart';el.scope.onchange();
   el.question.value='What did the preoperative exam say about the left shin and right knee?';

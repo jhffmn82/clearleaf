@@ -27,7 +27,7 @@ const src=(x,label='',cl='inline')=>button('source',label||e(x.text||x.title),cl
 const empty=(text)=>`<div class="empty">${icon('folder',26)}<span>${text}</span></div>`;
 const status=n=>n.inactive?'Excluded from facts':n.pending?'Awaiting patient':n.visits.length?n.visits.map(x=>x.title).join(' / '):n.requested.length?'Encounter unresolved':n.owner?'Patient only':'Unassigned';
 const line=(...parts)=>parts.filter(Boolean).join(' <span class="sep">·</span> ');
-const documentNode=n=>n.body||['Note','DocumentReference','DiagnosticReport','ClinicalImpression','Composition'].includes(n.type);
+const documentNode=n=>n.runtime?n.hasNote:n.body||['Note','DocumentReference','DiagnosticReport','ClinicalImpression','Composition'].includes(n.type);
 const fileIcon=n=> n.type==='DiagnosticReport'?'<i class="square blue">'+icon('flask')+'</i>':
   n.type==='Encounter'?'<i class="square">'+icon('calendar')+'</i>':'<i class="square violet">'+icon('file')+'</i>';
 function doc(n,compact=false) {
@@ -112,7 +112,7 @@ function side(s,g) {
         <span class="stretch"><small>My chart</small><strong>${e(name(p))}</strong></span>
       </div>
       ${nav('overview')}${nav('encounters',g.visits.length)}${nav('documents',g.docs.length)}${nav('sources',g.sources.length)}
-      ${whole('table','grid','Evidence table')}
+      ${g.runtime?'':whole('table','grid','Evidence table')}
       <h4>${g.atlas?.size?'Chart entries':'Categories'}</h4>${Object.keys(categories).map(k=>nav(k,g.buckets[k].length)).join('')}
     </nav>
     <div class="sidefoot">${whole('about','info','About')}
@@ -165,32 +165,17 @@ function hero(g){
   return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${e(n.title)}</h1><span class="bio">${line(p.birthDate?'Born '+dt(p.birthDate):'Birth date unavailable',e(gender), 'ID '+e(p.id))}</span>`,'identity')}</section>`;
 }
 function abstract(g){
-  const a=g.records.find(r=>r.kind==='abstract'&&!r.atlas);
-  let i=0;
-  const cite=(x,label)=>src(x,`${e(label)}<sup>${++i}</sup>`,'cite');
-  const conditions=a.items.filter(x=>x.start==null&&x.source?.type==='Condition');
-  const note=a.items.find(x=>x.start!=null);
-  const {completed,planned}=ChartGraph.visitSummary(g.visits);
-  const list=items=>items.length<2?items.join(''):items.slice(0,-1).join(', ')+' and '+items.at(-1);
-  const chunks=[];
-  if(conditions.length)chunks.push('The chart lists '+list(conditions.map(f=>cite(f,/^(active · confirmed)$/i.test(f.source.state)?f.source.title:f.text)))+'.');
-  if(completed)chunks.push((completed.date?'The last completed visit was ':'A completed visit was ')+cite(completed,completed.title+(completed.date?' on '+format(completed.date,true):''))+'.');
-  if(planned)chunks.push('A planned visit is listed for '+cite(planned,planned.title+' on '+format(planned.date,true))+'.');
-  if(note)chunks.push('A note records '+cite(note,'“'+note.text+'”'));
-  else if(g.trends.length){
-    const t=g.trends[0], [last,previous]=t.points;
-    const sameDay=last.f.date===previous.f.date;
-    const reading=p=>cite(p.f,Measurements.approximate(p.value)+' '+t.unit+' on '+(sameDay?recordedAt(p.f):format(p.f.date,true)));
-    if(sameDay&&unknownOrder(last,previous)){
-      chunks.push(e(t.title)+' has two readings, '+reading(last)+' and '+reading(previous)+'. Their order is unknown.');
-    }else chunks.push(e(t.title)+' was '+reading(last)+', compared with '+reading(previous)+'.');
-  }
-  const plan=a.items.find(f=>f.start==null&&f.source?.type==='CarePlan');
-  if(plan && plan.source.title!=='Care plan')chunks.push('The care plan lists '+cite(plan,plan.text.replace(/\.$/,''))+'.');
-  if(!chunks.length&&!g.facts.length&&g.atlas?.size)return '';
-  return `<section class="card abstract"><div class="heading"><h2>${icon('sparkle',21)}${g.atlas?.size?'Chart highlights':'Patient abstract'}</h2>${button('about',icon('info',17),'mini','','aria-label="How the abstract works"')}</div>
-  ${chunks.length?`<p>${chunks.join(' ')}</p>`:g.facts.length?`<p>Latest entry — ${cite(g.facts[0],g.facts[0].text)}</p>`:empty('Too little source data to summarize.')}
-  <div class="hint">${icon('link',15)} Select a citation to see the highlighted evidence.</div></section>`;
+  const summary=g.summary;
+  if(!summary?.claims?.length)return '';
+  const refs=new Map();
+  const citation=i=>{
+    if(!refs.has(i))refs.set(i,refs.size+1);
+    const number=refs.get(i);
+    return button('summary-source','<sup>'+number+'</sup>','cite',String(i-1),'aria-label="Read source '+number+'"');
+  };
+  const prose=summary.claims.map(c=>e(c.text)+c.sources.map(citation).join('')).join(' ');
+  return `<section class="card abstract"><div class="heading"><h2>${icon('sparkle',21)}Your health summary</h2>${button('about',icon('info',17),'mini','','aria-label="How your summary was prepared"')}</div>
+    <p>${prose}</p><div class="hint">${icon('link',15)} Select a number to read the original entry.</div></section>`;
 }
 function encounter(v,brief=false){
   const docs=v.linked.filter(documentNode);
@@ -289,7 +274,7 @@ function sourceHighlights(g){
     }).join('')}</div></section>`;
 }
 function overview(g,s){
-  return hero(g)+`<div class="patient-search">${searchTools(s,false,true)}</div>${s.smart&&s.query?'<div id="matches" aria-live="polite"></div>':''}<div class="columns"><div>${abstract(g)}${atlasRows(g.records.filter(r=>r.atlas),true)}${sourceHighlights(g)}${timeline(g,s,true)}</div><div>${mapCard(g)}
+  return hero(g)+`<div class="patient-search">${searchTools(s,false,true)}</div>${s.smart&&s.query?'<div id="matches" aria-live="polite"></div>':''}<div class="columns"><div>${g.runtime?'':abstract(g)+atlasRows(g.records.filter(r=>r.atlas),true)}${sourceHighlights(g)}${timeline(g,s,true)}</div><div>${g.runtime?'':mapCard(g)}
   <section class="card"><div class="heading"><h2>Recent documents</h2>${actionLink('documents','View all')}</div>
   ${g.docs.length?g.docs.slice(0,4).map(n=>doc(n,true)).join(''):empty('No documents available.')}</section></div></div>`;
 }
@@ -351,7 +336,7 @@ function sourceResults(s,g){
   const records=g.sources.filter(n=>{
     if(kind==='requests'?!requestType(n.type):kind&&kind!==n.type)return false;
     if(!terms.length)return true;
-    const text=fold([n.key,n.kind,n.title,n.state,n.date,n.reason,n.who,...n.facts.map(f=>f.text)].join(' '));
+    const text=fold([n.key,n.kind,n.title,n.state,n.date,n.reason,n.who,n.runtime?n.body:"",...n.facts.map(f=>f.text)].join(' '));
     return terms.every(term=>text.includes(term));
   });
   if(grouped)records.sort((a,b)=>a.kind.localeCompare(b.kind)||ChartGraph.newest(a,b));
@@ -405,6 +390,10 @@ function article(s,g) {
   if(id==='overview')return overview(g,s);
   if(id==='sources')return sources(s,g);
   const intro={encounters:'Follow the visits in sequence. Select an encounter for its records and original sources.',documents:'Open a note or report to review the original text, extraction status and any linked results.',library:'These records are outside all patient charts. Search here or open a record to review its links.',all:'Structured entries and extracted mentions. Check whose history is described and whether the source records a denial, plan or uncertainty.'};
+  if(g.runtime){
+    intro.documents='Open a note or report to read the original text.';
+    for(const k of Object.keys(categories))intro[k]='Select a record to see the original fields and date.';
+  }
   const start=`<div class="intro"><span class="eyebrow">${id==='library'?'Workspace':e(name(s.patient))}</span><h1>${titles[id]||'Facts and mentions'}</h1><p>${intro[id]||'Includes chart entries and quoted mentions. AI labels can be wrong. Check the source for context, date and status.'}</p></div>`;
   if(id==='encounters')return start+timeline(g,s,false);
   const list=id==='documents'?g.docs:id==='library'?g.sources:g.buckets[id]||g.facts;
@@ -562,6 +551,19 @@ function passageLabel(path){
   return 'Source passage';
 }
 function evidence(n,entry,vi,span,smart=false) {
+  if(n.runtime){
+    const match=span&&span.source===n.key&&span.patient===n.owner&&span.version===0&&
+      Number.isInteger(span.start)&&Number.isInteger(span.end)&&span.start>=0&&span.end>span.start&&
+      span.end<=n.body.length&&span.text===n.body.slice(span.start,span.end);
+    const text=match?e(n.body.slice(0,span.start))+'<mark>'+e(span.text)+'</mark>'+e(n.body.slice(span.end)):e(n.body);
+    const detail=readableFields(n.r,n,null,false,true);
+    return `<div class="srcmeta">${tag(e(n.kind))} ${stamp(n)}</div><h2>${e(n.title)}</h2>
+      ${span&&!match?'<p class="warning">The original text has changed. Ask your question again.</p>':''}
+      ${text?'<div class="bodytext">'+text+'</div>':''}
+      ${detail&&text?'<details><summary>Record details</summary>'+detail+'</details>':detail}
+      ${n.visits.map(v=>button('visit','Open visit '+icon('arrow'),'inline',v.key)).join('')}
+      ${n.type==='Encounter'?button('visit','View linked records','inline',n.key):''}`;
+  }
   const row=n.row, index=vi??row.current;
   if(!row.versions[index])return empty('This source version is unavailable. Run the search again.');
   const r=row.versions[index].raw, d=describe(r);
@@ -620,6 +622,9 @@ function evidence(n,entry,vi,span,smart=false) {
     `;
 }
 function visitPanel(v) {
+  if(v.runtime)return `<div class="srcmeta">${stamp(v)} · ${e(v.r.status)}</div><h2>${e(v.title)}</h2>
+    <p>${src(v,'View original encounter')}</p><h3>Records from this visit</h3>
+    ${v.linked.map(n=>doc(n,true)).join('')||empty('No linked records.')}`;
   const docs=v.linked.filter(documentNode);
   const facts=v.linked.flatMap(n=>n.facts).sort(ChartGraph.newest);
   const derived=[...new Set([v,...v.linked].flatMap(n=>n.derived||[]))];
@@ -654,5 +659,5 @@ function results(s,g,scores,mode) {
     ${related.length?'<details><summary>Related passages · '+related.length+'</summary><p>These are nearby in the graph or similar in wording. They may not answer the question.</p>'+related.map(render).join('')+'</details>':''}
     ${!matches.length?empty('Try a term used in the source records.'):''}`;
 }
-globalThis.Views={main,results,sourceResults,visitPanel,evidence,network,e,format,button,tag,empty,dt,initial,doc,fact,src,trendCard,entryContent,mention,atlasLabel};
+globalThis.Views={main,readableFields,results,sourceResults,visitPanel,evidence,network,e,format,button,tag,empty,dt,initial,doc,fact,src,trendCard,entryContent,mention,atlasLabel};
 })();

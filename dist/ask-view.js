@@ -554,11 +554,12 @@
     const sourceList=rows.map((x,i)=>cite(x,entryContent(state.targets[x.index],x.kind,'['+(i+1)+'] '),'entry fact')).join('');
     return `<section class="card agent-card answerOptions"><div id="generated" aria-live="polite">
       <form id="generate">
-        ${ready?'':'<h2>Connect to OpenRouter</h2><p class="muted">Use a one-time key to send your question and the selected fictional excerpts to OpenRouter. Your key won’t be saved.</p>'}
+        ${ready?'':'<h2>Connect to OpenRouter</h2><p class="muted">Use a one-time key to send your question and the selected complete fictional records to OpenRouter. Your key won’t be saved.</p>'}
         <div class="generateLine">${ready?'':'<input required id="answer-key" type="password" aria-label="One-time OpenRouter key" placeholder="One-time OpenRouter key" autocomplete="off" spellcheck="false">'}
           <button type="submit" class="primary">${ready?'Try again':'Send question'}</button></div>
         <div class="error" role="alert"></div>
       </form></div>
+      ${state.wholeNotes&&state.omitted?'<p class="muted">Some matching records did not fit in this answer. Only complete records were included.</p>':''}
       <details><summary>Sources (${rows.length})</summary>${sourceList}</details>
     </section>`;
   }

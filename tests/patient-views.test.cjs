@@ -28,7 +28,7 @@ test('signed-out landing has one connect action and no chart data, local workspa
   one(html,/class="primary\b/g);
   assert.match(html,/Open SMART sandbox/);
   assert.match(html,/href="\.\/stories\.html"[^>]*>Try the AI demo/);
-  assert.match(html,/href="\.\/research\.html">Explore the cohort/);
+  assert.match(html,/href="\.\/provider\.html">Open provider view/);
   assert.doesNotMatch(html,/Connect my health records|How to connect|Earlier panel walkthrough/);
   assert.match(html,/data-a="info"/);
   assert.match(html,/https:\/\/github\.com\/jhffmn82\/clearleaf/);
@@ -40,22 +40,22 @@ test('signed-out landing has one connect action and no chart data, local workspa
   assert.doesNotMatch(html,/Maya|Eli Brooks|data-a="patients"|directory|Library|<video|<input|OpenRouter/i);
 });
 
-test('only automatic local extraction displays a disclosure and errors are always escaped',()=>{
+test('a saved local key displays an answer disclosure and errors are always escaped',()=>{
   for (const options of [{saved:true},{local:true},{local:false,saved:true}])
     assert.doesNotMatch(Welcome.html(options),/OpenRouter/);
   const html=Welcome.html({local:true,saved:true,error:'<img src=x onerror="bad()"> & \'danger\''});
-  assert.match(html,/automatically sends eligible synthetic note text to OpenRouter/);
+  assert.match(html,/When you ask the agent a question.*OpenRouter/);
   assert.ok(html.indexOf('OpenRouter')<html.indexOf('data-a="connect"'));
   assert.match(html,/aria-describedby="sandbox-help welcome-disclosure"/);
   assert.match(html,/role="alert">&lt;img src=x onerror=&quot;bad\(\)&quot;&gt; &amp; &#39;danger&#39;/);
   assert.doesNotMatch(html,/<img|<script/);
 });
 
-test('the patient service discloses ThreadAtlas resubmission of earlier notes before connect',()=>{
+test('a saved key never enables extraction at connection or refresh',()=>{
   const cfg={local:true,saved:true,threadatlas:true};
   const html=Welcome.html(cfg);
-  assert.match(html,/connect or refresh.*OpenRouter.*ThreadAtlas.*including earlier notes/);
-  assert.ok(html.indexOf('earlier notes')<html.indexOf('data-a="connect"'));
+  assert.match(html,/When you ask the agent a question.*OpenRouter/);
+  assert.doesNotMatch(html,/automatically sends|including earlier notes/);
   assert.doesNotMatch(Welcome.html({local:true,saved:true}),/ThreadAtlas/);
   assert.doesNotMatch(Welcome.html({...cfg,localModel:true}),/OpenRouter/);
   assert.doesNotMatch(Welcome.html(),/ThreadAtlas|OpenRouter/);

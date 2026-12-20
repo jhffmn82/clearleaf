@@ -8,16 +8,17 @@ const { Store } = require('./backend/store.cjs');
 const { pool } = require('./backend/pool.cjs');
 const { Credentials } = require('./backend/credentials.cjs');
 const { AutoExtract } = require('./backend/autostart.cjs');
-const { PatientSessions, verifyEvidence } = require('./backend/patient.cjs');
+const { verifyEvidence } = require('./backend/patient.cjs');
 const root = path.join(__dirname, 'dist');
 const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml', woff2: 'font/woff2', txt: 'text/plain', wasm: 'application/wasm', onnx: 'application/octet-stream' };
 const maxBytes = 10 * 1024 * 1024;
 const patientAssets=new Set([
+  'provider.html','provider.js','provider.css',
   'stories.html','stories.js','demo-endpoint.js','review.css','histories.js',
   'index.html','patient.js','patient-scope.js','patient.css','welcome.js','about.css',
   'style.css','leaf.svg','landscape.svg','icons.js','wiki-smart.js','wiki-text.js',
   'wiki-search.js','wiki-vectors.js','reranker.js','ranking.js','study.html','study.css','study.js','study-data.js','extra-fhir.js','ledger.js','measurements.js',
-  'source-body.js','graph.js','identity.js','answers.js','views.js','about.js',
+  'note-graph.js','note-rag.js','runtime-notes.js','source-body.js','source-only.js','graph.js','identity.js','answers.js','views.js','about.js',
   'ask-view.js','read-note.js','research.html','research.css','research.js','cohort-counts.js',
   'research-ask.js','research-panels.js','research-panel-data.js','question.js','patient-index.js','table.css'
 ]);
@@ -301,7 +302,8 @@ function createServer({ threadatlas=false, file = process.env.CLEARLEAF_DB || pa
 
 function createPatientServer(options={}){
   const credentials=options.credentials||new Credentials(path.join(__dirname,'data/openrouter.dpapi'));
-  const sessions=new PatientSessions({...options,credentials});
+  const Service=options.sessionClass||require('./backend/runtime-patient.cjs').RuntimePatient;
+  const sessions=new Service({...options,credentials});
   const server=localServer({sessions});
   server.once('close',()=>{server.cleaned=sessions.shutdown();});
   return server;
@@ -329,13 +331,13 @@ function localServer({sessions,workspace}){
           check(!req.headers['sec-fetch-site']||req.headers['sec-fetch-site']==='same-origin',403);
           return json(200,sessions.config());
         }
-        if(sessions)check(/^\/api\/patient\/(open|sync|chart|search|ask|close)$/.test(route),404);
+        if(sessions)check(/^\/api\/patient\/(notes|open|sync|chart|search|ask|close)$/.test(route),404);
         check(req.method === 'POST', 405);
         check(req.headers.origin===origin,403);
         if(sessions){
           check(!req.headers.authorization,403);
           const action=route.slice('/api/patient/'.length);
-          const body=await read(req,action==='open'||action==='sync'?64*1024*1024:128*1024);
+          const body=await read(req,action==='open'||action==='sync'?64*1024*1024:action==='notes'?2*1024*1024:128*1024);
           return json(200,await sessions.request(action,body,req.headers['x-clearleaf-session']));
         }
         if(route==='/api/ask-local-chart'||route==='/api/ask-saved-chart'){

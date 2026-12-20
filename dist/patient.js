@@ -2,12 +2,12 @@
 // different page, controller, database, port and API.
 (() => {
   'use strict';
-  const {main,e,button,evidence,visitPanel,network,empty,dt}=Views;
+  const {main,e,button,evidence,visitPanel}=Views;
   const $=q=>document.querySelector(q);
   const app=$('#app'),panel=$('#panel'),toast=$('#toast');
   const local=location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname);
-  const pages=new Set(['overview','all','sources','documents','table','encounters','about',...Object.keys(ChartGraph.categories)]);
-  let s={},index=null,stack=[],saved=false,localModel=false,threadatlas=false,request,answerState,notice,idle,poll,lastActive=0,epoch=0,searchID=0;
+  const pages=new Set(['overview','sources','documents','encounters','about',...Object.keys(ChartGraph.categories)]);
+  let s={},index=null,stack=[],saved=false,localModel=false,request,answerState,notice,idle,lastActive=0,epoch=0,searchID=0;
   const visible=()=>s.smart&&!!s.chart;
   const loading=msg=>{app.innerHTML=`<div class="loading" role="status"><i class="leaf"></i>${e(msg)}</div>`;};
   function notify(message){
@@ -17,7 +17,7 @@
   function discard(){searchID++;request?.abort();request=null;answerState=null;}
   function close(){panel.close();panel.innerHTML='';stack=[];panel.className='';}
   function clear(){
-    epoch++;clearTimeout(idle);clearTimeout(poll);clearTimeout(notice);toast.hidden=true;toast.textContent='';
+    epoch++;clearTimeout(idle);clearTimeout(notice);toast.hidden=true;toast.textContent='';
     discard();close();index?.close();index=null;s={};app.replaceChildren();
   }
   async function welcome(error=''){
@@ -26,11 +26,11 @@
       try{
         const config=await fetch('/api/patient/config',{credentials:'omit',cache:'no-store',redirect:'error'});
         if(!config.ok)throw Error();
-        const cfg=await config.json();saved=cfg.keySaved===true;localModel=cfg.localModel===true;threadatlas=cfg.threadatlas===true;
+        const cfg=await config.json();saved=cfg.keySaved===true;localModel=cfg.localModel===true;
       }catch{error='The local patient service is unavailable. Start Clearleaf and reload this page.';}
     }
     if(epoch!==id)return;
-    app.innerHTML=Welcome.html({error,local,saved,localModel,threadatlas});
+    app.innerHTML=Welcome.html({error,local,saved,localModel});
     window.scrollTo(0,0);
   }
   function leave(message=''){
@@ -62,7 +62,7 @@
   async function refresh(first=false){
     if(s.syncing)return;
     const run=++epoch;s.syncing=true;
-    clearTimeout(poll);discard();close();
+    discard();close();
     loading(first?'Reading the authorized patient and related records…':'Refreshing my chart…');
     try{
       const {patient,resources,coverage,granted}=await WikiSmart.complete();
@@ -72,60 +72,37 @@
       const list=[patient,...resources];
       if(PatientScope.validate(list)!==pid)throw Error('context');
       if(first){
-        index=new PatientIndex(local);
+        index=new NoteIndex({saved,localModel});
         s={pid,hosted:!local,patientMode:true,page:'overview',series:0,query:'',syncing:true};
         lastActive=0;
       }
       WikiVectors.clear();
-      loading('Building your chart and connecting the sources…');
+      loading('Indexing the records available in this session…');
       const result=await index.sync(list);
       if(run!==epoch)return;
       adopt(result);Object.assign(s,{coverage,granted,checked:new Date().toLocaleTimeString(),syncing:false,query:'',series:0});
-      touch();render();schedule();
+      touch();render();
       if(!first)notify('Your chart now shows the current sandbox response.');
     }catch(err){
       if(run!==epoch)return;
       leave(err.message==='context'?'The patient context could not be verified. Reconnect and choose one fictional patient.':
         err.message==='patient'?'The authorized chart could not be read. Reconnect and grant read access.':
-        err.message==='request'?'Could not build a private chart. Check the local patient service and reconnect.':
+        err.message==='request'?'Unable to read these records. Reconnect and try again.':
         'The SMART connection ended or permission was declined. Reconnect to try again.');
     }
   }
-  function schedule(){
-    clearTimeout(poll);
-    if(!visible()||!(s.active||local&&s.stats.pending))return;
-    const id=epoch;
-    poll=setTimeout(async()=>{
-      if(!visible()||epoch!==id)return;
-      if(document.hidden||s.query||panel.open||s.page==='table'||s.page==='sources'||$('#search input')?.value||document.activeElement===$('#search input'))return schedule();
-      try{
-        const result=await index.chart();
-        if(id!==epoch||s.query||panel.open)return;
-        const changed=result.stats.extractions.complete!==s.stats.extractions.complete||result.stats.extractions.failed!==s.stats.extractions.failed;
-        adopt(result);
-        if(changed&&s.page!=='about')render();else progress();
-      }catch{if(id===epoch)leave(expired);}
-      finally{if(id===epoch)schedule();}
-    },3500);
-  }
-  function progress(){
-    const area=$('#patient-progress');if(!area)return;
-    const warning=s.stats.extractions.failed?'Some notes couldn’t be processed. You can still read them.':'';
-    area.innerHTML=warning?warning+' '+button('settings','Details','inline'):'';
-  }
   function render(askNow=false){
     if(!visible())return;
-    discard();app.innerHTML=main(s,s.chart);progress();
+    discard();app.innerHTML=main(s,s.chart);
     if(s.query)search(askNow);
     else if(s.page==='about')About.render();
-    else if(s.page==='table')table();
     else if(s.page==='allergies'&&s.chart.buckets.allergies.length&&s.coverage.some(x=>x.type==='AllergyIntolerance'&&x.status!=='ok')){
       $('main .intro')?.insertAdjacentHTML('beforeend','<p class="warning">The allergy request was incomplete. Allergy status is unknown.</p>');
     }
   }
   function go(page,query='',asking=false){
     if(!visible()||!pages.has(page))return;
-    close();Object.assign(s,{page,query:query.trim()});render(asking);window.scrollTo(0,0);schedule();
+    close();Object.assign(s,{page,query:query.trim()});render(asking);window.scrollTo(0,0);
   }
   function sources(kind=''){
     Object.assign(s,{sourceKind:kind,sourceFilter:'',sourceOrder:'newest',sourcePage:0});go('sources');
@@ -135,42 +112,14 @@
     s.sourcePage=page;out.innerHTML=Views.sourceResults(s,s.chart);
     if(focus){out.focus();$('.source-browser').scrollIntoView({block:'start'});}
   }
-  function table(){
-    const g=s.chart,out=$('#patient-table');
-    const labels={fact:'Fact or mention',cell:'Narrative',chunk:'Source passage',abstract:'Abstract'};
-    out.innerHTML=`<div class="intro"><span class="eyebrow">My chart · ${g.records.length} indexed rows</span><h1>Evidence table</h1>
-      <p>These are the rows searched when you ask a question. Several rows may describe the same event. Open a reference to check the source.</p></div>
-      <section class="card"><div class="source-tools">
-      <label>Contains<input type="search" id="row-filter" placeholder="Text, date or source type" autocomplete="off"></label>
-      <label>Row type<select id="row-kind"><option value="">All rows</option>${Object.entries(labels).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
-      <label>Category<select id="row-category"><option value="">All categories</option>${Object.entries(ChartGraph.categories).map(([k,v])=>`<option value="${k}">${e(v)}</option>`).join('')}</select></label></div>
-      <div id="row-results"></div></section>`;
-    let page=0;
-    function draw(){
-      const q=$('#row-filter').value.toLowerCase().trim(),k=$('#row-kind').value,c=$('#row-category').value;
-      const records=g.records.filter(r=>(!k||k===r.kind)&&(!c||r.items.some(x=>x.category===c))&&
-        [r.text,r.source.type,r.source.date,r.source.title].join(' ').toLowerCase().includes(q));
-      const count=records.length,total=Math.ceil(count/25);
-      $('#row-results').innerHTML=`<div class="heading"><h2>${count.toLocaleString()} matching row${count===1?"":"s"}</h2>
-        <div>${page?button('previous-row','Previous','inline'):''} ${page+1<total?button('next-row','Next','inline'):''}</div></div>
-        <div class="row-scroll"><table class="my-evidence"><thead><tr><th>Date</th><th>Row type</th><th>Searchable text</th><th>Sources</th></tr></thead><tbody>${records.slice(page*25,page*25+25).map(r=>
-          `<tr><td>${r.atlas&&!r.atlas.date?'See sources':dt(r.items[0]?.date||r.source.date)}</td><td>${r.atlas?e(Views.atlasLabel(r)):labels[r.kind]}</td><td>${e(r.text)}</td><td>${r.items.map((x,i)=>button('row-source',e((x.source||x).kind)+' ['+(i+1)+']','inline',r.id,'data-position="'+i+'"')).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
-      for(const [a,delta] of [['previous-row',-1],['next-row',1]]){
-        const control=out.querySelector('[data-a="'+a+'"]');
-        if(control)control.onclick=()=>{page+=delta;draw();out.scrollIntoView({block:'start'});};
-      }
-    }
-    out.oninput=()=>{page=0;draw();};draw();
-  }
   function settings(){
-    const info=WikiSmart.settings,x=s.stats.extractions,total=Object.values(x).reduce((a,b)=>a+b,0);
+    const info=WikiSmart.settings;
     return `<h2>Data & settings</h2><p>Standalone patient access · SMART Health IT R4 · Read only</p>
-    <p>${local?'Your chart uses a temporary, separate SQLite database on this computer.':'Your chart is built in this tab.'} Refresh replaces it with the records the sandbox currently returns. Sign out to end this session.</p>
+    <p>Clearleaf builds the index in memory from the records returned for this session. Refresh replaces it. Sign out to clear it.</p>
     <div class="actions">${button('sync','Refresh records','outline')}${button('leave','Sign out','outline')}</div>
-    <h3>AI and search</h3><p>${total} eligible text sources · ${x.complete} extracted · ${x.failed} failed · ${s.threadatlas||s.chart.atlas?.size?(s.chart.atlas?.size||0)+' ThreadAtlas records':s.stats.modelFacts+' verified quotes'}. Structured facts and source text remain searchable without model access.</p>
-    ${s.threadatlas?'<p>ThreadAtlas reads eligible notes together. The agent answers from original passages. Open a citation to check the wording.</p>':''}
-    ${s.localModel?'<p>Local model enabled. Synthetic note extraction and answers run on this computer. Review claims against the original passages.</p>':s.keySaved?'<p>Your saved Windows key enables automatic note extraction. Asking the agent sends your question and relevant fictional excerpts to OpenRouter.</p>':index.browserAI?'<p>OpenRouter is enabled in this tab until sign-out. Only use fictional records.</p>':local?'<p>No saved key. A one-time key can be used when asking a question.</p>':
-    `<form id="enable-ai"><p>Optional for synthetic data only. Enable OpenRouter for this tab to extract all eligible text and use the same key for answers. Model providers receive note text. No paid fallback.</p>
+    <h3>AI and search</h3><p>${s.chart.indexed} searchable records, including ${s.chart.docs.length} with free text. Clearleaf combines keyword and semantic search, then reads the complete records selected for your question. Open a citation to see the matching text.</p>
+    ${s.localModel?'<p>Local model enabled. Your questions are answered on this computer. Review claims against the original passages.</p>':s.keySaved?'<p>When you ask the agent a question, your saved Windows key sends the question and selected complete fictional records to OpenRouter and its model provider.</p>':index.browserAI?'<p>OpenRouter is enabled in this tab until sign-out. Only use fictional records.</p>':local?'<p>No saved key. A one-time key can be used when asking a question.</p>':
+    `<form id="enable-ai"><p>Optional for synthetic data only. Use OpenRouter for answers until you sign out. When you ask a question, model providers receive your question and selected complete fictional records.</p>
     <label>OpenRouter API key<input type="password" required autocomplete="off" id="tab-key"></label><button class="primary">Enable AI for this tab</button></form>`}
     <h3>Last check · ${e(s.checked)}</h3><p>${s.chart.sources.length} related records returned. Missing data cannot rule anything out.</p>
     ${s.coverage.map(x=>`<div class="coverage">${e(x.type)}<span>${x.count} · ${e(x.status)}</span></div>`).join('')}
@@ -194,8 +143,6 @@
     if(page==='source'&&n)show('Source evidence',evidence(n,i,version,x,true));
     else if(page==='visit'&&n)show('Encounter',visitPanel(n));
     else if(page==='settings')show('My chart',settings());
-    else if(page==='map')show('Record map',`<h2>${e(g.patient.title)}</h2>${network(g)}<p>Select a point to see its source. This map samples recent visits and records. All sources remain searchable.</p>`,true);
-    else if(page==='about')show('About the abstract','<h2>How the abstract works</h2><p>Rules select dated conditions, your latest completed encounter and upcoming appointments, a note excerpt and a care plan when available. The result can be incomplete. Use each numbered citation to check the original source.</p>');
     else stack.pop();
   }
   async function search(askNow){
@@ -290,19 +237,13 @@
       case 'back':{
         stack.pop();const prev=stack.pop();if(prev)push(prev.page,prev.id,prev.version,prev.x);else close();break;
       }
-      case 'row-source':{
-        const r=s.chart.records.find(r=>r.id===id),x=r?.items[Number(b.dataset.position)];
-        if(!x)break;
-        const raw=r.kind==='chunk'&&x===r.source&&r.start!=null;
-        push('source',x.id||x.key,undefined,raw?{start:r.start,end:r.end,text:x.body.slice(r.start,r.end)}:undefined);break;
-      }
       case 'evidence':{
         const x=answerState?.targets[Number(id)];
         if(x?.patient===s.pid&&s.chart.nodes.get(x.source)?.owner===s.pid)push('source',x.id,x.version,x);
         break;
       }
       case 'sync':refresh();break;
-      case 'settings':case 'map':case 'about':case 'visit':case 'source':
+      case 'settings':case 'visit':case 'source':
         push(a,id,version===undefined?undefined:Number(version));break;
     }
   });
@@ -328,8 +269,7 @@
     if(form.id==='enable-ai'){
       const key=$('#tab-key').value.trim();$('#tab-key').value='';
       if(!key)return;
-      const run=epoch;index.extract(key);close();
-      index.chart().then(result=>{if(run===epoch){adopt(result);render();schedule();notify('AI enabled for this tab.');}}).catch(()=>{if(run===epoch)leave(expired);});
+      index.enableAnswers(key);close();notify('AI answers enabled for this tab.');
     }
   });
   panel.addEventListener('cancel',event=>{event.preventDefault();close();});

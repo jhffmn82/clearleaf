@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const vm=require('node:vm');
 const {bundle}=require('../google/fixtures.cjs');
 const histories=require('../dist/histories.js');
-for(const moduleName of ['wiki-search','icons','views','ask-view','patient-index'])
+for(const moduleName of ['wiki-search','icons','views','ask-view','source-only','note-rag','runtime-notes'])
   require('../dist/'+moduleName+'.js');
 globalThis.WikiVectors={score:async()=>null,clear(){}};
 const script={};
@@ -21,7 +21,7 @@ for(const [id,history,question,opts] of [
   ['infection',histories.infection,'What did the exams say about my left shin and right knee?']
 ]){
   test('same ranked evidence in the portal and Google for '+id+' '+(opts?'linked visits':'whole chart'),async()=>{
-    const index=new PatientIndex(false);
+    const index=new NoteIndex();
     try{
       const {chart}=await index.sync([history.patient,...history.resources]);
       const {evidence}=await index.search(question,chart,undefined,undefined,opts);

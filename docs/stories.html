@@ -4,14 +4,14 @@
 <link rel="stylesheet" href="review.css"></head><body>
 <header><div class="wrap bar"><a class="brand" href="./"><img src="leaf.svg" width="30" height="30" alt="">Clearleaf</a><span>Fictional case studies</span><a href="./">Patient portal</a></div></header>
 <main class="wrap">
-<nav aria-label="Case studies"><a id="atlas" href="#atlas">Two-note demo</a><a id="treatment" href="#treatment">Preparing for a visit</a><a id="infection" href="#infection">Infection prevention</a><a href="research.html">Cohort research ↗</a></nav>
+<nav aria-label="Case studies"><a id="atlas" href="#atlas">Two-note demo</a><a id="treatment" href="#treatment">Preparing for a visit</a><a id="infection" href="#infection">Infection prevention</a><a href="provider.html">Provider view ↗</a></nav>
 <section class="lead"><div class="kicker" id="context"></div><h1 id="title"></h1><p id="intro"></p>
 <p class="fine" id="mode">These examples are separate from SMART. No real records, sign-in or medical advice.</p></section>
 <div id="status" role="status" aria-live="polite">Loading the fictional chart…</div>
 <div class="columns">
 <section><form id="ask" class="box" autocomplete="off"><label for="question">Your question</label>
 <textarea id="question" rows="3" maxlength="480" aria-describedby="privacy" required></textarea>
-<p class="fine" id="privacy">Use fictional details only. With a key, your question and relevant excerpts go to OpenRouter and a free model provider.</p>
+<p class="fine" id="privacy">Use fictional details only. With a key, your question and matched records, including complete notes, go to OpenRouter and a free model provider.</p>
 <details id="access" hidden><summary>One-time OpenRouter key</summary>
 <label for="key">API key</label><input type="password" id="key" autocomplete="off" spellcheck="false" maxlength="1024" aria-describedby="key-note">
 <p class="fine" id="key-note">Clearleaf uses this key for one answer and never saves it.</p></details>
@@ -25,8 +25,10 @@
 <script src="wiki-text.js"></script><script src="wiki-search.js"></script><script src="wiki-vectors.js"></script>
 <script src="extra-fhir.js"></script><script src="ledger.js"></script><script src="measurements.js"></script>
 <script src="source-body.js"></script><script src="graph.js"></script><script src="identity.js"></script>
-<script src="answers.js"></script><script src="read-note.js"></script><script src="views.js"></script>
-<script src="ask-view.js"></script><script src="reranker.js"></script><script src="ranking.js"></script>
-<script src="patient-index.js"></script><script src="histories.js"></script>
+<script src="answers.js"></script><script src="views.js"></script>
+<script src="ask-view.js"></script><script src="reranker.js"></script><script src="source-only.js"></script>
+<script src="note-graph.js"></script>
+<script src="note-rag.js"></script>
+<script src="runtime-notes.js"></script><script src="histories.js"></script>
 <script src="demo-endpoint.js"></script><script src="stories.js"></script>
 </body></html>

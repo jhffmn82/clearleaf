@@ -100,6 +100,9 @@ async function boot({url=base,session=false,fixture={},localConfig}={}){
     }}
   });
   for(const script of scripts){
+    if(script==='patient.js'){
+      context.ChartGraph.build=()=>assert.fail('Unexpected graph construction on sign-in');
+    }
     if(script.startsWith('vendor/')||script==='wiki-vectors.js')continue;
     runInContext(read(script),context,{filename:script});
   }
@@ -290,6 +293,18 @@ test('signed-out loopback startup requests configuration only, with no records o
   assert.equal(options.credentials,'omit');
   assert.equal(options.redirect,'error');
   assert.equal(options.body,undefined);
-  assert.match(ui.app.innerHTML,/automatically sends eligible synthetic note text/);
+  assert.match(ui.app.innerHTML,/When you ask the agent a question.*OpenRouter/);
   assert.equal(ui.calls.ready.length,0);
+});
+
+test('a SMART chart constructs a fresh in-memory index and refreshes without a model request',async()=>{
+  const ui=await boot({url:callback,session:true,fixture:{missing:true}});
+  assert.match(ui.app.innerHTML,/Recent documents/);
+  assert.match(ui.app.innerHTML,/Ask an AI Agent/);
+  assert.doesNotMatch(ui.app.innerHTML,/The chart lists|Patient abstract|Your health summary|Record map|Evidence table/);
+  await ui.click('sync');
+  assert.equal(ui.calls.read.length,2);
+  assert.equal(ui.calls.fetch.length,0);
+  await ui.click('leave');
+  signedOut(ui);
 });

@@ -3,12 +3,11 @@
   'use strict';
   const escape = text => String(text).replace(/[&<>"']/g, c =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-  function html({error='', local=false, saved=false,localModel=false,threadatlas=false}={}) {
+  function html({error='', local=false, saved=false,localModel=false}={}) {
     const disclosure = localModel
-      ? (threadatlas?'ThreadAtlas processes your fictional chart’s eligible notes together. ':'')+'This edition uses a local language model for synthetic note extraction and answers.'
+      ? 'Questions are answered on this computer.'
       :local && saved
-      ? 'When you connect or refresh, Clearleaf automatically sends eligible synthetic note text to OpenRouter and its model providers using your saved key. Asking the agent sends your question and relevant excerpts.'+
-        (threadatlas?' ThreadAtlas processes all eligible notes in your fictional chart together, including earlier notes.':'')
+      ? 'When you ask the agent a question, your saved key sends it and the selected complete fictional records to OpenRouter and its model provider.'
       : '';
     return `<div class="welcome">
       <div class="welcome-top">
@@ -21,7 +20,7 @@
           <div class="welcome-copy">
             <span class="eyebrow">Patient portal demo</span>
             <h1 id="welcome-title">What changed<br>between visits?</h1>
-            <p>Clearleaf turns clinical notes into a patient portal. Ask the AI why a medicine was stopped, then follow the citation to the exact words in the chart.</p>
+            <p>Ask about your medical history in everyday language. Clearleaf searches notes and structured records together, then shows the sources behind each answer.</p>
             <a class="primary welcome-connect" href="./stories.html" aria-describedby="welcome-limits">Try the AI demo ${icon('arrow',19)}</a>
             <div class="welcome-scope" id="welcome-limits">${icon('shield',16)}<span>Fictional patients · No sign-in required</span></div>
           </div>
@@ -35,9 +34,9 @@
             <button type="button" data-a="connect" class="inline" aria-describedby="sandbox-help${disclosure?' welcome-disclosure':''}">Open SMART sandbox ${icon('arrow',17)}</button>
           </section>
           <section aria-labelledby="welcome-research">
-            <h2 id="welcome-research">${icon('source',22)}Cohort research</h2>
-            <p>Compare patterns across a separate set of synthetic charts. Filter records by date and category, or trace a lab trend back to the original reports.</p>
-            <a class="inline" href="./research.html">Explore the cohort ${icon('arrow',17)}</a>
+            <h2 id="welcome-research">${icon('source',22)}Provider view</h2>
+            <p>Search across fictional charts for a pattern, then read the complete records behind each match.</p>
+            <a class="inline" href="${local?'http://127.0.0.1:4188/':'./provider.html'}">Open provider view ${icon('arrow',17)}</a>
           </section>
         </div>
       </main>
