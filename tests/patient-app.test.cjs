@@ -70,13 +70,13 @@ async function boot({url=base,session=false,fixture={},localConfig}={}){
   }
   observe(app,page=>{
     renderResults('');
-    detach('#matches','#patient-progress','#patient-table','#search input','.patient-search','#search [data-a="ask"]');
+    detach('#matches','#patient-progress','#patient-table','#search [name="query"]','.patient-search','#search [data-a="ask"]');
     if(page.includes('id="matches"'))observe(mount('#matches'),renderResults);
     if(page.includes('class="patient-search"'))mount('.patient-search');
     for(const id of ['patient-progress','patient-table'])if(page.includes('id="'+id+'"'))mount('#'+id);
-    const input=page.match(/<input name="query"[^>]*?value="([^"]*)"/);
+    const input=page.match(/<input name="query"[^>]*?value="([^"]*)"/)||page.match(/<textarea name="query"[^>]*>([^<]*)<\/textarea>/);
     if(input){
-      const query=mount('#search input','');
+      const query=mount('#search [name="query"]','');
       query.name='query';
       query.value=input[1].replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
       mount('#search [data-a="ask"]','');
@@ -146,7 +146,7 @@ async function boot({url=base,session=false,fixture={},localConfig}={}){
     await flush();
   }
   function edit(value){
-    const query=slot('#search input');
+    const query=slot('#search [name="query"]');
     query.value=value;
     app.fire('input',{target:query});
     return query;
@@ -269,7 +269,7 @@ test('overlapping searches cannot overwrite newer results or restore the chart a
   const fixture={score:q=>q==='early'?delayed.promise:q==='late'?last.promise:null};
   const ui=await boot({session:true,fixture});
   async function ask(value){
-    const query=ui.slot('#search input');
+    const query=ui.slot('#search [name="query"]');
     query.value=value;query.name='query';
     ui.app.fire('input',{target:query});
     ui.document.fire('submit',{preventDefault(){},target:{id:'search',query}});
@@ -391,8 +391,8 @@ test('the real sample picker opens only one fictional portal, with no canned que
     assert.match(html,/Close chart/);
     assert.doesNotMatch(html,/Refresh records|Sign out|data-a="sample"|data-a="sync"|data-a="prompt"|id="matches"|id="generated"|Try asking/);
     assert.equal((html.match(/data-a="ask"/g)||[]).length,1);
-    assert.match(html,/<input name="query" maxlength="480"[^>]*value=""/);
-    assert.equal(ui.slot('#search input').value,'');
+    assert.match(html,/<textarea name="query" rows="1" maxlength="480"[^>]*><\/textarea>/);
+    assert.equal(ui.slot('#search [name="query"]').value,'');
     assert.equal(ui.slot('#matches'),undefined);
     for(const other of Object.values(people))if(other!==name)assert.ok(!html.includes(other));
     await ui.click('sync');
@@ -415,7 +415,7 @@ test('only exact sample hashes open on launch, and SMART sessions and OAuth call
     const ui=await boot({url:published+'#sample/'+id});
     assert.ok(ui.app.innerHTML.includes(name));
     assert.equal(ui.location.href,published);
-    assert.equal(ui.slot('#search input').value,'');
+    assert.equal(ui.slot('#search [name="query"]').value,'');
     assert.equal(ui.calls.ready.length+ui.calls.fetch.length,0);
   }
   for(const suffix of ['#atlas','#sample/unknown','#sample/treatment/extra','#sample/atlas?query=ignored',
@@ -472,7 +472,7 @@ test('hosted sample uses ordered record IDs and the returned citation opens the 
   await ui.click('clear');
   assert.equal(ui.panel.open,false);
   assert.equal(ui.slot('#matches'),undefined);
-  assert.equal(ui.slot('#search input').value,'');
+  assert.equal(ui.slot('#search [name="query"]').value,'');
   await ui.click('evidence',index);
   assert.equal(ui.panel.open,false);
   assert.equal(ui.calls.fetch.length,1);
@@ -570,7 +570,7 @@ test('editing the question or replacing its form prevents submission of stale ev
   await ui.ask(question);
   const form=ui.slot('#generate');
   ui.slot('#answer-key').value='fixture-key';
-  ui.slot('#search input').value='A scripted edit without an input event';
+  ui.slot('#search [name="query"]').value='A scripted edit without an input event';
   await ui.submit(form);
   assert.equal(ui.calls.fetch.length,0);
   ui.edit('Another question');
@@ -617,7 +617,7 @@ test('a pending shared answer cannot replace an edited question or cross into an
     const [{options}]=ui.calls.fetch;
     assert.equal(options.signal.aborted,false);
     const old=ui.slot('#generated');
-    await ui.submit({id:'search',query:ui.slot('#search input')});
+    await ui.submit({id:'search',query:ui.slot('#search [name="query"]')});
     assert.equal(ui.calls.fetch.length,1);
     if(action==='edit')ui.edit('New question');
     else{

@@ -14,7 +14,7 @@ function render(page, query = '', smart = false) {
 function patientControls(html) {
   assert.equal(html.match(/id="search"/g)?.length, 1);
   assert.equal(html.match(/data-a="ask"/g)?.length, 1);
-  assert.match(html, /<form[^>]*id="search"[^>]*>[\s\S]*?<input[^>]*name="query"[^>]*>[\s\S]*?<\/form>/);
+  assert.match(html, /<form[^>]*id="search"[^>]*>[\s\S]*?<(?:input|textarea)[^>]*name="query"[^>]*>[\s\S]*?<\/form>/);
   assert.match(html, /type="submit" class="primary" data-a="ask"[^>]*>.*Ask an AI Agent/);
   assert.doesNotMatch(html,/Run search|Search or ask|class="suggested"|data-a="prompt"|<kbd>/);
 }

@@ -134,7 +134,7 @@ function side(s,g) {
 function searchTools(s,lib=false,overview=false){
   const prompt=lib?'Search the unassigned library':s.smart?'Ask about my chart':'Ask about this patient';
   return `<form id="search" class="${lib?'library-search':'agent-question'}" aria-label="${prompt}">
-    <label>${lib?icon('search',18):''}<input name="query" maxlength="${s.shared?480:1200}" required autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…" value="${e(s.query)}"></label>
+    <label>${lib?icon('search',18):''}${s.smart&&overview?`<textarea name="query" rows="1" maxlength="${s.shared?480:1200}" required autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…">${e(s.query)}</textarea>`:`<input name="query" maxlength="${s.shared?480:1200}" required autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…" value="${e(s.query)}">`}</label>
     ${s.query?button('clear',icon('close',17),'mini','','aria-label="Clear '+(lib?'search':'question')+'"'):''}
     ${lib?'<button type="submit" class="inline">Search</button>':'<button type="submit" class="primary" data-a="ask">'+icon('sparkle',16)+'Ask an AI Agent</button>'}</form>`;
 }

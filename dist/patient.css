@@ -117,3 +117,14 @@
 .sample-bio{font-size:14px;color:#365c52}
 .patient-header .live{white-space:nowrap}
 @media(max-width:500px){.sample-list button{padding:13px 5px}.patient-header .sign-out{font-size:12px}}
+
+.patient-search:has(textarea){display:block}
+.patient-search #search.agent-question:has(textarea){width:100%;height:auto;min-height:52px;padding-block:4px}
+.patient-search #search textarea{display:block;resize:none;box-sizing:border-box;border:0;padding:0;margin:0;outline:0;min-width:0;width:100%;min-height:23px;max-height:200px;background:transparent;font-size:15px;line-height:23px;color:var(--ink);overflow-wrap:anywhere}
+.patient-search .scope-row{margin-top:7px}
+@media(max-width:760px){.patient-search #search textarea{font-size:16px}}
+@media(max-width:520px){
+  .patient-search #search.agent-question:has(textarea){padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .patient-search #search.agent-question label{grid-column:1}
+  .patient-search #search.agent-question button.primary{grid-column:1/-1;justify-content:center}
+}

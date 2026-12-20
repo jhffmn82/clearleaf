@@ -118,6 +118,7 @@
   function render(askNow=false){
     if(!visible())return;
     discard();app.innerHTML=main(s,s.chart);
+    resizeQuestion($('#search textarea'));
     if(s.query)search(askNow);
     else if(s.page==='about')About.render();
     else if(s.page==='allergies'&&s.chart.buckets.allergies.length&&s.coverage.some(x=>x.type==='AllergyIntolerance'&&x.status!=='ok')){
@@ -191,7 +192,7 @@
       if(allergyFailure&&state.notice)state.notice='The allergy search was incomplete. Available records cannot establish allergy status.';
       out.innerHTML=AskView.agent(state,q);
       const form=$('#generate');
-      if(form&&askNow&&active()&&$('#search input')?.value.trim()===q){
+      if(form&&askNow&&active()&&$('#search [name="query"]')?.value.trim()===q){
         if(state.keySaved||state.localModel||state.browserAI){
           request=null;
           await generate(form);
@@ -206,7 +207,7 @@
   async function generate(form){
     const state=answerState;
     if(!state||state.scope!==s.pid||!state.evidence.length||request||!form.isConnected||
-       !active()||$('#search input')?.value.trim()!==s.query)return;
+       !active()||$('#search [name="query"]')?.value.trim()!==s.query)return;
     const field=form.querySelector('#answer-key'),key=field?.value.trim(),submit=form.querySelector('button');
     if(field)field.value='';
     const label=submit.textContent,ask=$('#search [data-a="ask"]');
@@ -291,11 +292,11 @@
       case 'focus-procedure':{
         const op=s.chart.nodes.get(id);
         if(op?.type==='Procedure'&&op.owner===s.pid&&op.r.status==='completed'){
-          s.anchor=id;go('overview');$('#search input')?.focus({preventScroll:true});
+          s.anchor=id;go('overview');$('#search [name="query"]')?.focus({preventScroll:true});
         }
         break;
       }
-      case 'unfocus':s.anchor=null;go('overview');$('#search input')?.focus({preventScroll:true});break;
+      case 'unfocus':s.anchor=null;go('overview');$('#search [name="query"]')?.focus({preventScroll:true});break;
       case 'settings':case 'visit':case 'source':
         push(a,id,version===undefined?undefined:Number(version));break;
     }
@@ -307,7 +308,14 @@
     if(id==='source-order'){s.sourceOrder=value;updateSources();}
     if(id==='series'){s.series=Number(value);render();$('#series')?.focus({preventScroll:true});}
   });
+  function resizeQuestion(field){
+    if(!field||field.tagName!=='TEXTAREA')return;
+    field.style.height='auto';
+    field.style.height=Math.min(200,field.scrollHeight)+'px';
+  }
+  window.addEventListener('resize',()=>resizeQuestion($('#search textarea')));
   app.addEventListener('input',ev=>{
+    if(ev.target.name==='query')resizeQuestion(ev.target);
     if(ev.target.id==='source-filter'){s.sourceFilter=ev.target.value;updateSources();}
     if(ev.target.name==='query'&&s.query){
       discard();$('#matches')?.replaceChildren();
@@ -327,6 +335,9 @@
   });
   panel.addEventListener('cancel',event=>{event.preventDefault();close();});
   document.addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.target?.name==='query'&&event.target.tagName==='TEXTAREA'){
+      event.preventDefault();event.target.form.requestSubmit();return;
+    }
     const drawer=$('aside.open');
     if(drawer&&event.key==='Escape'){hideMenu();$('[data-a="menu"]')?.focus();return;}
     if(drawer&&event.key==='Tab'){
@@ -338,7 +349,7 @@
       return;
     }
     if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!panel.open){
-      event.preventDefault();hideMenu();$('#search input')?.focus();
+      event.preventDefault();hideMenu();$('#search [name="query"]')?.focus();
     }
     if(['Enter',' '].includes(event.key)&&event.target.matches('.vertex')){
       event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
