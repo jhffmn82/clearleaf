@@ -32,6 +32,43 @@
     return result;
   }
 
+  // Apply explicit calendar constraints before embedding. A month without a
+  // year only identifies a single visit when the authorized chart agrees.
+  // A note signed later can still belong to that visit via a FHIR reference.
+  function patientWindow(graph,question,anchor) {
+    const calendar=question.replace(/\bmay\b(?!\s+(?:\d|visit|appointment|encounter|admission|hospitali[sz]ation|stay)\b|\s+\d|\s*[,?.!]|$)/gi,(w,i,s)=>/\b(?:in|of|during|from|last|this|my)\s+$/i.test(s.slice(0,i))?w:'');
+    const period=globalThis.Measurements?.period(calendar)||'';
+    const allowed=anchor?new Set(NoteGraph.scope(graph,anchor)):null;
+    const docs=graph.documents.filter(d=>!allowed||allowed.has(d.id));
+    const visits=(graph.visits||[]).filter(v=>!allowed||allowed.has(v.id));
+    const names='january february march april may june july august september october november december'.split(' ');
+    const months=(calendar.toLowerCase().match(/[a-z]+/g)||[])
+      .map(w=>names.findIndex(m=>m===w||m.slice(0,3)===w||w==='sept'&&m==='september')).filter(i=>i>=0);
+    const simple=!/\b(?:before|after|since|between|through|until|prior to|earlier than|later than|from .* to )\b/i.test(question);
+    const visit=simple && /\b(?:visit|appointment|encounter|admission|hospitalization|hospitalisation|stay)\b/i.test(question);
+    const month=months.length===1 ? String(months[0]+1).padStart(2,'0'):'';
+    let clip=docs,linked=new Set(),notice='';
+    if(visit && (month||period.length>=7)){
+      const matches=visits.filter(v=>v.status==='finished'&&v.date&&
+        (period?v.date.startsWith(period):v.date.slice(5,7)===month));
+      const dates=[...new Set(matches.map(v=>v.date))].sort();
+      const last=/\b(?:last|latest|most recent|newest)\b/i.test(question);
+      const first=/\b(?:first|earliest|oldest)\b/i.test(question);
+      if(dates.length>1&&!last&&!first) {
+        notice='More than one visit matches. Please include the full visit date, such as '+dates.at(-1)+'.';
+        clip=[];
+      }else if(matches.length){
+        const date=first?dates[0]:dates.at(-1);
+        linked=new Set(matches.filter(v=>v.date===date).map(v=>v.id));
+        clip=docs.filter(d=>linked.has(d.id)||d.visits?.some(id=>linked.has(id)));
+      }else{
+        notice='I couldn’t find a completed visit for that date. Check your visit history or include a different date.';
+        clip=[];
+      }
+    }else if(period)clip=docs.filter(d=>d.date?.startsWith(period));
+    return {graph:{...graph,visits,documents:clip},linked,notice};
+  }
+
   function validScores(values, length) {
     if (values?.length !== length) return false;
     for (let i = 0; i < length; i++) if (!Number.isFinite(values[i])) return false;
@@ -143,18 +180,19 @@
     return {ranked:ranked.sort((a,b) => priority(a,b) || b.best.rank - a.best.rank), priority};
   }
 
-  async function retrieve({question, graphs, scores, rerank, signal, anchor}) {
+  async function retrieve({question, graphs, scores, rerank, signal, anchor, linked}) {
     signal?.throwIfAborted();
     check(Array.isArray(graphs) && (!anchor || graphs.length === 1));
     const charts = new Set(), records = [];
     const query = intent(question || '');
+    if(linked?.size){check(graphs.length===1);query.visitOrder=1;query.period='';}
     let position = 0;
     for (const graph of graphs) {
       check(!charts.has(graph.pid));
       charts.add(graph.pid);
       const allowed = anchor ? new Set(NoteGraph.scope(graph, anchor)) : null;
-      const visitIds=new Set();
-      if(query.visitOrder){
+      const visitIds=new Set(linked||[]);
+      if(query.visitOrder&&!linked?.size){
         const visits=(graph.visits||[]).filter(v=>v.status==='finished' && v.date &&
           (!query.period||v.date.startsWith(query.period)) && (!allowed||allowed.has(v.id)));
         const dates=visits.map(v=>v.date).sort();
@@ -234,6 +272,6 @@
     return {evidence, reranked, omitted};
   }
 
-  globalThis.NoteRAG = Object.freeze({rows, retrieve});
+  globalThis.NoteRAG = Object.freeze({rows, retrieve, patientWindow});
   if (node) module.exports = globalThis.NoteRAG;
 })();

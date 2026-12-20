@@ -27,7 +27,7 @@ const src=(x,label='',cl='inline')=>button('source',label||e(x.text||x.title),cl
 const empty=(text)=>`<div class="empty">${icon('folder',26)}<span>${text}</span></div>`;
 const status=n=>n.inactive?'Excluded from facts':n.pending?'Awaiting patient':n.visits.length?n.visits.map(x=>x.title).join(' / '):n.requested.length?'Encounter unresolved':n.owner?'Patient only':'Unassigned';
 const line=(...parts)=>parts.filter(Boolean).join(' <span class="sep">·</span> ');
-const documentNode=n=>n.runtime?n.hasNote:n.body||['Note','DocumentReference','DiagnosticReport','ClinicalImpression','Composition'].includes(n.type);
+const documentNode=n=>n.runtime?n.documentKind:n.body||['Note','DocumentReference','DiagnosticReport','ClinicalImpression','Composition'].includes(n.type);
 const fileIcon=n=> n.type==='DiagnosticReport'?'<i class="square blue">'+icon('flask')+'</i>':
   n.type==='Encounter'?'<i class="square">'+icon('calendar')+'</i>':'<i class="square violet">'+icon('file')+'</i>';
 function doc(n,compact=false) {
@@ -184,12 +184,13 @@ function abstract(g){
 }
 function encounter(v,brief=false){
   const docs=v.linked.filter(documentNode);
+  if(v.runtime)docs.sort((a,b)=>Number(b.documentKind==='Clinical notes')-Number(a.documentKind==='Clinical notes'));
   const quotes=(v.narrative||[]).slice(0,brief?1:4);
   const date=dt(v.date).split(', ');
   return `<article class="visit"><div class="datecol">${date[0]}<small>${date[1]||''}</small></div><div class="rail"></div><div class="stretch">
     ${button('visit',e(v.title)+' '+icon('next',16),'visitname',v.key)}
     ${v.who||v.r.status!=='finished'?src(v,'<small>'+line(e(v.who),v.r.status!=='finished'?e(v.r.status||'Status unavailable'):'')+'</small>','byline'):''}
-    <div class="narrative">${v.reason?src(v,e(v.reason)+'.','quote')+' ':''}${quotes.map(quote=>src(quote,focused(quote.text,mention(quote)?quote.focus:'')+' '+icon('link',13),'quote')).join(' ')}</div>
+    <div class="narrative">${v.reason&&v.title!=='Visit · '+v.reason?src(v,e(v.reason)+'.','quote')+' ':''}${quotes.map(quote=>src(quote,focused(quote.text,mention(quote)?quote.focus:'')+' '+icon('link',13),'quote')).join(' ')}</div>
     <div class="chips">${docs.slice(0,brief?1:3).map(d=>src(d,icon('file',13)+e(d.title),'chip')).join('')}
     ${docs.length>(brief?1:3)?button('visit','+'+(docs.length-(brief?1:3))+' more','chip',v.key):''}</div>
     </div></article>`;
@@ -248,7 +249,7 @@ const requestType=type=>type.endsWith('Request')||type==='RequestGroup';
 const sourceIcons={
   RiskAssessment:'trend',requests:'prep',CareTeam:'user',CarePlan:'book',Goal:'flag',
   ImagingStudy:'grid',Observation:'flask',DiagnosticReport:'flask',Procedure:'care',
-  MedicationAdministration:'pill',MedicationDispense:'pill',Condition:'pulse',Encounter:'calendar',
+  MedicationRequest:'pill',MedicationAdministration:'pill',MedicationDispense:'pill',Condition:'pulse',Encounter:'calendar',
   AllergyIntolerance:'alert',Immunization:'shield',Coverage:'shield',Claim:'file',QuestionnaireResponse:'prep'
 };
 const sourceIcon=type=>sourceIcons[type]||(requestType(type)?'prep':'file');
@@ -258,24 +259,26 @@ const plural={
   DiagnosticReport:'Reports',Condition:'Conditions',Procedure:'Procedures',CarePlan:'Care plans',
   QuestionnaireResponse:'Questionnaires',Goal:'Goals',Claim:'Claims',Device:'Devices',Coverage:'Coverage'
 };
+const chartLabels={MedicationRequest:'Medication orders',Observation:'Measurements',DiagnosticReport:'Reports'};
 function sourceKinds(g){
   const counts=new Map();
   let requests=0;
   for(const n of g.sources){
-    if(!counts.has(n.type))counts.set(n.type,{type:n.type,label:n.kind,count:0});
+    if(!counts.has(n.type))counts.set(n.type,{type:n.type,label:g.runtime&&chartLabels[n.type]||n.kind,count:0});
     counts.get(n.type).count++;
-    if(requestType(n.type))requests++;
+    if(requestType(n.type)&&!g.runtime)requests++;
   }
   return {counts,requests};
 }
 function sourceHighlights(g){
   const {counts,requests}=sourceKinds(g);
-  const featured=Object.keys(plural).filter(k=>k==='requests'?requests:counts.has(k)).slice(0,4);
+  const labels=g.runtime?{...chartLabels,Condition:'Conditions',Procedure:'Procedures',CarePlan:'Care plans'}:plural;
+  const featured=Object.keys(labels).filter(k=>k==='requests'?requests:counts.has(k)).slice(0,4);
   if(!featured.length)return '';
   return `<section class="card source-highlights"><div class="heading"><h2>Browse records</h2>${actionLink('sources','All sources')}</div>
     <div class="source-shortcuts">${featured.map(k=>{
       const count=k==='requests'?requests:counts.get(k).count;
-      return button('source-kind',`<i>${icon(sourceIcon(k),17)}</i><span>${plural[k]}</span><b>${count}</b>${icon('next',13)}`,'source-shortcut',k);
+      return button('source-kind',`<i>${icon(sourceIcon(k),17)}</i><span>${labels[k]}</span><b>${count}</b>${icon('next',13)}`,'source-shortcut',k);
     }).join('')}</div></section>`;
 }
 function overview(g,s){
@@ -396,12 +399,17 @@ function article(s,g) {
   if(id==='sources')return sources(s,g);
   const intro={encounters:'Follow the visits in sequence. Select an encounter for its records and original sources.',documents:'Open a note or report to review the original text, extraction status and any linked results.',library:'These records are outside all patient charts. Search here or open a record to review its links.',all:'Structured entries and extracted mentions. Check whose history is described and whether the source records a denial, plan or uncertainty.'};
   if(g.runtime){
-    intro.documents='Open a note or report to read the original text.';
+    intro.documents='Open a note or report to read the original text and view linked visits.';
     for(const k of Object.keys(categories))intro[k]='Select a record to see the original fields and date.';
+    intro.notes='Notes and instructions attached to other records, including medication orders.';
   }
   const start=`<div class="intro"><span class="eyebrow">${id==='library'?'Workspace':e(s.smart?portalName(s.patient):name(s.patient))}</span><h1>${titles[id]||'Facts and mentions'}</h1><p>${intro[id]||'Includes chart entries and quoted mentions. AI labels can be wrong. Check the source for context, date and status.'}</p></div>`;
   if(id==='encounters')return start+timeline(g,s,false);
   const list=id==='documents'?g.docs:id==='library'?g.sources:g.buckets[id]||g.facts;
+  if(g.runtime&&id==='documents'&&list.length){
+    return start+[...new Set(list.map(n=>n.documentKind))].map(kind=>
+      `<section class="card list"><h2>${e(kind)}</h2>${entries(list.filter(n=>n.documentKind===kind))}</section>`).join('');
+  }
   const trend=id==='results'?trendCard(g.trends[s.series]||g.trends[0],g.trends):'';
   const allergyStatus=id==='allergies'?s.coverage?.find(x=>x.type==='AllergyIntolerance')?.status:'';
   const missing=id==='library'?'The library is empty. Add records without a patient ID from Patients.':
@@ -653,7 +661,7 @@ function recordReader(g,n,span) {
   const absent=!original&&['DocumentReference','Composition','ClinicalImpression'].includes(n.type);
   return `<article class="original-record" aria-labelledby="record-title">
     <div class="srcmeta">${tag(e(n.kind))} ${stamp(n)}</div>
-    <h2 id="record-title">${e(n.title)}</h2>
+    <h2 id="record-title">${e(n.originalTitle||n.title)}</h2>
     <div class="record-byline">${line(e(portalName(g.patient.r)),authors.length?'By '+e(authors.join(', ')):'')}</div>
     ${visits?'<div class="record-visits">'+visits+'</div>':''}
     ${procedureQuestion(n)}
@@ -678,7 +686,7 @@ function evidence(n,entry,vi,span,smart=false) {
     return `<div class="srcmeta">${tag(e(n.kind))} ${stamp(n)}</div><h2>${e(n.title)}</h2>
       ${span&&!match?'<p class="warning">The original text has changed. Ask your question again.</p>':''}
       ${text?'<div class="bodytext">'+text+'</div>':''}
-      ${match?button('original',icon('file',16)+(n.hasNote?'Open original document':'Open full record')+icon('arrow',15),'primary open-original',n.key):
+      ${match?button('original',icon('file',16)+(n.documentKind?'Open original document':'Open full record')+icon('arrow',15),'primary open-original',n.key):
         detail&&text?'<details><summary>Record details</summary>'+detail+'</details>':detail}
       <div class="record-visits">${openVisits(n)}</div>
       ${smart?procedureQuestion(n):''}`;

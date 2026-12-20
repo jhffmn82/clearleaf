@@ -4,7 +4,23 @@
   'use strict';
   const groups={Condition:'conditions',MedicationRequest:'medications',MedicationStatement:'medications',
     Observation:'results',DiagnosticReport:'results',Procedure:'procedures',AllergyIntolerance:'allergies',
-    Immunization:'immunizations',CarePlan:'care',DocumentReference:'notes',ClinicalImpression:'notes',Composition:'notes'};
+    Immunization:'immunizations',CarePlan:'care'};
+  // A dosage instruction is searchable prose but it does not make the order a
+  // chart document. Structured-only reports still belong in Results & vitals.
+  function documentKind(r,doc){
+    if(['DocumentReference','Composition'].includes(r.resourceType))return 'Clinical notes';
+    if(r.resourceType==='ClinicalImpression')return 'Assessments';
+    if(r.resourceType==='DiagnosticReport'&&(doc?.hasNote||r.presentedForm?.length||
+       r.text?.status==='additional'&&r.text.div))return 'Reports';
+    return '';
+  }
+  const readable=s=>s.replace(/\s*\((procedure|disorder|finding|situation|regime\/therapy)\)$/i,'').trim();
+  function visitHeading(v){
+    const type=readable(v.title);
+    if(!/^(?:encounter(?: for symptom)?|visit|AMB|IMP|EMER|outpatient|ambulatory)$/i.test(type))return type;
+    const note=v.linked.find(n=>n.documentKind==='Clinical notes'&&n.title&&n.title!==n.kind);
+    return v.reason?'Visit · '+v.reason:note?'Visit · '+note.title:'Visit';
+  }
   function display(list,notes){
     const pid=notes.pid,docs=new Map(notes.documents.map(d=>[d.id,d]));
     const nodes=new Map();
@@ -14,9 +30,10 @@
       const kind=doc?.kind||SourceOnly.labels[type]||type;
       const n={key,type,owner:pid,r,kind,date:doc?.date||date||'',state:r.status||'',runtime:true,
         title:key===pid?ChartGraph.portalName(r):doc?.title||title||kind,
-        body:doc?.body||'',hasNote:!!doc?.hasNote,visits:[],requested:[],linked:[],narrative:[],facts:[],
+        body:doc?.body||'',hasNote:!!doc?.hasNote,documentKind:documentKind(r,doc),
+        visits:[],requested:[],linked:[],narrative:[],facts:[],
         row:{current:0,versions:[{raw:r}]}};
-      if(type==='Encounter')n.reason=r.reasonCode?.map(c=>c.text||c.coding?.[0]?.display).filter(Boolean).join(', ');
+      if(type==='Encounter')n.reason=r.reasonCode?.map(c=>c.text||c.coding?.[0]?.display).filter(Boolean).map(readable).join(', ');
       nodes.set(key,n);
     }
     const patient=nodes.get(pid);
@@ -25,14 +42,21 @@
     for(const n of sources){
       const r=n.r,group=groups[n.type];
       if(group)buckets[group].push(n);
+      if(n.hasNote&&!n.documentKind)buckets.notes.push(n);
       const refs=[r.encounter,...(r.context?.encounter||[])].map(x=>ChartGraph.ref(x,'Encounter'));
       for(const ref of new Set(refs)){
         const visit=nodes.get(ref);
         if(visit&&visit.type==='Encounter'&&visit!==n){n.visits.push(visit);visit.linked.push(n);}
       }
     }
-    return {runtime:true,patient,nodes,sources,buckets,visits:sources.filter(n=>n.type==='Encounter'),
-      docs:sources.filter(n=>n.hasNote),trends:[],indexed:notes.documents.length,sentences:notes.documents.reduce((n,d)=>n+d.sentences.length,0)};
+    const visits=sources.filter(n=>n.type==='Encounter');
+    for(const visit of visits){
+      visit.originalTitle=visit.title;
+      visit.title=visitHeading(visit);
+    }
+    const documents=['Clinical notes','Assessments','Reports'].flatMap(kind=>sources.filter(n=>n.documentKind===kind));
+    return {runtime:true,patient,nodes,sources,buckets,visits,docs:documents,
+      trends:[],indexed:notes.documents.length,sentences:notes.documents.reduce((n,d)=>n+d.sentences.length,0)};
   }
   class NoteIndex{
     #closed=false;
@@ -60,14 +84,15 @@
     }
     async search(question,chart,progress,signal,{anchor}={}){
       if(this.#closed||this.#chart!==chart||this.pid!==chart.patient.key)throw Error('context');
-      const turn=this.#turn,graph=this.#graph;
+      const turn=this.#turn;
+      const {graph,linked,notice:windowNotice}=NoteRAG.patientWindow(this.#graph,question,anchor);
       signal=signal?AbortSignal.any([this.#controller.signal,signal]):this.#controller.signal;
       signal.throwIfAborted();
       const rows=NoteRAG.rows(graph);
       let scores=null;
       if(rows.length)try{scores=await WikiVectors.score(question,NoteGraph.embeddingRows(graph,rows),progress);}catch{}
       signal.throwIfAborted();
-      const result=await NoteRAG.retrieve({question,graphs:[graph],scores,anchor,signal,
+      const result=await NoteRAG.retrieve({question,graphs:[graph],scores,linked,signal,
         rerank:globalThis.PatientReranker?.score});
       if(this.#closed||turn!==this.#turn||signal.aborted)throw Error('expired');
       const targets=result.evidence.map((x,index)=>{
@@ -78,8 +103,8 @@
         // The UI links to the hit. The generator receives the complete body.
         return {...x,text:n.body.slice(x.start,x.end)};
       });
-      const notice=!rows.length?'There are no readable entries to search. You can still browse the original records.':
-        !targets.length&&result.omitted?'The matching documents exceed the space available for an answer. No truncated note was sent.':'';
+      const notice=windowNotice||(!rows.length?'There are no readable entries to search. You can still browse the original records.':
+        !targets.length&&result.omitted?'The matching documents exceed the space available for an answer. No truncated note was sent.':'');
       return {...result,scope:this.pid,turn,question,targets,notice,wholeNotes:true,semantic:!!scores};
     }
     async answer(question,state,key,signal){

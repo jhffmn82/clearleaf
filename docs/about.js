@@ -34,17 +34,18 @@
     },
     answer: {
       label: 'Check an answer against the record',
-      description: 'The model receives the question and selected whole sources once each. Numbered citations open the original source and highlight the match.',
+      description: 'The hosted service checks selected sources against the public sandbox before the model answers. Follow a citation to the highlighted match, then open the document and visit.',
       code: `flowchart LR
   A("Question") --> B("Answer model")
-  S("Whole sources") --> B
+  S("Whole sources") --> G("Verify public records")
+  G --> B
   B --> C("Check citations")
-  C --> D("Answer")
+  C --> D("Cited answer")
   D --> E("Open source")
   E --> F("Read in context")
   class A,S source
   class B optional
-  class C focus
+  class G,C focus
   class E,F evidence`
     }
   };
@@ -132,44 +133,46 @@
       <div class="intro">
         <span class="eyebrow">About Clearleaf</span>
         <h1>Ask a question about your own chart</h1>
-        <p>Clearleaf brings visit notes, reports, medications and other records into one timeline. You can browse those records or ask a question in your own words. Each citation opens the entry behind an answer.</p>
-        <p><b>Synthetic data only.</b> These examples are for learning. Keep personal information out of the sandbox and your questions.</p>
+        <p>Clearleaf is a patient portal with an AI assistant. You can read a visit note, find a prescription or ask what changed between appointments. The assistant searches your records before it answers. Each numbered citation leads back to the source.</p>
+        <p><b>Synthetic data only.</b> This public sandbox uses fictional patients. Keep personal details and real passwords out of the simulator and your questions.</p>
       </div>
       <section class="card about-step">
-        ${step('01','Open one chart')}
-        <p><b>Sign in with SMART</b> lets you choose a fictional patient to simulate signing in. Never enter a real password. In a hospital, you would sign in with your health system, which controls which records you can access for yourself or someone you represent.</p>
-        <p>Clearleaf requests read-only access for one authorized patient. Your browser builds a searchable view of the records it receives. The app keeps that chart in this tab’s memory and never adds it to the public site or the separate provider demo.</p>
+        ${step('01','Open your chart')}
+        <p>Clearleaf starts sign-in through the SMART Health IT simulator. After you approve access, the portal shows records for one authorized patient. In a hospital, your health system would verify your identity and determine which records you may access.</p>
+        <p>Use <b>Encounters</b> to browse by visit and <b>Documents</b> to read notes. <b>Data &amp; settings</b> shows which requests succeeded. If an allergy record is missing, your allergy status is still unknown.</p>
         ${figure('connect')}
-        <details><summary>How does authorization work?</summary>
-          <p>The SMART client discovers the authorization and token endpoints. The public client ID <code>my_web_app</code> identifies the app. <code>launch/patient</code> asks the server which patient approved access.</p>
-          <p><code>FHIR.oauth2.authorize()</code> begins the redirect. Clearleaf checks the returned state. <code>FHIR.oauth2.ready()</code> exchanges the code with a PKCE verifier for an access token. Clearleaf checks the patient ID and searches 13 related resource types. The server may grant fewer permissions.</p>
-          <p>The client uses tab session storage for authorization. <b>Sign out</b> ends the Clearleaf session. The sandbox has a separate session.</p>
+        <details><summary>How does sign-in work?</summary>
+          <p>The SMART client discovers the authorization and token endpoints from the configured FHIR server. The public client ID <code>my_web_app</code> identifies Clearleaf. <code>launch/patient</code> asks which patient the grant covers.</p>
+          <p><code>FHIR.oauth2.authorize()</code> starts the redirect and requests read-only access to the patient and 13 related resource types. The server may grant fewer permissions. Clearleaf checks the returned state. <code>FHIR.oauth2.ready()</code> exchanges the code and PKCE verifier for an access token. The portal checks ownership before it displays the records.</p>
+          <p>Your chart and search index stay in this tab’s memory. The SMART client uses tab session storage for authorization. <b>Refresh records</b> replaces the chart. <b>Sign out</b> ends the Clearleaf session. The simulator has its own session.</p>
         </details>
       </section>
       <section class="card about-step">
-        ${step('02','Find what matters across visits')}
-        <p>Hospital databases can list medication orders with a SQL query. A call about feeling lightheaded, a missed refill or a change in symptoms often lives in free text. You can ask about both kinds of information in everyday language.</p>
-        <p>Keyword search finds exact terms such as a drug name. A model called BGE Small compares meanings, so “too expensive” can match “the copay was too high.” The search runs on this device. The first question can take longer while the browser loads the models and builds the index.</p>
+        ${step('02','Find what changed across visits')}
+        <p>A prescription tells you what was ordered. A later note may say whether you took the medicine, why you stopped or what you discussed with your care team. To find those details, enter your question and choose <b>Ask an AI Agent</b>.</p>
+        <p>Clearleaf searches by keyword and meaning across notes and individual record fields. The assistant uses the selected records to write an answer. This is called <b>retrieval-augmented generation (RAG)</b>.</p>
+        <p>To focus on a procedure, open its completed record and choose <b>Ask about this procedure and linked visits</b>. Only explicitly linked records are included. Choose <b>Use entire chart</b> to search more broadly.</p>
         ${figure('retrieve')}
-        <details><summary>How are sources selected?</summary>
-          <p>The app compares your question with note sentences and readable fields from individual FHIR records, such as a medication order or a lab reading. MiniLM compares the question with up to three matching passages per record to refine the order.</p>
-          <p>Clearleaf includes each selected note or readable record once, up to 20 sources and 60,000 characters in total. A source that will not fit is skipped whole. A relevant source can be missed, so check the original chart if a detail matters.</p>
+        <details><summary>How does Clearleaf choose the sources?</summary>
+          <p>Keyword search can find a drug by name. BGE Small compares meanings, so “too expensive” can match “the copay was too high.” MiniLM compares your question with up to three passages from each candidate record to refine their order. These models run in your browser. They can take longer to load on the first question.</p>
+          <p>A match in one sentence brings the full readable note into context. Structured results contribute their readable fields. The limit is 20 sources and 60,000 characters. Any source that will not fit is skipped whole. Relevant information can be missed.</p>
         </details>
       </section>
       <section class="card about-step">
-        ${step('03','Read the answer and check the evidence')}
-        <p>When you use <b>Ask an AI Agent</b>, a language model can draft an answer using the selected sources from your chart. This is retrieval-augmented generation, or RAG. Sending the full note gives the model the surrounding sentences, including who said what.</p>
+        ${step('03','Check the answer against the original')}
+        <p>Select a numbered citation to see the highlighted match. Choose <b>Open original document</b> to read the note in context, or <b>Open full record</b> for structured information. If you see <b>Open visit</b>, follow it to check other records from the same encounter.</p>
+        <p>Check who described the symptom and when. A phone call records when a patient spoke to the office. It may not say when the symptom started. An assistant can cite the right note and still get that distinction wrong.</p>
         ${figure('answer')}
-        <p>Open a numbered citation to see the highlighted match. Check the surrounding sentences for who was speaking, what they actually observed and what was only planned.</p>
-        <p>To narrow the search, open a completed procedure, then select <b>Ask about this procedure and linked visits</b>. Use <b>Use entire chart</b> to remove the limit.</p>
         <details><summary>What leaves this device?</summary>
-          <p>Reading a chart and ranking sources do not send them to an answer model. Asking with a key sends your question and the selected complete readable sources to OpenRouter and a model provider through <code>openrouter/free</code>. A note may include names. Use fictional data only. SMART and the provider view have no shared key. The three sample charts in this portal use a separate Google Apps Script service. It accepts the question and source IDs, looks up the matching fictional records and sends them with the question through the free route. If the quota runs out, the sources remain available.</p>
-          <p>A hospital would need to host the portal and an approved in-house language model in its controlled environment, limit access to authorized records and require a no-training agreement. This demo cannot diagnose a condition, recommend treatment or change your record.</p>
+          <p>Browsing the chart and ranking records do not send the records to an answer model. On this hosted site, asking sends your question, patient and source identifiers, and checksums to Google Apps Script. The service reads the selected public sandbox records again and verifies their ownership, dates, types and readable text.</p>
+          <p>Google sends the question and verified evidence through OpenRouter’s <code>openrouter/free</code> route to a model provider. The service uses patient aliases, but notes may contain names. It never sends your SMART password or access token. If answers are unavailable, you can still inspect the records.</p>
+          <p>Real patient information would require a hospital-controlled portal, authorized access, an approved in-house language model and a no-training agreement. Clearleaf cannot diagnose a condition, recommend treatment or change a record.</p>
         </details>
       </section>
       <section class="card about-step">
         <h2>What would a provider see?</h2>
-        <p>The <a href="https://jhffmn82.github.io/clearleaf/provider.html" target="_blank" rel="noopener noreferrer">provider demo</a> searches 11 fictional histories in browser memory. Try <b>Find evidence</b> to read the sources without a key. An optional one-time OpenRouter key enables a generated answer. This example is separate from your SMART chart and the local provider server.</p>
+        <p>The separate <a href="https://jhffmn82.github.io/clearleaf/provider.html" target="_blank" rel="noopener noreferrer">provider view</a> reads the public synthetic directory independently of your sign-in. It searches notes and linked visits across the selected patients. Opening a patient loads the broader chart.</p>
+        <p>Filter the table by patient, record type, text or date. <b>Find evidence</b> lists matching passages. <b>Ask an AI Agent</b> uses eligible records to compare findings over time, with citations for each patient. Follow a citation to read the full note and other records from that visit. Search results alone cannot establish how many patients have a condition.</p>
       </section>
       <div id="about-metrics"></div>
     </div>`;

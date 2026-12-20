@@ -19,6 +19,56 @@
     if (end < text.length) parts.push({text:'…'});
     return parts;
   }
+  // A citation points to the same verified record as the search hit, but
+  // the model may have used another sentence in that record. These marks
+  // are navigation aids only. They cannot establish that a claim is true.
+  function claimMatches(text,claim,fallback) {
+    if(!claim || !text || !globalThis.Intl?.Segmenter) return fallback;
+    const ignore=/^(also|about|after|before|been|could|date|dated|documented|during|from|given|have|noted|notes|patient|reported|said|that|their|then|there|they|this|were|when|which|while|with|would)$/;
+    const datePattern=/\b\d{4}-\d{2}-\d{2}\b/g;
+    const dates=new Set(claim.match(datePattern));
+    // Tokenize a copy, never the original from which we take offsets.
+    // Local negation only affects ranking. Reset it at clause boundaries.
+    function terms(value) {
+      const tokens=new Set();
+      let negative=0;
+      const words=value.toLowerCase().replace(datePattern,' ').match(/\d+(?:\.\d+)?|[\p{L}]+\d*|[,;.!?\n]/gu)||[];
+      for(const word of words){
+        if(/^(?:but|however|yet|except|[,;.!?\n])$/.test(word)){negative=0;continue;}
+        if(/^(?:no|not|never|without|denies|denied|negative|absent)$/.test(word)){
+          negative=5;continue;
+        }
+        if(!ignore.test(word) && (word.length>=4 || /^(?:bp|hr|rr|wbc|o2|spo2|lab|ed|\d)/.test(word)))
+          tokens.add((negative?'!':'')+word);
+        if(negative)negative--;
+      }
+      return tokens;
+    }
+    const wanted=terms(claim), candidates=[];
+    const sentences=new Intl.Segmenter('en',{granularity:'sentence'});
+    for(const {segment,index} of sentences.segment(text)){
+      const value=segment.trim();
+      if(!value)continue;
+      const ownDates=value.match(datePattern)||[];
+      if(dates.size && ownDates.length && !ownDates.some(d=>dates.has(d))) continue;
+      const tokens=[...terms(value)];
+      const hits=tokens.filter(w=>wanted.has(w));
+      const negation=hits.some(w=>w.startsWith('!'));
+      const conflict=tokens.some(w=>!wanted.has(w) && wanted.has(w.startsWith('!')?w.slice(1):'!'+w));
+      if(conflict || (hits.length<2 && !negation) || !hits.some(w=>!/^[!]?\d/.test(w)))continue;
+      const start=index+segment.indexOf(value);
+      candidates.push({start,end:start+value.length,hits,score:hits.length+
+        (negation?1:0)+(dates.size&&ownDates.length?2:0)});
+    }
+    const matches=[],seen=new Set();
+    for(const {start,end,hits} of candidates.sort((a,b)=>b.score-a.score||a.start-b.start)){
+      if(!hits.some(w=>!seen.has(w)))continue;
+      hits.forEach(w=>seen.add(w));
+      matches.push({start,end});
+      if(matches.length===4)break;
+    }
+    return matches.length?matches.sort((a,b)=>a.start-b.start):fallback;
+  }
   // Used both by the loopback server and the in-tab demo. Resolve against
   // the entire directory before ranking, never against the top search hits.
   function patientRouter(directory) {
@@ -224,7 +274,7 @@
     };
   }
   if (typeof module !== 'undefined') {
-    module.exports = {fragments,createDemo,patientRouter,scopeCharts,directoryPage,filterSpec,semanticBatch};
+    module.exports = {fragments,claimMatches,createDemo,patientRouter,scopeCharts,directoryPage,filterSpec,semanticBatch};
     return;
   }
 
@@ -509,6 +559,8 @@
   // Resolve an answer link against the same immutable chart version used for
   // retrieval. Only explicit references can lead to another source or visit.
   let history=[], context, returnLabel;
+  const jump=button('Related records ↓',()=>$('related').scrollIntoView({block:'center'}));
+  $('close').before(jump);jump.hidden=true;
   function renderDocument() {
     const {note,matches,why}=history.at(-1);
     $('back').hidden=history.length<2;
@@ -535,6 +587,7 @@
       for(const linked of docs) {
         const label=(linked.kind==='Encounter'?'Open visit · ':'')+title(linked)+' · '+date(linked.date);
         target.append(button(label,()=>{
+          history.at(-1).position=$('source').scrollTop;
           history.push({note:linked});
           renderDocument();
           $('back').focus({preventScroll:true});
@@ -547,13 +600,21 @@
       scope(pid,name);
     },'outline'));
     $('source').scrollTop=0;
+    jump.hidden=!siblings.length || target.getBoundingClientRect().top<innerHeight-70;
+    if (history.at(-1).position!==undefined) {
+      $('source').scrollTop=history.at(-1).position;
+      return;
+    }
     const first=$('note').querySelector('mark');
     if (first && first.getBoundingClientRect().top>innerHeight-70) first.scrollIntoView({block:'center'});
   }
-  function show(note,g,match,answer=false) {
+  function show(note,g,match,answer=false,claim='') {
     if (!g||!note||note.pid!==g.pid) return;
     context=g;
-    history=[{note,matches:match?.matches,why:match?.via?match.via+' match':''}];
+    const matches=claimMatches(note.body,claim,match?.matches);
+    const why=claim ? (matches===match.matches?'Highlighted search matches.':'Highlighted wording overlaps the answer.')+
+      ' Read the original in context.' : match?.via ? match.via+' match' : '';
+    history=[{note,matches,why}];
     returnLabel=answer?'Back to answer':match?'Back to evidence':'Back to records';
     if (!$('source').open) $('source').showModal();
     renderDocument();
@@ -563,10 +624,10 @@
   $('source').onclose=()=>{
     if ($('source').open) return;
     noteRequest?.abort();
-    context=null;history=[];
+    context=null;history=[];jump.hidden=true;
     for(const key of ['byline','source-title','match','note','related']) $(key).replaceChildren();
   };
-  async function openCitation(row,answer) {
+  async function openCitation(row,answer,claim) {
     noteRequest?.abort();
     const current=noteRequest=new AbortController();
     $('source-title').textContent='Opening record…';
@@ -583,7 +644,7 @@
       const note=graph.documents.find(d=>d.id===row.source);
       if (!note||graph.pid!==row.patient||note.pid!==row.patient||note.version!==row.version||
           note.body!==row.text||note.kind!==row.kind||note.date!==row.date) throw Error('stale');
-      show(note,graph,row,answer);
+      show(note,graph,row,answer,claim);
     } catch {
       if (!current.signal.aborted) $('source-title').textContent='The original could not be verified. Run the question again.';
     }
@@ -657,7 +718,7 @@
         const text=el('p',claim.text);
         for(const i of claim.sources) {
           const row=evidence[i-1];
-          const link=button('['+i+']',()=>openCitation(row,true),'reference');
+          const link=button('['+i+']',()=>openCitation(row,true,claim.text),'reference');
           link.setAttribute('aria-label','Read source '+i);
           link.title=title(row)+' · '+date(row.date);
           text.append(' ',link);

@@ -81,6 +81,35 @@ test('patient views keep the resource key for ownership and navigation without p
   assert.equal(ChartGraph.name({id}),'Patient '+id);
 });
 
+test('documents prioritize clinical records while attached instructions and structured reports remain in the chart',async t=>{
+  const {index}=setup(t);
+  const encounter={reference:'Encounter/check'};
+  const visit={resourceType:'Encounter',id:'check',subject,status:'finished',period:{start:'2026-05-01'},
+    type:[{text:'Encounter for symptom (procedure)'}],reasonCode:[{text:'Sore throat (finding)'}]};
+  const linked={...note('history','Cough reported yesterday.'),type:{text:'History and physical note'},context:{encounter:[encounter]}};
+  const order={resourceType:'MedicationRequest',id:'prescription',subject,encounter,status:'active',authoredOn:'2026-05-06',
+    medicationCodeableConcept:{text:'Medication A'},dosageInstruction:[{text:'Follow the printed instructions.'}]};
+  const report={resourceType:'DiagnosticReport',id:'structured',subject,encounter,code:{text:'Lab panel'},status:'final',
+    result:[{reference:'Observation/lab'}],issued:'2026-05-04'};
+  const narrative={...report,id:'letter',code:{text:'Imaging report'},conclusion:'Read by clinic staff.'};
+  const {chart,pid}=await index.sync([patient,visit,linked,order,report,narrative,observation]);
+  const render=page=>Views.main({smart:true,page,pid,chart,query:'',series:0},chart);
+  assert.deepEqual(chart.docs.map(d=>d.key),['DocumentReference/history','DiagnosticReport/letter']);
+  assert.match(render('overview'),/Medication orders/);
+  assert.match(render('overview'),/Measurements/);
+  assert.match(render('overview'),/Visit · Sore throat/);
+  assert.doesNotMatch(render('overview'),/Encounter for symptom|Medication A/);
+  assert.match(render('documents'),/Clinical notes[\s\S]*History and physical note[\s\S]*Reports[\s\S]*Imaging report/);
+  assert.doesNotMatch(render('documents'),/Medication A|Lab panel/);
+  assert.match(render('results'),/Lab panel/);
+  for(const page of ['medications','notes','sources'])assert.match(render(page),/Medication A/);
+  assert.match(Views.visitPanel(chart.visits[0],chart),/Medication A/);
+  const state=await index.search('Where are the printed instructions?',chart);
+  assert.ok(state.evidence.some(row=>row.source==='MedicationRequest/prescription'&&row.text.includes('printed instructions')));
+  const noReason=await index.sync([patient,{...visit,reasonCode:[]},linked]);
+  assert.equal(noReason.chart.visits[0].title,'Visit · History and physical note');
+});
+
 test('a matched sentence beyond 4096 characters cites the original span while the model reads the whole note',async t => {
   const {index,calls} = setup(t);
   const {chart} = await index.sync(chartRows);

@@ -435,3 +435,41 @@ test('large panels retain full lexical scope with a bounded semantic comparison'
   assert.equal(values.at(-1),.85);
   assert.equal(values.filter(v=>v===-1).length,369);
 });
+
+test('AI citations find each claim in the exact original document without changing retrieval offsets',()=>{
+  const {claimMatches}=require('../dist/provider.js');
+  const text='📄 Initial assessment\r\nHistory: fever and productive cough.\n  Oxygen saturation was 87% on room air. Later it improved to 93% with support.';
+  const fallback=Object.freeze([{start:0,end:21}]);
+  const first=claimMatches(text,'Cough was productive with fever.',fallback);
+  const oxygen=claimMatches(text,'Oxygen saturation improved from 87% on room air to 93% with support.',fallback);
+  assert.deepEqual(first.map(s=>text.slice(s.start,s.end)),['History: fever and productive cough.']);
+  assert.deepEqual(oxygen.map(s=>text.slice(s.start,s.end)),['Oxygen saturation was 87% on room air.','Later it improved to 93% with support.']);
+  assert.equal(fragments(text,oxygen).map(f=>f.text).join(''),text);
+  assert.equal(oxygen[0].start,text.indexOf('Oxygen'));
+  assert.deepEqual(fallback,[{start:0,end:21}]);
+});
+
+test('date and local negation prioritize the passage for the specific claim',()=>{
+  const {claimMatches}=require('../dist/provider.js');
+  const text='2026-01-09: There was clear drainage.\n2026-01-10: No clear drainage was seen.\n2026-01-11: Clear drainage was seen.';
+  for(const [date,term] of [['2026-01-10','No clear drainage'],['2026-01-11','Clear drainage']]){
+    const marks=claimMatches(text,term+' on '+date+'.',[]);
+    assert.deepEqual(marks.map(s=>text.slice(s.start,s.end)),[text.split('\n').find(line=>line.startsWith(date))]);
+  }
+  const marks=claimMatches(text,'There was no clear drainage.',[]);
+  assert.equal(marks.length,1);
+  assert.match(text.slice(marks[0].start,marks[0].end),/2026-01-10/);
+});
+
+test('weak matches, contradictory wording and missing segmenter retain original search highlights',t=>{
+  const {claimMatches}=require('../dist/provider.js');
+  const text='Denies nausea or dizziness. The patient reported a headache.';
+  const original=[{start:0,end:27}];
+  for(const claim of ['', 'No mention of temperature.', 'The patient reported ankle pain.', 'Nausea and dizziness were present.']){
+    assert.equal(claimMatches(text,claim,original),original);
+  }
+  const prior=Intl.Segmenter;
+  t.after(()=>{Intl.Segmenter=prior;});
+  Intl.Segmenter=undefined;
+  assert.equal(claimMatches(text,'Denies nausea or dizziness.',original),original);
+});
