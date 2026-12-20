@@ -267,7 +267,7 @@
           if (key?.trim()) result.claims=await WikiAnswers.ask(question,result.evidence,key,signal);
           else if(globalThis.ProviderAI?.enabled()) result.claims=await ProviderAI.ask(question,result.evidence,signal);
           else return {...result,error:'credentials'};
-        } catch (error) { result.error = error?.status === 429 ? 'rate_limit' : 'answer'; }
+        } catch (error) { result.error = error?.status === 429 ? 'rate_limit' : error?.code==='coverage' ? 'coverage' : 'answer'; }
         signal.throwIfAborted();
       }
       return result;
@@ -697,6 +697,7 @@
     }
     if(error) {
       box.append(el('p',({
+        coverage:'The answer did not cite both ends of the comparison. Check the dated records below.',
         credentials:'No model key is available. You can still review the matching records.',
         rate_limit:'The model is rate limited. Review the records below or try again later.'
       })[error]||'The agent could not provide a verified answer. Review the matching records below.','notice'));

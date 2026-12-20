@@ -27,7 +27,7 @@ test('ambiguous visit needs clarification before any model call; explicit day an
 });
 test('date ranges, comparative questions and ordinary names do not select an arbitrary encounter',()=>{
  const g=chart();
- for(const question of ['What happened after the August visit?', 'How did my March and August visits differ?', 'What may have been prescribed?', 'What happened between March and August?']){
+ for(const question of ['What happened after the August visit?', 'How did my March and August visits differ?', 'What may have been prescribed?', 'What may have happened at my visit?', 'What happened between March and August?']){
    assert.deepEqual(patientWindow(g,question).graph.documents,g.documents);
  }
 });

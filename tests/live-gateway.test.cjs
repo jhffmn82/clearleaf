@@ -256,3 +256,22 @@ test('out-of-range citations, key echoes and provider failures return safe error
   sim.secret = '';
   assert.deepEqual(send(request()),{error:'unavailable'});
 });
+const compare='Compare dizziness at the first and last exams.';
+test('comparison checks first and last dated citations and restores the UI ranking after one retry',async()=>{
+  const {sim,fhir,ask,posts}=setup();
+  const last={...note,id:'doc-z',date:'2026-02-07'};
+  fhir.set(base+key(last),content(last));
+  sim.beforeReply=()=>{sim.reply=completion([claim,{...claim,sources:[3]}])};
+  const result=await ask(compare,[row(last),b,a,lab]);
+  assert.equal(posts.length,2);
+  assert.deepEqual(result.map(c=>c.sources),[[3],[1]]);
+  for(const post of posts)assert.deepEqual(JSON.parse(post.options.body).sources,[a,row(last),lab,b].sort((x,y)=>x.alias.localeCompare(y.alias)||x.date.localeCompare(y.date)).map(descriptor));
+});
+test('missing comparison dates cannot be satisfied by another patient or an unrelated record',async()=>{
+  const {sim,fhir,ask,posts}=setup();
+  const last={...note,id:'doc-z',date:'2026-02-07'};
+  fhir.set(base+key(last),content(last));
+  sim.reply=completion([claim,{...claim,sources:[4]},{...claim,text:'Weight recorded.',sources:[2]}]);
+  await assert.rejects(ask(compare,[a,lab,b,row(last)]),{code:'coverage'});
+  assert.equal(posts.length,2);
+});
