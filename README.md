@@ -18,7 +18,7 @@ Clearleaf lets patients ask one question in everyday language across those sourc
 
 ### Try the same workflow without signing in
 
-The [three authored histories](dist/histories.js) are independent of SMART. You can read their timelines without a key. For a generated answer, use the one-time OpenRouter key field. No shared Google or OpenRouter key is configured on the public site.
+From the [public portal](https://jhffmn82.github.io/clearleaf/), choose **Try the AI demo**. The [three authored histories](dist/histories.js) are independent of SMART. The published examples use a [Google Apps Script service](google/README.md) so visitors can ask without supplying a key. The browser sends the question, case ID and selected record IDs. Google resolves each ID against the same fictional case and sends the selected records and question to OpenRouter. The free daily allowance is shared. If it runs out, expand **Sources** to review the retrieved evidence. The service cannot read your SMART or provider chart. A fork uses its own one-time key field by default.
 
 | Case | Question to try | What to check in the original |
 |---|---|---|

@@ -5,6 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {Credentials} = require('./backend/credentials.cjs');
+const {patientRouter} = require('./dist/provider.js');
 require('./dist/answers.js');
 
 const assets = new Map([
@@ -66,8 +67,21 @@ function verified(store,pid,rows) {
   });
 }
 
-async function request(store,keys,route,body,signal) {
-  const {q='',offset=0,pid='',question} = body;
+function* directory(store) {
+  // The local snapshot is immutable for the life of this server. Do not
+  // confuse the first page of a filtered UI list with the whole directory.
+  let offset = 0;
+  while (true) {
+    const {items,total} = store.directory('',offset);
+    yield* items;
+    offset += items.length;
+    if (offset >= total) return;
+    check(items.length,409);
+  }
+}
+
+async function request(store,keys,resolve,route,body,signal) {
+  const {q='',offset=0,pid:requested='',question} = body;
   const fields = (...names) => check(Object.keys(body).every(k => names.includes(k)));
   if (route === 'directory') {
     fields('q','offset');
@@ -75,17 +89,20 @@ async function request(store,keys,route,body,signal) {
     const {total,items} = store.directory(q.trim(),offset);
     return {total,items,keySaved:keys.saved()};
   }
-  check(typeof pid === 'string' && (!pid || /^Patient\/(?!\.{1,2}$)[A-Za-z0-9.-]{1,64}$/.test(pid)));
+  check(typeof requested === 'string' && (!requested || /^Patient\/(?!\.{1,2}$)[A-Za-z0-9.-]{1,64}$/.test(requested)));
   if (route === 'chart') {
     fields('pid');
-    check(pid);
-    return chart(store,pid);
+    check(requested);
+    return chart(store,requested);
   }
   fields('pid','question');
   check(Object.hasOwn(body,'pid') && typeof question === 'string' && question.trim() && question.length <= 4096);
+  const plan = resolve(question.trim(),requested);
+  if (plan.error) return plan;
+  const {pid} = plan;
   if (pid) chart(store,pid);
-  const {evidence,reranked,omitted} = await store.search(question.trim(),pid);
-  const result = {evidence:verified(store,pid,evidence),reranked,omitted};
+  const {evidence,reranked,omitted} = await store.search(plan.question,pid);
+  const result = {scope:pid,scopeName:plan.name,evidence:verified(store,pid,evidence),reranked,omitted};
   if (route === 'search' || !evidence.length || signal.aborted) return result;
   let key;
   try { if (keys.saved()) key = await keys.read(); } catch {}
@@ -95,7 +112,7 @@ async function request(store,keys,route,body,signal) {
   verified(store,pid,result.evidence);
   if (signal.aborted) return result;
   try {
-    result.claims = await WikiAnswers.ask(question.trim(),result.evidence,key,signal);
+    result.claims = await WikiAnswers.ask(plan.question,result.evidence,key,signal);
   } catch (error) {
     result.error = error?.status === 429 ? 'rate_limit' : 'answer';
   }
@@ -107,6 +124,7 @@ function createProviderServer({
   store = require('./backend/note-store.cjs').openReadOnly(),
   credentials = new Credentials(path.join(__dirname,'data','openrouter.dpapi'))
 }={}) {
+  const resolve = patientRouter(directory(store));
   const server = http.createServer(async (req,res) => {
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Referrer-Policy','no-referrer');
@@ -129,7 +147,7 @@ function createProviderServer({
         check(!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin',403);
         const controller = new AbortController();
         res.once('close', () => controller.abort());
-        const result = await request(store,credentials,route,await read(req),controller.signal);
+        const result = await request(store,credentials,resolve,route,await read(req),controller.signal);
         if (!res.destroyed) json(200,result);
         return;
       }

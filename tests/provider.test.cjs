@@ -5,7 +5,7 @@ const {once} = require('node:events');
 const {DatabaseSync} = require('node:sqlite');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const {createProviderServer} = require('../provider.cjs');
-const {fragments,createDemo} = require('../dist/provider.js');
+const {fragments,createDemo,patientRouter} = require('../dist/provider.js');
 const {openReadOnly} = require('../backend/note-store.cjs');
 const histories = require('../dist/histories.js');
 const local = globalThis.fetch;
@@ -112,11 +112,90 @@ test('read-only temporary SQLite source supports scoped records, local semantic 
     assert.ok(evidence.some(r => r.text.includes('propranolol')));
     assert.ok(evidence.every(r => r.patient === key && r.alias === 'P1' && r.matches.length));
     assert.equal(reranked,true);
+    const named = await (await post('search',{pid:'',question:'tell me about june ellis'})).json();
+    assert.equal(named.scope,key);
+    assert.ok(named.evidence.length);
+    assert.ok(named.evidence.every(r => r.patient === key && r.name === 'June Ellis'));
+    assert.doesNotMatch(JSON.stringify(named),/Devon Park|incision/);
   });
   assert.equal(reads.mock.callCount(),0);
   assert.equal(fetch.mock.callCount(),0);
   assert.deepEqual(fs.readdirSync(dir),['source.sqlite']);
   assert.ok(before.equals(fs.readFileSync(file)));
+});
+
+test('name resolution precedes local retrieval and inference, even for a patient on a later page',async t => {
+  const store = fixture();
+  store.graph(pid).name = 'Devon Park';
+  store.graph(other).name = 'Abdul Koepp';
+  const page = store.directory();
+  store.directory = (_q,offset) => ({...page,items:page.items.slice(offset,offset+1)});
+  const search = t.mock.method(store,'search');
+  const read = t.mock.fn(credentials.read);
+  const fetch = t.mock.method(globalThis,'fetch',async () => response([{text:'Denied dizziness.',sources:[1]}]));
+  await withServer({store,credentials:{saved:() => true,read}},async post => {
+    for (const text of ['tell me about abdul koepp','What did Abdul Koepp report about dizziness?']) {
+      const result = await (await post('ask',{pid:'',question:text})).json();
+      assert.equal(result.scope,other);
+      assert.equal(result.scopeName,'Abdul Koepp');
+      assert.deepEqual(result.evidence.map(row => row.patient),[other]);
+      assert.deepEqual(result.claims[0].sources,[1]);
+      const [query,scope] = search.mock.calls.at(-1).arguments;
+      assert.equal(scope,other);
+      assert.doesNotMatch(query,/abdul|koepp/i);
+      const sent = JSON.parse(JSON.parse(fetch.mock.calls.at(-1).arguments[1].body).messages[1].content);
+      assert.equal(sent.question,query);
+      assert.deepEqual(sent.evidence.map(row => row.text),['Follow-up. Denied dizziness.']);
+    }
+    assert.match(search.mock.calls[0].arguments[0],/clinical history/);
+    assert.match(search.mock.calls[1].arguments[0],/dizziness/);
+    for (const [selected,text] of [[pid,'Tell me about Abdul Koepp'],['','Tell me about Abdul Kop'],
+      ['','Compare Abdul Koepp and Devon Park'],['','How does Abdul Koepp compare with other patients?']]) {
+      const result = await (await post('ask',{pid:selected,question:text})).json();
+      assert.ok(result.error);
+      assert.deepEqual(result.evidence,[]);
+      assert.equal(result.claims,undefined);
+    }
+    assert.equal(search.mock.callCount(),2);
+    assert.equal(fetch.mock.callCount(),2);
+    assert.equal(read.mock.callCount(),2);
+    const cohort = await (await post('search',{pid:'',question:'Which patients reported dizziness?'})).json();
+    assert.equal(cohort.scope,'');
+    assert.equal(cohort.evidence.length,2);
+  });
+});
+
+test('ambiguous full names, partial matches and mixed scope cannot fall through to an arbitrary patient',() => {
+  const resolve = patientRouter([{pid,name:'Abdul Koepp'},{pid:other,name:'Abdúl Koepp'}]);
+  for (const text of ['Tell me about Abdul Koepp','Abdúl Koepp’s visits','How is ABDUL   KOEPP doing?'])
+    assert.equal(resolve(text).error,'ambiguous_patient');
+  for (const text of ['tell me about abdul','tell me about Abdul Koeppsen','Who is Avery Stone?',
+    'Tell  me   about Abdul Koep and other patients'])
+    assert.equal(resolve(text).error,'unknown_patient');
+  for (const text of ['Which patients reported problems getting to follow-up?','Tell me about patients with diabetes.',
+    'Who reported dizziness?','Who has a history of hypertension?','Who is taking propranolol?',
+    'Describe the reasons for missed appointments across the cohort.'])
+    assert.deepEqual(resolve(text),{pid:'',question:text});
+});
+
+test('hosted mode scopes by full name before scoring and rejects unknown people without a model request',async t => {
+  const score = t.mock.fn(async (_q,rows) => rows.map(() => .95));
+  const fetch = t.mock.method(globalThis,'fetch',async () => response([]));
+  const demo = createDemo(histories,score,async (_q,rows) => rows.map(() => 1));
+  const signal = new AbortController().signal;
+  for (const question of ['Tell me about Abdul Koepp','Tell me about June Ellis and Mara Lake',
+    'What did June Ellis have in common with the other patients?']) {
+    const data = await demo('ask',{pid:'',question},signal,'fixture-key');
+    assert.ok(data.error);
+    assert.deepEqual(data.evidence,[]);
+  }
+  assert.equal(score.mock.callCount()+fetch.mock.callCount(),0);
+  const result = await demo('ask',{pid:'',question:'Tell me about JUNE ELLIS'},signal,'fixture-key');
+  assert.equal(result.scopeName,'June Ellis');
+  assert.ok(result.evidence.length);
+  assert.ok(result.evidence.every(row => row.name === 'June Ellis' && row.alias === 'P1'));
+  assert.ok(score.mock.calls[0].arguments[1].every(row => row.pid === result.scope));
+  assert.equal(fetch.mock.callCount(),1);
 });
 
 test('asking uses the exact full bodies, trusted aliases and the saved free route only on explicit request',async t => {

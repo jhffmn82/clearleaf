@@ -4,7 +4,7 @@
 
 Record your own screen and microphone in OBS Studio. A camera is optional. Show the live app and SMART code and explain requirements 1 through 5. The **entire YouTube upload must be 10 minutes or less**. This script reserves the last 15 seconds for transitions. Rehearse at a comfortable pace, leave time to click and pause, and trim pauses if necessary. Review the words for accuracy and adapt them to your own experience.
 
-Before recording, open the links above in separate tabs. Increase the editor font size. Practice the SMART launch with a fictional patient who has several visits. Sign out, then start the recording on the welcome page. Keep credentials, browser history, authorization codes, callback parameters and tokens out of the recording. For an AI answer, test a one-time OpenRouter key beforehand and hide credential entry from capture. The public demo does not supply a key. Use only synthetic data.
+Start at [the evaluator’s public link](https://jhffmn82.github.io/clearleaf/). Use the links on that page for the demo, code and provider view. Keep the SMART flow in the launch tab. Increase the editor font size. Practice the SMART launch with a fictional patient who has several visits. Sign out, then start the recording on the welcome page. Keep credentials, browser history, authorization codes, callback parameters and tokens out of the recording. For an AI answer, use **Try the AI demo** on this site. Google Apps Script handles the key for these fictional cases. Check the free quota before recording the question. If necessary, record this section after the quota resets. Use only synthetic data.
 
 Read the paragraphs aloud. The italic lines are screen directions. Use the alternate paragraph only if the model is unavailable.
 
@@ -76,7 +76,7 @@ Back in the portal, I can open a dated record directly. That works without a lan
 
 ## 5:45–6:55 · Ask the patient assistant
 
-*Open **Preparing for a visit**. Show June’s timeline. Type the question below and choose **Ask an AI Agent**. Keep key entry off screen. While the search runs, point to the dated sources.*
+*Sign out of SMART. From the same public welcome page choose **Try the AI demo** and **Preparing for a visit**. Show June’s timeline. Type the question below and choose **Ask an AI Agent**. While the search runs, point to the dated sources.*
 
 I’ve switched to a separate fictional history. It lets me demonstrate the same sequence of events regardless of which sandbox patient was available.
 
@@ -114,7 +114,7 @@ On January thirteenth, the surgeon observed a small opening and planned a swab. 
 
 ## 8:45–9:15 · Show the separate provider demo
 
-*Open the [hosted provider demo](https://jhffmn82.github.io/clearleaf/provider.html). Search “Who reported trouble getting a ride?” with **Find evidence**. Open a source.*
+*Follow the **Provider view** link on the case page. Search “Who reported trouble getting a ride?” with **Find evidence**. Open a source.*
 
 This provider demo searches eleven fictional histories in memory, separate from SMART. I can find evidence without a key. Mentioning a ride could mean the person had transportation. I’d check the context. Ranked matches alone can’t give me a reliable count.
 
@@ -122,7 +122,7 @@ This provider demo searches eleven fictional histories in memory, separate from 
 
 *Return to **About Clearleaf** and open the privacy explanation.*
 
-For answers, OpenRouter and a provider receive my question and selected fictional records. For identified data I’d require hospital hosting, authorized access, an approved in-house model and a no-training agreement.
+In these examples, Google receives my question and the record IDs. OpenRouter and a provider receive the question and selected fictional records. For identified data I’d require hospital hosting, authorized access, an approved in-house model and a no-training agreement.
 
 I want patients to know what happened, where it was documented and what they still need to ask. Thank you.
 

@@ -53,7 +53,7 @@
   $('status').textContent='Loading the fictional chart…';
   checkLocal=loopback;
   $('access').hidden=checkLocal||hosted;
-  $('privacy').textContent=hosted?'Use fictional details only. Google Apps Script sends your question and selected complete fictional records to OpenRouter and a free model provider.':
+  $('privacy').textContent=hosted?'Use fictional details only. Google Apps Script receives your question and source IDs. It sends the question and matching fictional records to OpenRouter and a free model provider.':
    checkLocal?'Use fictional details only. Clearleaf will check for a model on this computer when you ask.':cloudNotice;
   if(item.anchor){
    $('ask').insertAdjacentHTML('afterbegin','<div id="visit-scope"><label for="scope">Which visits should I include?</label><select id="scope" aria-describedby="scope-note"><option value="linked">Right knee surgery and linked visits</option><option value="chart">Entire patient chart</option></select><p id="scope-note" class="fine"></p></div>');
@@ -170,7 +170,7 @@
    if(current())show('The model returned no supported answer. You can review the sources below.',answer);
   }catch(error){
    if(!current())return;
-   if(hosted&&error?.demo==='limit')show('OpenRouter is limiting free requests. Try again later or read the sources below.');
+   if(hosted&&error?.demo==='limit')show('OpenRouter is limiting free requests. No answer was generated. Open Sources below to review the matching records.');
    else if(hosted&&error?.demo==='invalid')show('The demo could not match this question to the case. Reload the page and try again.');
    else if(hosted&&error?.demo&&error.demo!=='unverified')show('The AI agent is temporarily unavailable. Try again later or read the sources below.');
    else if(error?.status===429||/rate limit/i.test(error?.message))show('OpenRouter’s free model is rate limited (HTTP 429). Try later. Your sources are still available.');

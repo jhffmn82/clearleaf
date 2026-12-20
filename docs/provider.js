@@ -19,6 +19,54 @@
     if (end < text.length) parts.push({text:'…'});
     return parts;
   }
+  // Used both by the loopback server and the in-tab demo. Resolve against
+  // the entire directory before ranking, never against the top search hits.
+  function patientRouter(directory) {
+    const tokens = text => [...text.matchAll(/[\p{L}\p{M}\p{N}]+/gu)].map(m => ({
+      word:m[0].normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),start:m.index,end:m.index+m[0].length
+    }));
+    const names = new Map();
+    for (const {pid,name} of directory) {
+      const words = tokens(name || '').map(t => t.word);
+      if (words.length < 2) continue;
+      if (!names.has(words[0])) names.set(words[0],[]);
+      names.get(words[0]).push({words,pid,name});
+    }
+    return (question,pid='') => {
+      const parts = tokens(question), hits = [];
+      parts.forEach(({word,start},i) => {
+        for (const person of names.get(word) || []) {
+          if (person.words.every((w,j) => parts[i+j]?.word === w))
+            hits.push({...person,start,end:parts[i+person.words.length-1].end});
+        }
+      });
+      const normalized = parts.map(p => p.word).join(' ');
+      const cohort = /\b(?:patients|people|cohort|population|everyone|everybody|others|all charts|across charts|anyone else)\b/.test(normalized);
+      const lookup = normalized.match(/\b(?:tell me (?:more )?about|who is(?! \w+ing\b)|what do you know about|(?:patient|person) named|(?:chart|records?) for|(?:summary|overview) of) (.+)/)?.[1];
+      const stop = error => ({error,evidence:[]});
+      if (!hits.length) {
+        // A person lookup that fails must not degrade into similarity search.
+        const group = /^(?:(?:all|my|the|these|other|our) )*(?:patients|people|cohort|population|everyone|everybody)\b/.test(lookup);
+        const selected = pid && /^(?:his|her|their|this patient|the patient|the selected patient)\b/.test(lookup);
+        if (lookup && !group && !selected && (!cohort || /\b(?:or|and|with other|versus|vs|compared?)\b/.test(lookup)))
+          return stop('unknown_patient');
+        if (pid && cohort) return stop('mixed_scope');
+        return {pid,question};
+      }
+      const person = hits[0];
+      if (hits.some(h => h.pid !== person.pid)) return stop('ambiguous_patient');
+      if (pid && pid !== person.pid) return stop('different_patient');
+      if (cohort || /\b(?:versus|vs|compared? (?:to|with)|everyone else)\b/i.test(question))
+        return stop('mixed_scope');
+      let query = question;
+      for (const {start,end} of hits.reverse()) query = query.slice(0,start)+'this patient'+query.slice(end);
+      if (/\b(?:or|and)\s+this patient\b|\bthis patient\s+(?:or|and)\s+(?!(?:his|her|their|the|what|when|why|how|which|whether|show|list|summarize)\b)\p{L}+\s+\p{L}+/iu.test(query))
+        return stop('ambiguous_patient');
+      if (/^(?:please\s+)?(?:(?:tell me (?:more )?about|who is|what do you know about|what can you tell me about|summarize|(?:give me )?(?:a )?(?:summary|overview) of)\s+)?(?:patient\s+)?this patient(?:['’]s (?:chart|history|records))?[\s.?!]*$/i.test(query))
+        query = 'Summarize this patient’s documented clinical history, including symptoms, conditions, medications, procedures, test results and follow-up. Mention gaps in the selected evidence.';
+      return {pid:person.pid,name:person.name,question:query};
+    };
+  }
   // The hosted page has its own in-tab corpus. No SMART client, local
   // directory route, upload or persisted chart can feed these examples.
   function createDemo(histories,score,rerank) {
@@ -27,6 +75,7 @@
         ...NoteGraph.build([patient,...resources],{structured:true}),name:patient.name[0].text
       })).sort((a,b) => a.name.localeCompare(b.name));
     const byId = new Map(charts.map(g => [g.pid,g]));
+    const resolve = patientRouter(charts);
     return async (action,{pid,question,q='',offset=0},signal,key) => {
       signal.throwIfAborted();
       if (action === 'directory') {
@@ -38,6 +87,9 @@
       if (pid !== '' && !byId.has(pid)) throw Error('unavailable');
       if (action === 'chart' && pid) return byId.get(pid);
       if (action !== 'search' && action !== 'ask') throw Error('unavailable');
+      const route = resolve(question,pid);
+      if (route.error) return route;
+      ({pid,question} = route);
       const graphs = pid ? [byId.get(pid)] : charts;
       const rows = graphs.flatMap(g => NoteGraph.embeddingRows(g,NoteRAG.rows(g)));
       let scores = null;
@@ -46,6 +98,8 @@
       const result = await NoteRAG.retrieve({question,graphs,scores,rerank,signal});
       signal.throwIfAborted();
       result.semantic = !!scores;
+      result.scope = pid;
+      result.scopeName = route.name;
       const aliases = new Map();
       for (const row of result.evidence) {
         const graph = byId.get(row.patient);
@@ -64,7 +118,7 @@
       return result;
     };
   }
-  if (typeof module !== 'undefined') { module.exports = {fragments,createDemo}; return; }
+  if (typeof module !== 'undefined') { module.exports = {fragments,createDemo,patientRouter}; return; }
 
   const $ = id => document.getElementById(id);
   const hosted = !document.body.hasAttribute('data-local');
@@ -207,12 +261,12 @@
         button('Try again',() => list(patient)));
     }
   }
-  function scope(patient) {
-    resetResults();
+  function scope(patient,name) {
+    if (!name) resetResults();
     pid = patient;
     $('all').hidden = !pid;
     $('filter').hidden = !!pid;
-    $('scope').textContent = pid ? 'One patient' : 'All patients';
+    $('scope').textContent = name || (pid ? 'One patient' : 'All patients');
     $('scope-info').textContent = pid ? 'Searching only this patient’s clinical notes and structured records.' : 'Search clinical notes and structured records across the patient list.';
     $('list-title').textContent = pid ? 'Patient records' : 'Patients';
     list(pid);
@@ -295,10 +349,18 @@
     const controller = active = new AbortController();
     busy(true);
     $('status').textContent = (ask ? 'Finding records and asking the agent…' : 'Finding records…') +
-      (pid ? ' Indexing can take time on the first search.' : ' Indexing all patients can take time on the first search.');
+      ' Indexing can take time on the first search.';
     try {
       const data = await post(ask ? 'ask' : 'search',{pid,question},controller.signal,key);
       if (controller.signal.aborted) return;
+      const notice = {
+        unknown_patient:'No exact patient name matched. Check the full name or select a patient from the list.',
+        ambiguous_patient:'The question does not identify just one patient. Choose a single chart and ask again.',
+        different_patient:'That name differs from the selected chart. Return to All patients to choose another chart.',
+        mixed_scope:'Ask about one named patient or the group in separate questions.'
+      }[data.error];
+      if (notice) { $('status').textContent = notice; return; }
+      if (data.scope && data.scope !== pid) scope(data.scope,data.scopeName);
       $('status').textContent = '';
       results(data,question);
     } catch (error) {
