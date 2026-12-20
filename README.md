@@ -1,6 +1,6 @@
 # Clearleaf · A patient portal with a chart-based AI assistant
 
-[Open the patient portal](https://jhffmn82.github.io/clearleaf/) · [Open the provider view](https://jhffmn82.github.io/clearleaf/provider.html) · [Recording guide](DEMO.md) · [Technical review](REVIEW.md)
+[**Clearleaf entry portal**](https://jhffmn82.github.io/clearleaf/portal.html) · [Patient portal](https://jhffmn82.github.io/clearleaf/) · [Provider portal](https://jhffmn82.github.io/clearleaf/provider.html) · [Recording guide](DEMO.md) · [Technical review](REVIEW.md)
 
 A patient preparing for an appointment may remember calling about a symptom without remembering the date or which office answered. Clearleaf lets them ask a question across their own visits, read a short answer and follow each claim to the original record. It uses **retrieval-augmented generation (RAG)**. The app searches the chart first, then gives a language model the relevant notes and structured records to answer the question.
 
@@ -11,6 +11,8 @@ A patient preparing for an appointment may remember calling about a symptom with
 Clearleaf extends a basic single-patient view with a dated timeline, a document reader, links between visits and records, and an assistant that cites its sources. Use the chart to look up a known report or prescription. Ask the assistant when the answer depends on what the patient described in one note, what a clinician observed later, or what the next visit documented about a plan.
 
 ### Launch instructions for reviewers
+
+The [entry portal](https://jhffmn82.github.io/clearleaf/portal.html) offers both routes and an overview of how Clearleaf works. Choose **Patient portal** to begin the sign-in below, or **Provider portal** to open the public synthetic directory. Each direct link also works on its own.
 
 1. In a current browser with JavaScript and tab session storage enabled, open **[https://jhffmn82.github.io/clearleaf/](https://jhffmn82.github.io/clearleaf/)**. This starts a **standalone patient launch** directly in the SMART Health IT R4 simulator. Stay in this tab. The issuer, public client ID, scopes and redirect are preset. No separate launcher setup or personal AI key is required on this deployment.
 2. Follow the simulator’s sign-in prompts for a fictional patient and approve read access. Available patients and prompts depend on the sandbox session. In a real deployment the health system would authenticate the patient or authorized proxy and determine which charts they can access.

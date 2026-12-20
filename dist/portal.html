@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Clearleaf · Patient and provider portals</title>
+  <meta name="description" content="Open your Clearleaf patient chart or the provider directory. Learn how Clearleaf answers questions from clinical notes and links back to the original records.">
+  <link rel="icon" href="./leaf.svg">
+  <link rel="stylesheet" href="./portal.css">
+</head>
+<body>
+  <header>
+    <div class="wrap mast">
+      <h1><img src="./leaf.svg" alt="" width="38" height="38">Clearleaf</h1>
+      <nav aria-label="Page sections">
+        <a href="#about">About</a>
+        <a href="#data" class="notice">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 5v6c0 5 3.5 9 8.5 11 5-2 8.5-6 8.5-11V5Z"/><path d="m8.5 12 2.5 2.5 4.8-5.2"/></svg>
+          Synthetic data only
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="portals" aria-label="Choose a portal">
+      <a class="portal patient" href="./" aria-labelledby="patient-title patient-action" aria-describedby="patient-info">
+        <img class="art" src="./patient-record.svg" alt="" width="216" height="240">
+        <h2 id="patient-title">Patient portal</h2>
+        <p id="patient-info">Review your visits, read your notes and ask questions about your own health history.</p>
+        <span class="action" id="patient-action">Sign in with SMART
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </span>
+      </a>
+      <a class="portal provider" href="./provider.html" aria-labelledby="provider-title provider-action" aria-describedby="provider-info">
+        <img class="art" src="./provider-record.svg" alt="" width="216" height="240">
+        <h2 id="provider-title">Provider portal</h2>
+        <p id="provider-info">Filter patient records, compare findings across visits and check the original clinical notes.</p>
+        <span class="action" id="provider-action">Open patient directory
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </span>
+      </a>
+    </nav>
+
+    <section class="about" id="about" aria-labelledby="about-heading">
+      <div class="intro">
+        <h2 id="about-heading">About Clearleaf</h2>
+        <p>Clearleaf is a patient portal and clinical search tool. Its AI assistant answers questions about a medical history and links each answer to the records it used.</p>
+        <h3>Why we built it</h3>
+        <p>A medication list can tell you what was prescribed. A phone note might explain that the prescription was never filled. A later visit might say why. Clearleaf brings those details together so patients and care teams can see what happened without opening every note.</p>
+      </div>
+      <section class="how" aria-labelledby="how-heading">
+        <h3 id="how-heading">How it works</h3>
+        <p>Clearleaf uses retrieval-augmented generation (RAG).</p>
+        <ol>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+            <div><h4>Find relevant records</h4><p>The assistant looks for keywords and similar meanings in clinical notes and structured records, such as prescriptions.</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6m10 6v7a2 2 0 0 1-2 2h-2m-10 0v2l4-2M6 11h6m-6 4h9M18 1c.5 3.5 1.5 4.5 5 5-3.5.5-4.5 1.5-5 5-.5-3.5-1.5-4.5-5-5 3.5-.5 4.5-1.5 5-5Z"/></svg>
+            <div><h4>Read the surrounding context</h4><p>Clearleaf ranks the matches by relevance. The AI reads the full notes behind the strongest matches and cites them in its answer.</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9l-7-7Zm0 0v7h7M8.5 15l2.5 2.5 5-5"/></svg>
+            <div><h4>Check the source</h4><p>Open a numbered citation to see the highlighted text, read the original record and follow its link to the visit when available.</p></div>
+          </li>
+        </ol>
+      </section>
+    </section>
+
+    <section id="data" aria-labelledby="data-heading">
+      <h3 id="data-heading">About the data</h3>
+      <p>This site uses fictional records from the SMART Health IT sandbox. Patient sign-in opens one authorized chart. The provider directory searches public synthetic records separately. Use fictional details only. AI can miss information or misread a note, so check the source before relying on an answer.</p>
+      <details>
+        <summary>How search and data sharing work</summary>
+        <p>Clearleaf reads FHIR records and builds a search index in the browser tab. It combines keyword matching with BGE Small embeddings and uses the MiniLM reranker to compare the strongest matches with the question. For large provider searches, it limits semantic comparison to a shortlist. Ranked results can miss patients and cannot establish a population count.</p>
+        <p>When you ask the hosted assistant, a Google Apps Script service receives the question, record references and content fingerprints. It checks the selected records against the public FHIR server before sending the question and up to 20 matching records to a model through OpenRouter. It does not receive the patient’s SMART access token.</p>
+        <p>Using identified patient records would require hospital access controls, an approved in-house model and an agreement that patient data cannot be used for training.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

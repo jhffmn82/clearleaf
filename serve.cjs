@@ -13,7 +13,8 @@ const root = path.join(__dirname, 'dist');
 const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml', woff2: 'font/woff2', txt: 'text/plain', wasm: 'application/wasm', onnx: 'application/octet-stream' };
 const maxBytes = 10 * 1024 * 1024;
 const patientAssets=new Set([
-  'provider.html','provider.js','provider.css',
+  'portal.html','portal.css','patient-record.svg','provider-record.svg',
+  'provider.html','provider.js','provider.css','provider-ai.js','panel.js',
   'stories.html','stories.js','demo-endpoint.js','review.css','histories.js',
   'index.html','patient.js','patient-scope.js','patient.css','welcome.js','about.css',
   'style.css','leaf.svg','landscape.svg','icons.js','wiki-smart.js','wiki-text.js',

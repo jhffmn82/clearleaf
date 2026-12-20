@@ -91,7 +91,9 @@ async function local(t,{saved=false,now=Date.now,provider,search,realPool=false}
 
 test('patient HTTP allowlist denies workspace APIs, fixtures, arbitrary assets and cross-origin requests',async t=>{
   const {get,post,workers}=await local(t);
-  for(const asset of ['/','/index.html?state=return','/wiki-smart.js','/vendor/fhir-client.js']){
+  for(const asset of ['/','/index.html?state=return','/wiki-smart.js','/vendor/fhir-client.js',
+    '/portal.html','/portal.css','/patient-record.svg','/provider-record.svg',
+    '/provider.html','/panel.js','/provider-ai.js']){
     const res=await get(asset);
     assert.equal(res.status,200,asset);
     assert.equal(res.headers.get('cache-control'),'no-store');
