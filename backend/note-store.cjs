@@ -4,17 +4,13 @@
 const fs=require('node:fs'),path=require('node:path');
 const {DatabaseSync}=require('node:sqlite');
 const {encode,encodeSentences}=require('./embed.cjs');
+const {scopeCharts}=require('../dist/provider.js');
 const {PROMPT}=require('../dist/wiki-vectors.js');
 const reranker=require('../dist/reranker.js');
 for(const part of ['extra-fhir','patient-scope','source-body','wiki-text','wiki-search','measurements','note-graph','note-rag'])require('../dist/'+part+'.js');
 const defaultPath=path.join(__dirname,'../data/prepared.sqlite');
 function sources(filename){
-  if(!fs.existsSync(filename)){
-    if(filename!==defaultPath)throw Error('Source not found');
-    const examples=require('../dist/histories.js');
-    return [examples.patient,examples.atlas,examples.infection,...examples.population]
-      .map(({patient,resources})=>({...NoteGraph.build([patient,...resources],{structured:true}),name:patient.name[0].text}));
-  }
+  if(!fs.existsSync(filename))throw Error('No provider database. Set CLEARLEAF_NOTE_SOURCE to the synthetic SQLite source.');
   const db=new DatabaseSync(filename,{readOnly:true});
   try{
     db.exec('PRAGMA query_only=ON; BEGIN');
@@ -47,9 +43,9 @@ function openReadOnly(filename=process.env.CLEARLEAF_NOTE_SOURCE||defaultPath){
     const filtered=charts.filter(g=>parts.every(part=>(g.name+' '+g.pid).toLowerCase().includes(part)));
     return {total:filtered.length,items:filtered.slice(offset,offset+30).map(g=>({pid:g.pid,name:g.name,documents:g.documents.length}))};
   }
-  async function rank(question,pid){
+  async function rank(question,pid,filters){
     if(done||!question?.trim())throw Error('context');
-    const graphs=pid?[graph(pid)]:charts.filter(g=>g.documents.length);
+    const graphs=scopeCharts(pid?[graph(pid)]:charts,filters,pid);
     const texts=graphs.flatMap(g=>NoteGraph.embeddingRows(g,NoteRAG.rows(g))).map(r=>r.text.trim().replace(/\s+/g,' '));
     if(!texts.length)return {evidence:[],reranked:false,omitted:0};
     const missing=[...new Set(texts.filter(t=>!vectors.has(t)))];
@@ -69,8 +65,8 @@ function openReadOnly(filename=process.env.CLEARLEAF_NOTE_SOURCE||defaultPath){
     if(done)throw Error('closed');
     return results;
   }
-  function search(question,pid=''){
-    const task=pending.then(()=>rank(question,pid));
+  function search(question,pid='',filters){
+    const task=pending.then(()=>rank(question,pid,filters));
     pending=task.catch(()=>{});
     return task;
   }

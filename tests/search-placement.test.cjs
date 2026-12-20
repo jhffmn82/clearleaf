@@ -19,15 +19,16 @@ function patientControls(html) {
   assert.doesNotMatch(html,/Run search|Search or ask|class="suggested"|data-a="prompt"|<kbd>/);
 }
 
-test('patient overview places one agent question field between the hero and columns', () => {
+test('patient overview places one agent question field between identity and chart contents', () => {
   for (const smart of [false, true]) {
     const html = render('overview', '', smart);
     patientControls(html);
     const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)[0];
     assert.doesNotMatch(header, /id="search"|data-a="ask"/);
-    const between = html.match(/<section\b[^>]*class="[^"]*\bhero\b[^"]*"[^>]*>[\s\S]*?<\/section>([\s\S]*?)<div\b[^>]*class="[^"]*\bcolumns\b/);
+    const between = html.match(/<section class="(hero|chart-identity)">[\s\S]*?<\/section>([\s\S]*?)<div\b[^>]*class="[^"]*\bcolumns\b/);
     assert.ok(between);
-    patientControls(between[1]);
+    assert.equal(between[1],smart?'chart-identity':'hero');
+    patientControls(between[2]);
   }
 });
 

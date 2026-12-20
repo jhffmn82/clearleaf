@@ -291,7 +291,7 @@ test('static Pages entry uses relative assets, a portal link and a one-use promp
   }
 });
 
-test('hosted provider searches only the 11 examples, ranks note and structured sources, asks with a one-time key',async t => {
+test('explicit provider fixtures rank notes and structured sources and support an optional one-time key',async t => {
   const fetch = t.mock.method(globalThis,'fetch',async () => response([{text:'The records describe follow-up.',sources:[1]}]));
   const score = t.mock.fn(async (_q,rows) => rows.map(r => /ride|transportation|taxi/i.test(r.text) ? 0.95 : 0));
   const rerank = t.mock.fn(async (_q,passages) => passages.map(t => /ride|transportation|taxi/i.test(t) ? 1 : 0));
@@ -324,4 +324,114 @@ test('hosted provider searches only the 11 examples, ranks note and structured s
   assert.deepEqual(data.evidence,answer.evidence.map(({alias,date,kind,text},i) => ({number:i+1,alias,date,kind,text})));
   assert.equal((await demo('ask',args,signal)).error,'credentials');
   assert.equal(fetch.mock.callCount(),1);
+});
+
+test('directory and AI use the same name, note, date, literal text and patient filters', async t=>{
+  const score=t.mock.fn(async(q,rows)=>rows.map(()=>.9));
+  const rerank=t.mock.fn(async(q,rows)=>rows.map(()=>1));
+  const ask=t.mock.fn(async(q,rows)=>[{text:rows[0].text,sources:[1]}]);
+  const saved=globalThis.ProviderAI;
+  t.after(()=>{globalThis.ProviderAI=saved;});
+  globalThis.ProviderAI={enabled:()=>true,ask};
+  const demo=createDemo([histories.patient,histories.infection,histories.atlas],score,rerank);
+  const signal=new AbortController().signal;
+  const all=await demo('directory',{sort:'latest',desc:true},signal);
+  assert.equal(all.items.at(-1).name,'June Ellis');
+  assert.equal(all.items[0].name,'Mara Lake');
+  const june=all.items.at(-1).pid;
+  const filters={name:'ellis',kind:'Document',from:'2025-05-29',to:'2025-05-29',contains:'LIGHTHEADED',selected:[june]};
+  const data=await demo('directory',{filters},signal);
+  assert.equal(data.total,1);
+  assert.equal(data.patients,1);
+  assert.equal(data.records,1);
+  assert.equal(data.items[0].visits,1);
+  assert.equal(data.items[0].notes,1);
+  assert.equal(data.items[0].latest,filters.from);
+  const query={pid:'',question:'Why was propranolol stopped?',filters};
+  const result=await demo('ask',query,signal);
+  assert.equal(result.evidence.length,1);
+  assert.equal(result.evidence[0].patient,june);
+  assert.match(result.evidence[0].text,/nine days/);
+  assert.match(result.evidence[0].text,/lightheaded/);
+  assert.deepEqual(ask.mock.calls[0].arguments[1],result.evidence);
+  assert.equal(result.claims[0].text,result.evidence[0].text);
+  assert.ok(score.mock.calls[0].arguments[1].every(r=>r.source===result.evidence[0].source));
+  assert.equal(rerank.mock.calls[0].arguments[1].length,1);
+  for(const filters of [{excluded:[june]},{selected:[]},{name:'Devon'},{from:'2030-01-01'}]){
+    const args={pid:'',filters,question:'Tell me about June Ellis'};
+    for(const action of ['search','ask']){
+      const result=await demo(action,args,signal);
+      assert.equal(result.error,'empty_scope');
+      assert.deepEqual(result.evidence,[]);
+    }
+  }
+  assert.equal(ask.mock.callCount(),1);
+  assert.equal(score.mock.callCount(),1);
+  assert.equal(rerank.mock.callCount(),1);
+  const selected=await demo('directory',{filters:{excluded:[june]}},signal);
+  assert.equal(selected.patients,2);
+  assert.equal(selected.total,3);
+  assert.equal(selected.items.find(x=>x.pid===june).enabled,false);
+  await assert.rejects(demo('directory',{filters:{from:'2025-02-30'}},signal));
+  await assert.rejects(demo('directory',{filters:{selected:[],excluded:[]}},signal));
+});
+
+test('the panel stays limited to indexed notes after opening a more complete chart', async t=>{
+  const base=histories.infection;
+  const panel=[{...base,resources:base.resources.filter(r=>r.resourceType!=='Procedure')},
+    {...histories.patient,resources:[]}];
+  const score=t.mock.fn(async(q,rows)=>rows.map(()=>.9));
+  const fetchChart=t.mock.fn(async()=>base);
+  const demo=createDemo(panel,score,async(q,items)=>items.map(()=>1),fetchChart);
+  const signal=new AbortController().signal;
+  const directory=await demo('directory',{},signal);
+  assert.equal(directory.total,2);
+  assert.equal(directory.items.find(x=>x.name==='June Ellis').documents,0);
+  const pid=directory.items.find(x=>x.name==='Devon Park').pid;
+  const chart=await demo('chart',{pid},signal);
+  assert.ok(chart.documents.some(d=>d.kind==='Procedure'));
+  const filters={kind:'Procedure'};
+  const q={pid,question:'Which knee procedure was done?',filters};
+  const result=await demo('search',q,signal);
+  assert.equal(result.evidence.length,1);
+  assert.equal(result.evidence[0].kind,'Procedure');
+  assert.equal((await demo('search',{...q,pid:''},signal)).evidence.length,0);
+  const index=await demo('chart',{pid,indexOnly:true},signal);
+  assert.ok(!index.documents.some(d=>d.kind==='Procedure'));
+  assert.equal(fetchChart.mock.callCount(),1);
+  const wrong=createDemo(panel,score,null,async()=>histories.patient);
+  await assert.rejects(wrong('chart',{pid},signal),/stale/);
+});
+
+test('local service refuses invalid filters and out-of-scope results before model access',async t=>{
+  const read=t.mock.fn(credentials.read);
+  const store=fixture();
+  await withServer({store,credentials:{saved:()=>true,read}},async (post,get)=>{
+    const response=await post('directory',{filters:{kind:'Document',from:'2025-01-02'},sort:'latest'});
+    const data=await response.json();
+    assert.equal(data.total,1);
+    assert.equal(data.items[0].pid,other);
+    for (const filters of [{from:'2025-03-01',to:'2025-02-15'},{selected:'escape'},{ids:[pid]},{name:3}])
+      assert.equal((await post('ask',{pid:'',question,filters})).status,400);
+    // The fixture search ignores filters. The server still checks every line.
+    for (const filters of [{name:'First'},{selected:[pid]},{excluded:[other]},{kind:'Encounter'},{from:'2025-01-02'}])
+      assert.equal((await post('ask',{pid:'',question,filters})).status,409);
+    assert.equal(read.mock.callCount(),0);
+    const html=await (await get('/')).text();
+    assert.doesNotMatch(html,/panel\.js|provider-ai\.js|demo-endpoint/);
+  });
+});
+
+test('large panels retain full lexical scope with a bounded semantic comparison',()=>{
+  const {semanticBatch}=require('../dist/provider.js');
+  const rows=Array.from({length:400},(_,n)=>({id:'x'+n,text:'clinical example '+n}));
+  rows.push({id:'last',text:'Postoperative drainage.'});
+  const {batch,limited,expand}=semanticBatch('drainage',rows,32);
+  assert.equal(batch.length,32);
+  assert.ok(limited);
+  assert.equal(batch[0].id,'last');
+  const values=expand(batch.map(r=>r.id==='last'?.85:.3));
+  assert.equal(values.length,401);
+  assert.equal(values.at(-1),.85);
+  assert.equal(values.filter(v=>v===-1).length,369);
 });

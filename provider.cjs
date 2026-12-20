@@ -5,7 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {Credentials} = require('./backend/credentials.cjs');
-const {patientRouter} = require('./dist/provider.js');
+const {patientRouter,directoryPage,filterSpec} = require('./dist/provider.js');
 require('./dist/answers.js');
 
 const assets = new Map([
@@ -46,7 +46,8 @@ function chart(store,pid) {
 // Check the entire document, not just the matched passage. A client supplies
 // a question and scope only. The source text and aliases always come from
 // the local notes service and never from client-provided citation targets.
-function verified(store,pid,rows) {
+function verified(store,pid,rows,filters) {
+  const spec=filterSpec(filters);
   const patients = new Map(), aliases = new Map();
   return rows.map(row => {
     const {patient,alias,source,version,kind,date,text,start,end,matches,via} = row;
@@ -58,7 +59,7 @@ function verified(store,pid,rows) {
     const p = patients.get(patient), note = p.notes.get(source);
     check(p.alias === alias && (!aliases.has(alias) || aliases.get(alias) === patient),409);
     aliases.set(alias,patient);
-    check(note && row.id === source && note.version === version && note.body === text &&
+    check(note && spec.enabled(patient) && spec.named(p) && spec.matches(note) && row.id === source && note.version === version && note.body === text &&
       note.kind === kind && note.date === date && typeof text === 'string' && text.trim(),409);
     const valid = span => Number.isSafeInteger(span?.start) && Number.isSafeInteger(span?.end)
       && span.start >= 0 && span.end > span.start && span.end <= text.length;
@@ -81,13 +82,13 @@ function* directory(store) {
 }
 
 async function request(store,keys,resolve,route,body,signal) {
-  const {q='',offset=0,pid:requested='',question} = body;
+  const {q='',offset=0,pid:requested='',question,filters} = body;
   const fields = (...names) => check(Object.keys(body).every(k => names.includes(k)));
   if (route === 'directory') {
-    fields('q','offset');
+    fields('q','offset','filters','sort','desc');
     check(typeof q === 'string' && q.length <= 200 && Number.isSafeInteger(offset) && offset >= 0);
-    const {total,items} = store.directory(q.trim(),offset);
-    return {total,items,keySaved:keys.saved()};
+    const charts=Array.from(directory(store),({pid})=>chart(store,pid));
+    return {...directoryPage(charts,body),keySaved:keys.saved()};
   }
   check(typeof requested === 'string' && (!requested || /^Patient\/(?!\.{1,2}$)[A-Za-z0-9.-]{1,64}$/.test(requested)));
   if (route === 'chart') {
@@ -95,28 +96,29 @@ async function request(store,keys,resolve,route,body,signal) {
     check(requested);
     return chart(store,requested);
   }
-  fields('pid','question');
+  fields('pid','question','filters');
+  filterSpec(filters);
   check(Object.hasOwn(body,'pid') && typeof question === 'string' && question.trim() && question.length <= 4096);
   const plan = resolve(question.trim(),requested);
   if (plan.error) return plan;
   const {pid} = plan;
   if (pid) chart(store,pid);
-  const {evidence,reranked,omitted} = await store.search(plan.question,pid);
-  const result = {scope:pid,scopeName:plan.name,evidence:verified(store,pid,evidence),reranked,omitted};
+  const {evidence,reranked,omitted} = await store.search(plan.question,pid,filters);
+  const result = {scope:pid,scopeName:plan.name,evidence:verified(store,pid,evidence,filters),reranked,omitted};
   if (route === 'search' || !evidence.length || signal.aborted) return result;
   let key;
   try { if (keys.saved()) key = await keys.read(); } catch {}
   if (!key) return {...result,error:'credentials'};
   // Unlocking the key and receiving the reply both yield to other requests.
   // Recheck ownership and text at each boundary before using any citations.
-  verified(store,pid,result.evidence);
+  verified(store,pid,result.evidence,filters);
   if (signal.aborted) return result;
   try {
     result.claims = await WikiAnswers.ask(plan.question,result.evidence,key,signal);
   } catch (error) {
     result.error = error?.status === 429 ? 'rate_limit' : 'answer';
   }
-  verified(store,pid,result.evidence);
+  verified(store,pid,result.evidence,filters);
   return result;
 }
 
@@ -157,8 +159,9 @@ function createProviderServer({
       check(req.method === 'GET' || req.method === 'HEAD',405);
       let data = await fs.promises.readFile(path.join(__dirname,'dist',asset));
       // Only this server can opt its own page into local APIs. Static hosts
-      // always start with the eleven built-in examples, even on localhost.
-      if (asset === '/provider.html') data = Buffer.from(data.toString().replace('<body>','<body data-local>'));
+      // use their own directory. Do not load external integrations here.
+      if (asset === '/provider.html') data = Buffer.from(data.toString().replace('<body>','<body data-local>')
+        .replace(/<script defer data-hosted[^>]*><\/script>/g,''));
       res.writeHead(200,{'Content-Type':assets.get(asset),'Content-Length':data.length});
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch (error) {

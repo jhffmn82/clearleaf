@@ -9,7 +9,7 @@
   const pages=new Set(['overview','sources','documents','encounters','about',...Object.keys(ChartGraph.categories)]);
   let s={},index=null,stack=[],saved=false,localModel=false,request,answerState,notice,idle,lastActive=0,epoch=0,searchID=0;
   const visible=()=>s.smart&&!!s.chart;
-  const active=()=>s.sample ? visible() && s.pid===s.chart.patient.key && !WikiSmart.active() : WikiSmart.active();
+  const active=()=>WikiSmart.active();
   const loading=msg=>{app.innerHTML=`<div class="loading" role="status"><i class="leaf"></i>${e(msg)}</div>`;};
   function notify(message){
     clearTimeout(notice);toast.textContent=message;toast.hidden=false;
@@ -21,24 +21,27 @@
     epoch++;clearTimeout(idle);clearTimeout(notice);toast.hidden=true;toast.textContent='';
     discard();close();index?.close();index=null;s={};app.replaceChildren();
   }
-  async function welcome(error='',sampleId=''){
+  // A normal visit goes to the requested SMART application immediately.
+  // Cancellation, expiry and sign-out deliberately wait for another user action.
+  async function start(){
     clear();const id=epoch;
+    if(location.protocol==='file:')return leave('Open this app through the website or the local server to connect.');
     if(local){
       try{
         const config=await fetch('/api/patient/config',{credentials:'omit',cache:'no-store',redirect:'error'});
         if(!config.ok)throw Error();
         const cfg=await config.json();saved=cfg.keySaved===true;localModel=cfg.localModel===true;
-      }catch{error='The local patient service is unavailable. Start Clearleaf and reload this page.';}
+      }catch{if(epoch===id)leave('The local patient service is unavailable. Start Clearleaf and reload this page.');return;}
     }
     if(epoch!==id)return;
-    if(sampleId&&!error)return openSample(sampleId);
-    app.innerHTML=Welcome.html({error,local,saved,localModel});
-    window.scrollTo(0,0);
+    const params=new URLSearchParams(location.search);
+    if(WikiSmart.active()||params.has('code')||params.has('error')||params.has('state'))return refresh(true);
+    return connect();
   }
   function leave(message=''){
     try{WikiSmart.disconnect();}catch{}
     if(location.protocol!=='file:')history.replaceState(null,'',location.pathname);
-    welcome(message);
+    clear();app.innerHTML=Welcome.html({error:message});window.scrollTo(0,0);
   }
   const expired='Your session ended. Reconnect to see your records.';
   function touch(){
@@ -53,38 +56,15 @@
   window.addEventListener('pagehide',clear);
   window.addEventListener('pageshow',ev=>{if(ev.persisted)leave();});
   async function connect(){
-    if(location.protocol==='file:')return welcome('Open this app through the website or the local server to connect.');
     clear();loading('Opening the SMART Health IT sandbox…');
     try{await WikiSmart.connect();}catch{leave('The sandbox could not open. Check the connection and allow session storage.');}
-  }
-  async function openSample(id){
-    if(visible()||WikiSmart.active())return;
-    const sample=SampleAccess.get(id);
-    if(!sample)return;
-    clear();
-    const run=epoch;
-    loading('Opening sample chart…');
-    try{
-      const list=[sample.patient,...sample.resources];
-      const pid=PatientScope.validate(list);
-      const shared=SampleAccess.hosted();
-      index=new NoteIndex({saved:local&&saved,localModel:local&&localModel});
-      s={pid,sample:id,shared,patientMode:true,hosted:!local,page:'overview',series:0,query:'',coverage:[]};
-      lastActive=0;
-      const result=await index.sync(list);
-      if(run!==epoch)return;
-      adopt(result);
-      touch();render();window.scrollTo(0,0);
-    }catch{
-      if(run===epoch)leave('Unable to open this sample chart. Reload to try again.');
-    }
   }
   function adopt(result){
     if(result.pid!==s.pid||result.chart.patient?.key!==s.pid)throw Error('context');
     Object.assign(s,result,{smart:true,patient:result.chart.patient.r});
   }
   async function refresh(first=false){
-    if(s.syncing||s.sample)return;
+    if(s.syncing)return;
     const run=++epoch;s.syncing=true;
     discard();close();s.anchor=null;
     loading(first?'Reading the authorized patient and related records…':'Refreshing my chart…');
@@ -97,7 +77,7 @@
       if(PatientScope.validate(list)!==pid)throw Error('context');
       if(first){
         index=new NoteIndex({saved,localModel});
-        s={pid,hosted:!local,patientMode:true,page:'overview',series:0,query:'',syncing:true};
+        s={pid,hosted:!local,shared:!!globalThis.ProviderAI?.enabled(),patientMode:true,page:'overview',series:0,query:'',syncing:true};
         lastActive=0;
       }
       WikiVectors.clear();
@@ -139,17 +119,12 @@
     if(focus){out.focus();$('.source-browser').scrollIntoView({block:'start'});}
   }
   function settings(){
-    if(s.sample)return `<h2>Sample chart</h2>
-      <p>${e(s.chart.patient.title)} is fictional. This chart has ${s.chart.visits.length} visits, ${s.chart.docs.length} documents and ${s.chart.indexed} searchable records. It is separate from the SMART sandbox.</p>
-      <h3>AI and privacy</h3><p>${s.shared?'Google Apps Script receives your question and selected record IDs. OpenRouter and its model provider receive the question and corresponding fictional records.':s.localModel?'Your question stays on this computer.':'With a key, OpenRouter and its model provider receive your question and the selected records.'} Use fictional details only.</p>
-      <p>Closing this chart clears the index and your current answer. It does not delete any information already sent to model providers.</p>
-      ${button('leave','Close chart','outline')}`;
     const info=WikiSmart.settings;
     return `<h2>Data & settings</h2><p>Standalone patient access · SMART Health IT R4 · Read only</p>
     <p>Clearleaf builds the index in memory from the records returned for this session. Refresh replaces it. Sign out to clear it.</p>
     <div class="actions">${button('sync','Refresh records','outline')}${button('leave','Sign out','outline')}</div>
     <h3>AI and search</h3><p>${s.chart.indexed} searchable records, including ${s.chart.docs.length} with free text. Clearleaf combines keyword and semantic search, then reads the complete records selected for your question. Open a citation to see the matching text.</p>
-    ${s.localModel?'<p>Local model enabled. Your questions are answered on this computer. Review claims against the original passages.</p>':s.keySaved?'<p>When you ask the agent a question, your saved Windows key sends the question and selected complete fictional records to OpenRouter and its model provider.</p>':index.browserAI?'<p>OpenRouter is enabled in this tab until sign-out. Only use fictional records.</p>':local?'<p>No saved key. A one-time key can be used when asking a question.</p>':
+    ${s.shared?'<p>Questions use this chart only. Google receives your question and selected public record references. OpenRouter receives the question and the matching synthetic records. Use fictional details only.</p>':s.localModel?'<p>Local model enabled. Your questions are answered on this computer. Review claims against the original passages.</p>':s.keySaved?'<p>When you ask the agent a question, your saved Windows key sends the question and selected complete fictional records to OpenRouter and its model provider.</p>':index.browserAI?'<p>OpenRouter is enabled in this tab until sign-out. Only use fictional records.</p>':local?'<p>No saved key. A one-time key can be used when asking a question.</p>':
     `<form id="enable-ai"><p>Optional for synthetic data only. Use OpenRouter for answers until you sign out. When you ask a question, model providers receive your question and selected complete fictional records.</p>
     <label>OpenRouter API key<input type="password" required autocomplete="off" id="tab-key"></label><button class="primary">Enable AI for this tab</button></form>`}
     <h3>Last check · ${e(s.checked)}</h3><p>${s.chart.sources.length} related records returned. Missing data cannot rule anything out.</p>
@@ -158,10 +133,17 @@
     <h4>Requested scopes</h4><code>${e(info.scope)}</code><h4>Granted scopes</h4><code>${e(s.granted||'Not returned')}</code></details>`;
   }
   function show(label,body,wide=false){
-    panel.className=wide?'wide':'';
-    panel.innerHTML=`<div class="bar">${stack.length>1?button('back',icon('back',16)+'Back','inline'):'<span>'+e(label)+'</span>'}
+    const previous=stack.at(-2),reader=stack.at(-1)?.page==='reader';
+    const backLabel=previous?.page==='visit'?'Back to visit':previous?.page==='reader'?'Back to record':
+      previous?.x?'Back to citation':'Back';
+    const fromAnswer=stack[0]?.x;
+    panel.className=reader?'record-reader':wide?'wide':'';
+    panel.setAttribute?.('aria-label',label);
+    panel.innerHTML=`<div class="bar">${previous?button('back',icon('back',16)+backLabel,'inline'):'<span>'+e(label)+'</span>'}
+      ${fromAnswer?button('close','Back to answer','inline return-answer'):''}
       ${button('close',icon('close',22),'mini','','aria-label="Close"')}</div><div class="inside">${body}</div>`;
     if(!panel.open)panel.showModal();panel.scrollTop=0;
+    panel.querySelector('.bar button')?.focus({preventScroll:true});
     const mark=panel.querySelector('.bodytext mark')||panel.querySelector('.record-fields mark');
     if(mark)requestAnimationFrame(()=>{
       if(mark.isConnected&&mark.getBoundingClientRect().bottom>innerHeight-75)mark.scrollIntoView({block:'center'});
@@ -170,9 +152,13 @@
   function push(page,id='',version,x){
     const [key,i]=id.split('#'),g=s.chart,n=g?.nodes.get(key);
     if(!g||n&&n.owner!==s.pid)return;
+    // Open the same chart record from a citation, a visit, or Documents.
+    // Leaving the underlying page mounted keeps the answer and scope intact.
+    if(page==='source'&&!x&&n?.runtime&&n.type!=='Patient')page='reader';
     stack.push({page,id,version,x});
-    if(page==='source'&&n)show('Source evidence',evidence(n,i,version,x,true));
-    else if(page==='visit'&&n)show('Encounter',visitPanel(n));
+    if(page==='reader'&&n)show(n.hasNote?'Original document':'Record details',Views.recordReader(g,n,x));
+    else if(page==='source'&&n)show(x?'Citation':'Record details',evidence(n,i,version,x,true));
+    else if(page==='visit'&&n?.type==='Encounter')show('Encounter',visitPanel(n,g));
     else if(page==='settings')show('My chart',settings());
     else stack.pop();
   }
@@ -218,13 +204,12 @@
     try{
       if(s.shared&&globalThis.navigator?.onLine===false)throw Error('You’re offline. Reconnect to ask again or review the sources below.');
       const question=s.query;
-      let claims=s.shared ? await SampleAccess.answer(s.sample,question,state,task.signal)
-        :await index.answer(question,state,key,task.signal);
+      let claims=await index.answer(question,state,key,task.signal);
       // One retry for a mismatched free-route answer only. Do not repeat
       // a user's keyed request or allow stale results to cross chart changes.
       if(s.shared&&state===answerState&&form.isConnected&&active()&&WikiAnswers.offTopic(question,claims,state.evidence)){
         submit.textContent='Checking the answer against your records…';
-        claims=await SampleAccess.answer(s.sample,question,state,task.signal);
+        claims=await index.answer(question,state,key,task.signal);
       }
       if(state===answerState&&WikiAnswers.offTopic(question,claims,state.evidence)){
         throw Error('The response may have missed your question. Check the original sources below or ask again.');
@@ -258,9 +243,7 @@
     if(a==='close')return close();
     if(a==='leave')return leave();
     if(!visible()){
-      if(a==='connect')return connect();
-      if(a==='samples')return show('Sample charts',Welcome.samples());
-      if(a==='sample')return openSample(id);
+      if(a==='connect')return start();
       if(a==='info'){show('About Clearleaf',About.html({patientMode:true,hosted:!local}),true);About.render();}
       return;
     }
@@ -288,7 +271,13 @@
         if(x?.patient===s.pid&&s.chart.nodes.get(x.source)?.owner===s.pid)push('source',x.id,x.version,x);
         break;
       }
-      case 'sync':if(!s.sample)refresh();break;
+      case 'original':{
+        const current=stack.at(-1),x=current?.x;
+        if(current?.page==='source'&&x?.source===id&&answerState?.targets[x.index]===x&&x.patient===s.pid)
+          push('reader',id,x.version,x);
+        break;
+      }
+      case 'sync':refresh();break;
       case 'focus-procedure':{
         const op=s.chart.nodes.get(id);
         if(op?.type==='Procedure'&&op.owner===s.pid&&op.r.status==='completed'){
@@ -327,7 +316,7 @@
     if(!visible()||!active())return leave(expired);
     if(form.id==='search'&&form.query.value.trim()&&!request)go(s.page,form.query.value,true);
     if(form.id==='generate')generate(form);
-    if(form.id==='enable-ai'&&!s.sample){
+    if(form.id==='enable-ai'&&!s.shared){
       const key=$('#tab-key').value.trim();$('#tab-key').value='';
       if(!key)return;
       index.enableAnswers(key);close();notify('AI answers enabled for this tab.');
@@ -355,11 +344,5 @@
       event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
     }
   });
-  const params=new URLSearchParams(location.search);
-  if(location.protocol!=='file:'&&(WikiSmart.active()||params.has('code')||params.has('error')||params.has('state')))refresh(true);
-  else if(!params.toString()&&/^#sample\/(treatment|infection|atlas)$/.test(location.hash)){
-    const sampleId=location.hash.split('/')[1];
-    history.replaceState(null,'',location.pathname);
-    welcome('',sampleId);
-  }else welcome();
+  start();
 })();

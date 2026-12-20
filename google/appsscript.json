@@ -3,7 +3,7 @@
   "runtimeVersion": "V8",
   "exceptionLogging": "NONE",
   "oauthScopes": ["https://www.googleapis.com/auth/script.external_request"],
-  "urlFetchWhitelist": ["https://openrouter.ai/api/v1/chat/completions"],
+  "urlFetchWhitelist": ["https://openrouter.ai/api/v1/chat/completions", "https://r4.smarthealthit.org/"],
   "webapp": {
     "access": "ANYONE_ANONYMOUS",
     "executeAs": "USER_DEPLOYING"

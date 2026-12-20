@@ -24,9 +24,9 @@ test('the old story URL loads no records, credentials, questions, answer control
   assert.doesNotMatch(html,/<form|<input|<textarea|<button|script\.google\.com|[?&]question=/i);
 });
 
-test('each legacy sample link forwards just its case ID to the same portal',()=>{
+test('all former case links request SMART without passing a patient, sample or query',()=>{
   for(const id of ['atlas','infection','treatment']){
-    const destination=new URL('./#sample/'+id,page).href;
+    const destination=new URL('./',page).href;
     assert.equal(redirect('#'+id),destination);
     assert.equal(redirect('?question=ignored&code=secret&state=ignored#'+id),destination);
   }

@@ -22,46 +22,33 @@ const patientOnly = html => {
   assert.match(html,/<header\b[\s\S]*?Sign out[\s\S]*?<\/header>/);
 };
 
-test('signed-out landing has one connect action and no chart data, local workspace or video',()=>{
+test('signed out or declined login offers a single retry and no chart, tutorial or local workspace',()=>{
   const html=Welcome.html();
   one(html,/data-a="connect"/g);
   one(html,/class="primary\b/g);
   assert.match(html,/Sign in with SMART/);
-  assert.match(html,/data-a="samples"[^>]*>Open a sample chart/);
-  assert.doesNotMatch(html,/stories\.html|Try the AI demo|What changed|Which headache|What did I/);
-  assert.ok(html.indexOf('data-a="connect"') < html.indexOf('data-a="samples"'));
-  assert.match(html,/href="\.\/provider\.html">Open provider view/);
-  assert.doesNotMatch(html,/Connect my health records|How to connect|Earlier panel walkthrough/);
-  assert.match(html,/data-a="info"/);
-  assert.match(html,/https:\/\/github\.com\/jhffmn82\/clearleaf/);
-  assert.match(html,/Sign in with SMART Health IT/);
-  assert.match(html,/Sandbox only/);
-  assert.match(html,/one fictional chart/);
-  assert.match(html,/Never enter a real password/);
-  assert.ok(html.indexOf('read-only access')<html.indexOf('data-a="connect"'));
-  assert.doesNotMatch(html,/Maya|Eli Brooks|data-a="patients"|directory|Library|<video|<input/i);
+  assert.match(html,/signed out/);
+  assert.doesNotMatch(html,/data-a="sample|stories\.html|provider\.html|OpenRouter|Maya|Eli Brooks|directory|Library|<video|<input/i);
 });
 
-test('a saved local key displays an answer disclosure and errors are always escaped',()=>{
-  for (const options of [{saved:true},{local:true},{local:false,saved:true}])
-    assert.doesNotMatch(Welcome.html(options),/your saved key/);
-  const html=Welcome.html({local:true,saved:true,error:'<img src=x onerror="bad()"> & \'danger\''});
-  assert.match(html,/When you ask the agent a question.*OpenRouter/);
-  assert.ok(html.indexOf('OpenRouter')<html.indexOf('data-a="connect"'));
-  assert.match(html,/aria-describedby="sandbox-help welcome-disclosure"/);
+test('a connection failure is readable and encoded as text',()=>{
+  const html=Welcome.html({error:'<img src=x onerror="bad()"> & \'danger\''});
   assert.match(html,/role="alert">&lt;img src=x onerror=&quot;bad\(\)&quot;&gt; &amp; &#39;danger&#39;/);
   assert.doesNotMatch(html,/<img|<script/);
 });
 
-test('a saved key never enables extraction at connection or refresh',()=>{
-  const cfg={local:true,saved:true,threadatlas:true};
-  const html=Welcome.html(cfg);
-  assert.match(html,/When you ask the agent a question.*OpenRouter/);
-  assert.doesNotMatch(html,/automatically sends|including earlier notes/);
-  assert.doesNotMatch(Welcome.html({local:true,saved:true}),/ThreadAtlas/);
-  assert.doesNotMatch(Welcome.html({...cfg,localModel:true}),/OpenRouter/);
-  assert.doesNotMatch(Welcome.html(),/ThreadAtlas/);
-  assert.match(Welcome.html(),/your own OpenRouter key/);
+test('hosted questions disclose sharing below the entry field, while local charts have no hosted notice',()=>{
+  const overview=render({shared:true});
+  assert.match(overview,/class="chart-identity"><h1>Maya Sullivan<\/h1>/);
+  assert.doesNotMatch(overview,/class="hero"|sample-bio|Sample chart|ID maya/);
+  for(const page of ['overview','encounters','sources']){
+    const hosted=render({page,shared:true});
+    one(hosted,/id="agent-notice"/g);
+    assert.match(hosted,/aria-describedby="agent-notice"/);
+    assert.match(hosted,/<\/form><small id="agent-notice">Use fictional details only\..*selected records/);
+    assert.match(hosted,/name="query"[^>]*maxlength="480"/);
+    assert.doesNotMatch(render({page,shared:false}),/id="agent-notice"/);
+  }
 });
 test('patient navigation and search stay scoped on the active chart and on old workspace routes',()=>{
   for (const page of ['overview','encounters','documents','sources','all','patients','library','table',...Object.keys(ChartGraph.categories)]) {

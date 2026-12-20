@@ -1,6 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const {webcrypto,createHash}=require('node:crypto');
 const {readFileSync}=require('node:fs');
 const {runInContext,createContext}=require('node:vm');
 
@@ -32,7 +33,7 @@ async function boot({url=base,session=false,fixture={},localConfig}={}){
   const location=new URL(url),window=element(),document=element();
   const app=element(),panel=element(),toast=element(),timers=new Map();
   const calls={fetch:[],authorize:[],ready:[],read:[],request:[],clears:0};
-  const storage=new Map();
+  const storage=new Map(),hashes=[];
   if(session){
     storage.set('wiki.smart','tab-state');
     storage.set('tab-state','fake-sdk-record');
@@ -88,7 +89,8 @@ async function boot({url=base,session=false,fixture={},localConfig}={}){
   const context=createContext({
     window,document,location,URL,URLSearchParams,AbortController,AbortSignal,TextEncoder,TextDecoder,
     navigator:{onLine:fixture.online!==false},
-    atob,btoa,structuredClone,crypto:{randomUUID:()=> 'generated-tab-state'},
+    atob,btoa,structuredClone,crypto:{randomUUID:()=> 'generated-tab-state',
+      subtle:{digest(...args){const job=webcrypto.subtle.digest(...args);hashes.push(job);return job;}}},
     history:{replaceState(_state,_title,path){location.href=new URL(path,location.href).href;}},
     sessionStorage:{
       getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,String(value)),
@@ -126,7 +128,8 @@ async function boot({url=base,session=false,fixture={},localConfig}={}){
             const u=new URL(url);
             calls.request.push(u);
             const type=u.pathname.split('/').at(-1);
-            const rows=type==='DiagnosticReport'?[report(fixture.reportId||who)]:[];
+            const rows=fixture.resources?fixture.resources.filter(row=>row.resourceType===type):
+              type==='DiagnosticReport'?[report(fixture.reportId||who)]:[];
             return {resourceType:'Bundle',type:'searchset',entry:rows.map(resource=>({resource}))};
           }
         };
@@ -154,6 +157,7 @@ async function boot({url=base,session=false,fixture={},localConfig}={}){
   async function submit(target){
     document.fire('submit',{preventDefault(){},target});
     await flush();
+    while(hashes.length){await Promise.all(hashes.splice(0));await flush();}
   }
   const ask=value=>submit({id:'search',query:edit(value)});
   return {app,panel,window,document,calls,storage,timers,slot,click,location,context,edit,submit,ask};
@@ -166,30 +170,33 @@ function signedOut(ui){
   assert.equal(ui.panel.innerHTML,'');
 }
 
-test('hosted startup shows the sample picker entry without patient data, key forms or workspace routes',async()=>{
+test('direct launch and legacy links go to SMART without any chart or imported sample histories',async()=>{
   assert.ok(scripts.includes('patient.js'));
   assert.ok(scripts.includes('wiki-smart.js'));
-  assert.equal(scripts.some(x=>['app.js','static-portal.js','cohort-counts.js','directory.js','wiki-sample.js','intake.js'].includes(x)),false);
-  const ui=await boot({url:base+'?workspace=synthea&patient=fictional-1#openrouter'});
-  for(const action of ['importpatient','settings','source','sync','ask','patient','go'])await ui.click(action,'patients');
-  signedOut(ui);
-  assert.match(ui.app.innerHTML,/data-a="samples"/);
-  assert.doesNotMatch(ui.app.innerHTML,/June Ellis|Mara Lake|Devon Park/);
-  for(const kind of ['authorize','ready','read','request','fetch'])assert.equal(ui.calls[kind].length,0);
-  assert.equal(ui.storage.size,0);
+  assert.ok(scripts.includes('provider-ai.js'));
+  assert.equal(scripts.some(x=>['app.js','static-portal.js','cohort-counts.js','directory.js','histories.js',
+    'sample-access.js','wiki-sample.js','panel.js','intake.js','provider.js'].includes(x)),false);
+  for(const suffix of ['','#sample/atlas','#sample/infection','#sample/treatment','?workspace=synthea&patient=fictional-1#openrouter']){
+    const ui=await boot({url:base+suffix});
+    for(const action of ['importpatient','settings','source','sync','ask','patient','go','sample','samples'])await ui.click(action,'patients');
+    assert.match(ui.app.innerHTML,/Opening the SMART/);
+    assert.doesNotMatch(ui.app.innerHTML,/data-a="sample|<input|June Ellis|Mara Lake|Devon Park|patient\/Patient\.read|answer-key|library/);
+    assert.equal(ui.panel.open,false);
+    assert.equal(ui.calls.authorize.length,1);
+    assert.equal(ui.location.href,base);
+    for(const kind of ['ready','read','request','fetch'])assert.equal(ui.calls[kind].length,0);
+  }
 });
 
 test('a file launch never exchanges OAuth codes, reads a patient or opens a sandbox',async()=>{
   const ui=await boot({url:'file:///offline/index.html?state=tab-state&code=sample-code',session:true});
-  await ui.click('connect');
   signedOut(ui);
   assert.match(ui.app.innerHTML,/website or the local server/);
   for(const kind of ['authorize','ready','read','request','fetch'])assert.equal(ui.calls[kind].length,0);
 });
 
-test('only explicit connect starts a PKCE patient launch with fixed read scopes and a clean redirect',async()=>{
+test('automatic connection starts a PKCE patient launch with fixed read scopes and a clean redirect',async()=>{
   const ui=await boot({url:base+'?iss=https://other.invalid&launch=ignored'});
-  await ui.click('connect');
   assert.equal(ui.calls.authorize.length,1);
   const args=ui.calls.authorize[0];
   assert.equal(args.pkceMode,'required');
@@ -247,8 +254,11 @@ test('invalid callbacks and declined permissions clear the session without expos
     assert.match(ui.app.innerHTML,/role="alert"/);
   }
   const ui=await boot({fixture:{authorizeError:true}});
+  signedOut(ui);
+  assert.equal(ui.calls.authorize.length,1);
   await ui.click('connect');
   signedOut(ui);
+  assert.equal(ui.calls.authorize.length,2);
   assert.equal(ui.storage.size,0);
 });
 
@@ -331,16 +341,17 @@ test('idle timeout and revoked tab sessions close the chart and settings',async(
   }
 });
 
-test('signed-out loopback startup requests configuration only, with no records or credentials',async()=>{
+test('loopback checks configuration and starts sign-in without loading records or sending credentials',async()=>{
   const ui=await boot({url:'http://127.0.0.1:4176/',localConfig:{keySaved:true}});
-  signedOut(ui);
+  assert.equal(ui.calls.authorize.length,1);
+  assert.match(ui.app.innerHTML,/Opening the SMART/);
   assert.equal(ui.calls.fetch.length,1);
   const {path,options}=ui.calls.fetch[0];
   assert.equal(path,'/api/patient/config');
   assert.equal(options.credentials,'omit');
   assert.equal(options.redirect,'error');
   assert.equal(options.body,undefined);
-  assert.match(ui.app.innerHTML,/When you ask the agent a question.*OpenRouter/);
+  assert.doesNotMatch(ui.app.innerHTML,/keySaved|Test Person|OpenRouter/);
   assert.equal(ui.calls.ready.length,0);
 });
 
@@ -358,94 +369,52 @@ test('a SMART chart constructs a fresh in-memory index and refreshes without a m
 
 const published='https://jhffmn82.github.io/clearleaf/';
 const loopback='http://127.0.0.1:4176/';
-const people={treatment:'June Ellis',infection:'Devon Park',atlas:'Mara Lake'};
 const question='What did I stop taking and why?';
 const answer='The patient stopped propranolol after feeling lightheaded.';
 const claims=[{text:answer,sources:[1]}];
 const reply=data=>async()=>Response.json(data);
 const sharedReply=(text=answer,sources=[1])=>({answer:JSON.stringify({claims:[{text,sources}]})});
 const rankAll=(_q,rows)=>rows.map(()=>.9);
-async function sample(id,options={}){
-  const ui=await boot({url:published,...options});
-  await ui.click('samples');
-  await ui.click('sample',id);
-  assert.ok(ui.app.innerHTML.includes(people[id]));
-  return ui;
+function encounter(day,label,procedure=''){
+  return {resourceType:'Encounter',id:'visit-'+day,subject:{reference:'Patient/'+id},status:'finished',
+    type:[{text:label}],period:{start:day+'T13:00:00Z'},...(procedure?{reasonReference:[{reference:procedure}]}:{})};
 }
+function documentRecord(visit,body){
+  return {resourceType:'DocumentReference',id:'doc-'+visit.id,status:'current',subject:visit.subject,
+    type:visit.type,date:visit.period.start,context:{encounter:[{reference:'Encounter/'+visit.id}]},
+    content:[{attachment:{contentType:'text/plain',data:Buffer.from(body).toString('base64')}}]};
+}
+const first=encounter('2026-04-19','Follow-up call');
+const medication=documentRecord(first,'The patient took propranolol for nine days. The patient stopped propranolol after feeling lightheaded. She never picked up topiramate because of cost.');
+const target='DocumentReference/'+medication.id;
+const authorized=({fixture={},url=published,...options}={})=>boot({url:url+'?code=sample-code&state=tab-state',session:true,
+  fixture:{resources:[first,medication],score:rankAll,...fixture},...options});
 
-test('the real sample picker opens only one fictional portal, with no canned question, answer or automatic model call',async()=>{
-  const ui=await boot({url:published});
-  assert.match(ui.app.innerHTML,/No sign-in or key needed/);
-  for(const [id,name] of Object.entries(people)){
-    await ui.click('samples');
-    assert.ok(ui.panel.open);
-    assert.deepEqual([...ui.panel.innerHTML.matchAll(/data-a="sample" data-id="([^"]+)"/g)].map(m=>m[1]),Object.keys(people));
-    assert.match(ui.panel.innerHTML,/Google Apps Script.*record IDs.*OpenRouter/);
-    assert.doesNotMatch(ui.panel.innerHTML,/Ask an AI Agent|<input|<textarea|[?&]question=|[?&]answer=/);
-    await ui.click('sample',id);
-    assert.equal(ui.panel.open,false);
-    const html=ui.app.innerHTML;
-    assert.ok(html.includes('<h1>'+name+'</h1>'));
-    assert.match(html,/Fictional patient.*visits.*documents/);
-    assert.match(html,/Recent documents/);
-    assert.match(html,/Close chart/);
-    assert.doesNotMatch(html,/Refresh records|Sign out|data-a="sample"|data-a="sync"|data-a="prompt"|id="matches"|id="generated"|Try asking/);
-    assert.equal((html.match(/data-a="ask"/g)||[]).length,1);
-    assert.match(html,/<textarea name="query" rows="1" maxlength="480"[^>]*><\/textarea>/);
-    assert.equal(ui.slot('#search [name="query"]').value,'');
-    assert.equal(ui.slot('#matches'),undefined);
-    for(const other of Object.values(people))if(other!==name)assert.ok(!html.includes(other));
-    await ui.click('sync');
-    await ui.click('sample',id==='infection'?'atlas':'infection');
-    assert.equal(ui.app.innerHTML,html);
-    await ui.click('settings');
-    assert.match(ui.panel.innerHTML,/Sample chart/);
-    assert.match(ui.panel.innerHTML,/Google Apps Script/);
-    assert.doesNotMatch(ui.panel.innerHTML,/SMART configuration|enable-ai|Refresh records/);
-    await ui.click('leave');
-    signedOut(ui);
-    assert.equal(ui.timers.size,0);
-  }
-  assert.equal(ui.storage.size,0);
-  for(const k of ['fetch','authorize','ready','read','request'])assert.deepEqual(ui.calls[k],[]);
-});
-
-test('only exact sample hashes open on launch, and SMART sessions and OAuth callbacks take precedence',async()=>{
-  for(const [id,name] of Object.entries(people)){
-    const ui=await boot({url:published+'#sample/'+id});
-    assert.ok(ui.app.innerHTML.includes(name));
-    assert.equal(ui.location.href,published);
-    assert.equal(ui.slot('#search [name="query"]').value,'');
-    assert.equal(ui.calls.ready.length+ui.calls.fetch.length,0);
-  }
-  for(const suffix of ['#atlas','#sample/unknown','#sample/treatment/extra','#sample/atlas?query=ignored',
-      '?question=ignored#sample/atlas','?sample=infection','#sample/__proto__']){
-    const ui=await boot({url:published+suffix});
-    signedOut(ui);
-    assert.equal(ui.calls.fetch.length,0);
-  }
+test('an existing SMART session overrides legacy sample hashes and signs out without redirecting again',async()=>{
   for(const query of ['','?code=sample-code&state=tab-state']){
     const ui=await boot({url:published+query+'#sample/atlas',session:true});
     assert.equal(ui.location.href,published);
     assert.deepEqual(ui.calls.read,[id]);
+    assert.equal(ui.calls.authorize.length,0);
     await ui.click('sample','atlas');
     assert.match(ui.app.innerHTML,/Test Person fictional-1/);
-    assert.doesNotMatch(ui.app.innerHTML,/Mara Lake|Sample chart/);
-    await ui.ask('fever');
-    assert.match(ui.slot('#matches').innerHTML,/One-time OpenRouter key/);
-    assert.equal(ui.calls.fetch.length,0);
+    assert.doesNotMatch(ui.app.innerHTML,/Sample chart|Close chart|Mara Lake/);
+    assert.equal(ui.slot('#search [name="query"]').value,'');
+    await ui.click('settings');
+    assert.match(ui.panel.innerHTML,/SMART configuration/);
+    assert.match(ui.panel.innerHTML,/OpenRouter/);
+    assert.doesNotMatch(ui.panel.innerHTML,/id="enable-ai"|id="tab-key"/);
     await ui.click('leave');
-    await ui.click('sample','atlas');
-    assert.match(ui.app.innerHTML,/Mara Lake/);
-    assert.doesNotMatch(ui.app.innerHTML,/Test Person|No recent fever|dummy-sdk-session/);
+    signedOut(ui);
     assert.equal(ui.storage.size,0);
+    assert.equal(ui.calls.authorize.length,0);
+    assert.equal(ui.calls.fetch.length,0);
   }
 });
 
-test('hosted sample uses ordered record IDs and the returned citation opens the correct highlighted original',async()=>{
-  const target='DocumentReference/cldemo-atlas-2026-04-19';
-  const ui=await sample('atlas',{fixture:{score:rankAll,fetch:async (_url,{body})=>{
-    const index=JSON.parse(body).sources.indexOf(target);
+test('hosted SMART answers use ordered, digest-bound records and the returned citation opens the correct highlighted original',async()=>{
+  const ui=await authorized({fixture:{score:rankAll,fetch:async (_url,{body})=>{
+    const index=JSON.parse(body).sources.findIndex(row=>row.source===target);
     return Response.json(sharedReply(answer,[index+1]));
   }}});
   await ui.ask(question);
@@ -454,17 +423,21 @@ test('hosted sample uses ordered record IDs and the returned citation opens the 
   assert.equal(path,ui.context.ClearleafDemoEndpoint);
   assert.equal(options.credentials,'omit');
   const body=JSON.parse(options.body);
-  assert.deepEqual(Object.keys(body).sort(),['caseId','question','sources']);
-  assert.equal(body.caseId,'atlas');
+  assert.deepEqual(Object.keys(body).sort(),['mode','question','sources']);
+  assert.equal(body.mode,'patient');
   assert.equal(body.question,question);
-  assert.ok(body.sources.includes(target));
+  assert.ok(body.sources.some(row=>row.source===target));
+  const contents=Buffer.from(medication.content[0].attachment.data,'base64').toString();
+  const digest=createHash('sha256').update(JSON.stringify(['Document','2026-04-19',contents])).digest('hex');
+  assert.deepEqual(body.sources.find(row=>row.source===target),{pid:id,source:target,digest});
+  assert.ok(body.sources.every(row=>row.pid===id&&/^[a-f0-9]{64}$/.test(row.digest)));
   assert.doesNotMatch(options.body,/Mara|Patient\/|dummy-sdk-session|lightheaded/);
   const sources=ui.slot('#matches').innerHTML,html=ui.slot('#generated').innerHTML;
   assert.match(sources,/<details><summary>Sources \(\d+\)/);
   assert.doesNotMatch(sources,/answer-key|Search results|Retrieved records|Generated search match/);
   assert.ok(html.includes(answer));
   const [,index,number]=html.match(/data-a="evidence" data-id="(\d+)"[^>]*>\[(\d+)\]/);
-  assert.equal(body.sources[Number(number)-1],target);
+  assert.equal(body.sources[Number(number)-1].source,target);
   await ui.click('evidence',index);
   assert.match(ui.panel.innerHTML,/Follow-up call/);
   assert.match(ui.panel.innerHTML,/<mark>[^<]+<\/mark>/);
@@ -478,29 +451,136 @@ test('hosted sample uses ordered record IDs and the returned citation opens the 
   assert.equal(ui.calls.fetch.length,1);
 });
 
+test('answer → cited document → linked visit → second document preserves the answer and original procedure scope',async()=>{
+  const op='Procedure/operation';
+  const operation=encounter('2026-05-10','Procedure visit');
+  const procedure={resourceType:'Procedure',id:'operation',subject:first.subject,status:'completed',
+    encounter:{reference:'Encounter/'+operation.id},performedDateTime:operation.period.start,code:{text:'Knee arthroscopy'}};
+  const phone=encounter('2026-05-14','Phone triage',op);
+  const follow=encounter('2026-05-15','Wound review',op);
+  const unrelated={...encounter('2026-05-15','Unrelated visit'),id:'unrelated'};
+  const quote='The patient reported a wet patch on the dressing.';
+  const call=documentRecord(phone,'Original opening paragraph.\n'+
+    'They checked the appointment time. '.repeat(20)+quote+' '+'Contact information was reviewed. '.repeat(16)+'End of call.');
+  call.author=[{display:'Nurse <A>'}];
+  const exam=documentRecord(follow,'The nurse observed an intact incision and no drainage.');
+  const resources=[procedure,operation,phone,call,follow,exam,unrelated,documentRecord(unrelated,'This document is unrelated.')];
+  const ui=await authorized({fixture:{resources,fetch:async(_url,{body})=>{
+    const i=JSON.parse(body).sources.findIndex(r=>r.source==='DocumentReference/'+call.id);
+    return Response.json(sharedReply(quote,[i+1]));
+  }}});
+  await ui.click('source',op);
+  await ui.click('focus-procedure',op);
+  await ui.ask('What did I report about my dressing?');
+  const answerNode=ui.slot('#generated');
+  assert.ok(answerNode.innerHTML.includes(quote));
+  const index=answerNode.innerHTML.match(/data-a="evidence" data-id="(\d+)"/)[1];
+  await ui.click('evidence',index);
+  const citation=ui.panel.innerHTML;
+  assert.ok(citation.includes('<mark>'+quote+'</mark>'));
+  assert.doesNotMatch(citation,/Original opening paragraph|End of call/);
+  assert.match(citation,/Open original document/);
+  await ui.click('original','DocumentReference/'+exam.id);
+  assert.equal(ui.panel.innerHTML,citation,'a different chart item cannot be substituted for the active citation');
+  await ui.click('original','DocumentReference/'+call.id);
+  assert.equal(ui.panel.className,'record-reader');
+  const full=ui.panel.innerHTML;
+  assert.match(full,/Original opening paragraph[\s\S]*<mark>The patient reported a wet patch on the dressing\.<\/mark>[\s\S]*End of call/);
+  assert.match(full,/May 14, 2026/);
+  assert.match(full,/Test Person fictional-1/);
+  assert.match(full,/Nurse &lt;A&gt;/);
+  assert.match(full,/Back to citation/);
+  assert.match(full,/Back to answer/);
+  assert.match(full,/Other visits linked to/);
+  assert.match(full,/Wound review/);
+  assert.doesNotMatch(full,/Unrelated visit|This document is unrelated/);
+  await ui.click('visit','Encounter/'+follow.id);
+  assert.match(ui.panel.innerHTML,/Records from this visit/);
+  assert.ok(ui.panel.innerHTML.includes('data-id="DocumentReference/'+exam.id+'"'));
+  await ui.click('source','DocumentReference/'+exam.id);
+  assert.match(ui.panel.innerHTML,/Back to visit/);
+  assert.match(ui.panel.innerHTML,/The nurse observed an intact incision and no drainage/);
+  assert.doesNotMatch(ui.panel.innerHTML,/<mark>/);
+  await ui.click('back');
+  assert.match(ui.panel.innerHTML,/Records from this visit/);
+  await ui.click('back');
+  assert.equal(ui.panel.innerHTML,full);
+  await ui.click('back');
+  assert.equal(ui.panel.innerHTML,citation);
+  await ui.click('close');
+  assert.equal(ui.slot('#generated'),answerNode);
+  assert.match(ui.app.innerHTML,/Questions cover Knee arthroscopy/);
+  assert.equal(ui.calls.fetch.length,1,'opening or closing sources never asks the model again');
+  await ui.click('go','documents');
+  assert.ok(ui.app.innerHTML.includes('data-id="DocumentReference/'+call.id+'"'));
+  await ui.click('source','DocumentReference/'+call.id);
+  assert.equal(ui.panel.className,'record-reader');
+  assert.match(ui.panel.innerHTML,/Original opening paragraph[\s\S]*End of call/);
+  assert.doesNotMatch(ui.panel.innerHTML,/<mark>|Back to answer/);
+  await ui.click('leave');
+  signedOut(ui);
+  await ui.click('original','DocumentReference/'+call.id);
+  assert.equal(ui.panel.open,false);
+});
+
+test('document reader handles missing dates, structured data and unavailable attachments without exposing links or JSON',async()=>{
+  const bare={...documentRecord(first,'{"resourceType":"Patient","id":"hidden"}'),date:'',type:[{text:'Unattached note'}]};
+  bare.content.push({attachment:{contentType:'application/pdf',url:'https://untrusted.invalid/file'}});
+  bare.text={status:'additional',div:'<div><p>Readable &amp; original.</p><script>private()</script></div>'};
+  const lab={resourceType:'Observation',id:'a',subject:first.subject,status:'final',
+    code:{text:'Glucose'},valueQuantity:{value:92,unit:'mg/dL'}};
+  const panel={...report(id),result:[{reference:'Observation/a'},{reference:'Observation/unavailable'}]};
+  const other={...lab,id:'b',code:{text:'Unlinked result'}};
+  const ui=await authorized({fixture:{resources:[first,bare,lab,panel,other]}});
+  await ui.click('source','DocumentReference/'+bare.id);
+  assert.match(ui.panel.innerHTML,/Date unavailable/);
+  assert.match(ui.panel.innerHTML,/No readable document text/);
+  assert.match(ui.panel.innerHTML,/Readable &amp; original/);
+  assert.doesNotMatch(ui.panel.innerHTML,/resourceType|untrusted.invalid|private\(\)|<script>|Patient\/fictional/);
+  await ui.click('close');
+  await ui.click('source','Observation/a');
+  assert.match(ui.panel.innerHTML,/Glucose/);
+  assert.match(ui.panel.innerHTML,/92 mg\/dL/);
+  assert.match(ui.panel.innerHTML,/Reports containing this result/);
+  assert.match(ui.panel.innerHTML,/data-id="DiagnosticReport\/report"/);
+  await ui.click('source','DiagnosticReport/report');
+  assert.match(ui.panel.innerHTML,/Results in this report/);
+  assert.match(ui.panel.innerHTML,/data-id="Observation\/a"/);
+  assert.match(ui.panel.innerHTML,/Some results listed in this report are unavailable/);
+  assert.doesNotMatch(ui.panel.innerHTML,/Unlinked result|Observation\/unavailable/);
+  assert.equal(ui.calls.fetch.length,0);
+});
+
 test('procedure focus restricts the posted records to linked visits until the patient returns to the whole chart',async()=>{
-  const op='Procedure/cldemo-op',pre='DocumentReference/cldemo-incision-2026-01-04';
-  const ui=await sample('infection',{fixture:{score:rankAll,fetch:reply({answer:'{"claims":[]}'})}});
+  const op='Procedure/operation';
+  const before=encounter('2026-01-04','Preoperative assessment');
+  const surgery=encounter('2026-01-06','Arthroscopy');
+  const after=encounter('2026-01-09','Wound review',op);
+  const procedure={resourceType:'Procedure',id:'operation',subject:first.subject,status:'completed',
+    encounter:{reference:'Encounter/'+surgery.id},performedDateTime:surgery.period.start,code:{text:'Right knee arthroscopy'}};
+  const pre=documentRecord(before,'A left shin abrasion was noted before the operation.');
+  const resources=[before,pre,surgery,procedure,after,documentRecord(after,'The right knee wound remained dry. The left shin was moist.')];
+  const ui=await authorized({fixture:{resources,fetch:reply({answer:'{"claims":[]}'})}});
   await ui.click('go','procedures');
   assert.ok(ui.app.innerHTML.includes(op));
   await ui.click('source',op);
-  assert.match(ui.panel.innerHTML,/data-a="focus-procedure"[^>]*cldemo-op/);
+  assert.match(ui.panel.innerHTML,/data-a="focus-procedure"[^>]*operation/);
   await ui.click('focus-procedure',op);
   assert.match(ui.app.innerHTML,/Questions cover Right knee arthroscopy and linked visits/);
   assert.match(ui.app.innerHTML,/Use entire chart/);
   const ask='What changed in the right knee and left shin?';
   await ui.ask(ask);
   const linked=JSON.parse(ui.calls.fetch[0].options.body);
-  assert.equal(linked.caseId,'infection');
-  assert.ok(linked.sources.includes(op));
-  assert.ok(linked.sources.some(s=>s.includes('2026-01-09')));
-  assert.ok(!linked.sources.some(s=>s.includes('2026-01-04')));
+  assert.equal(linked.mode,'patient');
+  assert.ok(linked.sources.some(row=>row.source===op));
+  assert.ok(linked.sources.some(s=>s.source.includes('2026-01-09')));
+  assert.ok(!linked.sources.some(s=>s.source.includes('2026-01-04')));
   assert.match(ui.slot('#generated').innerHTML,/find enough information/);
   await ui.click('unfocus');
   assert.doesNotMatch(ui.app.innerHTML,/Questions cover/);
   assert.equal(ui.slot('#matches'),undefined);
   await ui.ask(ask);
-  assert.ok(JSON.parse(ui.calls.fetch[1].options.body).sources.includes(pre));
+  assert.ok(JSON.parse(ui.calls.fetch[1].options.body).sources.some(row=>row.source==='DocumentReference/'+pre.id));
   await ui.click('focus-procedure',op);
   await ui.click('go','documents');
   await ui.click('go','overview');
@@ -509,35 +589,31 @@ test('procedure focus restricts the posted records to linked visits until the pa
   assert.doesNotMatch(ui.app.innerHTML,/Questions cover/);
 });
 
-test('local sample picker and bookmark both honor configured models without a browser key or Google request',async()=>{
+test('local SMART sessions honor configured models without a browser key or Google request',async()=>{
   for(const localConfig of [{keySaved:true},{localModel:true,keySaved:false}]){
-    for(const direct of [false,true]){
-      const options={localConfig,fixture:{score:rankAll,fetch:reply({claims})}};
-      const ui=direct ? await boot({...options,url:loopback+'#sample/atlas'}) :
-        await sample('atlas',{...options,url:loopback});
-      assert.equal(ui.location.href,loopback);
-      assert.deepEqual(ui.calls.fetch.map(x=>x.path),['/api/patient/config']);
-      assert.match(ui.app.innerHTML,/Mara Lake/);
-      await ui.ask(question);
-      assert.deepEqual(ui.calls.fetch.map(x=>x.path),['/api/patient/config','/api/patient/notes']);
-      const {options:init}=ui.calls.fetch[1];
-      const body=JSON.parse(init.body);
-      assert.deepEqual(Object.keys(body).sort(),['list','question']);
-      assert.equal(body.question,question);
-      assert.deepEqual(body.list[0],{resourceType:'Patient',id:'cldemo-atlas'});
-      assert.ok(body.list.length>1&&body.list.slice(1).every(r=>r.subject?.reference==='Patient/cldemo-atlas'));
-      assert.doesNotMatch(init.body,/dummy-sdk-session|June Ellis|Devon Park/);
-      assert.equal(init.headers.Authorization,undefined);
-      assert.equal(ui.slot('#answer-key'),undefined);
-      assert.ok(ui.slot('#generated').innerHTML.includes(answer));
-      assert.equal(ui.calls.read.length,0);
-    }
+    const ui=await authorized({url:loopback,localConfig,fixture:{fetch:reply({claims})}});
+    assert.equal(ui.location.href,loopback);
+    assert.deepEqual(ui.calls.fetch.map(x=>x.path),['/api/patient/config']);
+    assert.match(ui.app.innerHTML,/Test Person fictional-1/);
+    await ui.ask(question);
+    assert.deepEqual(ui.calls.fetch.map(x=>x.path),['/api/patient/config','/api/patient/notes']);
+    const {options:init}=ui.calls.fetch[1];
+    const body=JSON.parse(init.body);
+    assert.deepEqual(Object.keys(body).sort(),['list','question']);
+    assert.equal(body.question,question);
+    assert.deepEqual(body.list[0],{resourceType:'Patient',id});
+    assert.ok(body.list.length>1&&body.list.slice(1).every(r=>r.subject?.reference==='Patient/'+id));
+    assert.doesNotMatch(init.body,/dummy-sdk-session|June Ellis|Devon Park/);
+    assert.equal(init.headers.Authorization,undefined);
+    assert.equal(ui.slot('#answer-key'),undefined);
+    assert.ok(ui.slot('#generated').innerHTML.includes(answer));
+    assert.deepEqual(ui.calls.read,[id]);
   }
 });
 
 test('a one-time key is requested only after retrieval on alternate hosts or unconfigured loopback',async()=>{
   for(const url of [base,loopback]){
-    const ui=await sample('atlas',{url,localConfig:{keySaved:false},fixture:{
+    const ui=await authorized({url,localConfig:{keySaved:false},fixture:{
       score:rankAll,fetch:reply({choices:[{message:{content:JSON.stringify({claims})}}]})
     }});
     const count=ui.calls.fetch.length;
@@ -556,17 +632,17 @@ test('a one-time key is requested only after retrieval on alternate hosts or unc
     assert.equal(path,'https://openrouter.ai/api/v1/chat/completions');
     assert.equal(options.headers.Authorization,'Bearer fixture-private-key');
     assert.doesNotMatch(options.body,/fixture-private-key|Patient\/|cldemo-/);
-    assert.match(options.body,/Mara Lake stopped propranolol/);
+    assert.match(options.body,/The patient stopped propranolol/);
     assert.ok(ui.slot('#generated').innerHTML.includes(answer));
     await ui.ask('What did I never pick up?');
     assert.equal(ui.slot('#answer-key').value,'');
     assert.equal(ui.calls.fetch.length,count+1);
-    assert.equal(ui.storage.size,0);
+    assert.ok(![...ui.storage.values()].some(s=>s.includes('fixture-private-key')));
   }
 });
 
 test('editing the question or replacing its form prevents submission of stale evidence',async()=>{
-  const ui=await sample('treatment',{url:base,fixture:{score:rankAll}});
+  const ui=await authorized({url:base,fixture:{score:rankAll}});
   await ui.ask(question);
   const form=ui.slot('#generate');
   ui.slot('#answer-key').value='fixture-key';
@@ -583,17 +659,17 @@ test('editing the question or replacing its form prevents submission of stale ev
   assert.equal(ui.calls.fetch.length,0);
 });
 
-test('service failures keep the sample sources accessible without asking for keys, retrying or showing a draft',async()=>{
+test('service failures keep SMART sources accessible without asking for keys, retrying or showing a draft',async()=>{
   for(const [replyBody,message] of [
-    [{error:'limit'},/OpenRouter is limiting/],
-    [{error:'provider'},/temporarily unavailable/],
-    [{error:'invalid'},/Reload the sample/],
+    [{error:'limit'},/usage limit/],
+    [{error:'provider'},/unavailable/],
+    [{error:'invalid'},/could not be validated/],
     [{error:'unverified'},/citation/],
     [sharedReply('The record says 999 mg.'),/citation/],
     [sharedReply('Unverified answer.',[21]),/citation/],
-    [new Response('untrusted diagnostic',{status:429}),/temporarily unavailable/]
+    [new Response('untrusted diagnostic',{status:429}),/unavailable/]
   ]){
-    const ui=await sample('atlas',{fixture:{score:rankAll,fetch:async()=>
+    const ui=await authorized({fixture:{score:rankAll,fetch:async()=>
       replyBody instanceof Response ? replyBody : Response.json(replyBody)}});
     await ui.ask(question);
     assert.equal(ui.calls.fetch.length,1);
@@ -609,10 +685,10 @@ test('service failures keep the sample sources accessible without asking for key
   }
 });
 
-test('a pending shared answer cannot replace an edited question or cross into another sample',async()=>{
+test('a pending shared answer cannot replace an edited question or survive sign-out',async()=>{
   for(const action of ['edit','leave']){
     const pending=Promise.withResolvers();
-    const ui=await sample('atlas',{fixture:{score:rankAll,fetch:()=>pending.promise}});
+    const ui=await authorized({fixture:{score:rankAll,fetch:()=>pending.promise}});
     await ui.ask(question);
     const [{options}]=ui.calls.fetch;
     assert.equal(options.signal.aborted,false);
@@ -623,8 +699,7 @@ test('a pending shared answer cannot replace an edited question or cross into an
     else{
       await ui.click('leave');
       await ui.click('sample','infection');
-      assert.match(ui.app.innerHTML,/Devon Park/);
-      assert.doesNotMatch(ui.app.innerHTML,/Mara Lake/);
+      signedOut(ui);
     }
     assert.equal(options.signal.aborted,true);
     assert.equal(old.isConnected,false);
@@ -638,9 +713,9 @@ test('a pending shared answer cannot replace an edited question or cross into an
   }
 });
 
-test('idle expiry, a conflicting SMART session and back-forward restoration discard the entire sample',async()=>{
+test('idle expiry, revoked authorization and back-forward restoration discard the entire SMART chart',async()=>{
   for(const reason of ['idle','session','restore']){
-    const ui=await sample('atlas',{fixture:{score:rankAll,fetch:reply(sharedReply())}});
+    const ui=await authorized({fixture:{score:rankAll,fetch:reply(sharedReply())}});
     await ui.ask(question);
     assert.ok(ui.slot('#generated').innerHTML.includes(answer));
     await ui.click('evidence','0');
@@ -648,7 +723,7 @@ test('idle expiry, a conflicting SMART session and back-forward restoration disc
     const clears=ui.calls.clears;
     if(reason==='idle') [...ui.timers.values()].find(t=>t.ms===900000).fn();
     if(reason==='session'){
-      ui.storage.set('wiki.smart','other-session');
+      ui.storage.clear();
       ui.document.fire('visibilitychange');
     }
     if(reason==='restore'){

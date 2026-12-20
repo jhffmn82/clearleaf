@@ -116,7 +116,7 @@ function side(s,g) {
       <h4>${g.atlas?.size?'Chart entries':'Categories'}</h4>${Object.keys(categories).map(k=>nav(k,g.buckets[k].length)).join('')}
     </nav>
     <div class="sidefoot">${whole('about','info','About')}
-      ${s.sample?'':button('sync',icon('history')+(s.syncing?'Checking…':'Refresh records'),'nav','',s.syncing?'disabled':'')}
+      ${button('sync',icon('history')+(s.syncing?'Checking…':'Refresh records'),'nav','',s.syncing?'disabled':'')}
       ${button('settings',icon('settings')+'Data & settings','nav')}
     </div></aside>`;
   return `<aside><div class="brand"><i class="leaf"></i>Clearleaf</div>
@@ -133,10 +133,11 @@ function side(s,g) {
 }
 function searchTools(s,lib=false,overview=false){
   const prompt=lib?'Search the unassigned library':s.smart?'Ask about my chart':'Ask about this patient';
-  return `<form id="search" class="${lib?'library-search':'agent-question'}" aria-label="${prompt}">
+  const notice=s.smart&&s.shared?'<small id="agent-notice">Use fictional details only. Asking shares the question and selected records with the AI service.</small>':'';
+  return `<form id="search" class="${lib?'library-search':'agent-question'}" aria-label="${prompt}"${notice?' aria-describedby="agent-notice"':''}>
     <label>${lib?icon('search',18):''}${s.smart&&overview?`<textarea name="query" rows="1" maxlength="${s.shared?480:1200}" required autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…">${e(s.query)}</textarea>`:`<input name="query" maxlength="${s.shared?480:1200}" required autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…" value="${e(s.query)}">`}</label>
     ${s.query?button('clear',icon('close',17),'mini','','aria-label="Clear '+(lib?'search':'question')+'"'):''}
-    ${lib?'<button type="submit" class="inline">Search</button>':'<button type="submit" class="primary" data-a="ask">'+icon('sparkle',16)+'Ask an AI Agent</button>'}</form>`;
+    ${lib?'<button type="submit" class="inline">Search</button>':'<button type="submit" class="primary" data-a="ask">'+icon('sparkle',16)+'Ask an AI Agent</button>'}</form>${notice}`;
 }
 function header(s){
   const lib=s.page==='library',root=['patients','about'].includes(s.page);
@@ -148,8 +149,8 @@ function header(s){
       ${button('menu',icon('menu'),'mini menu','','aria-label="Open navigation"')}
       <div class="crumb">${button('go','My chart','inline','overview')}<span>${icon('next',14)}${e(page)}</span></div>
       ${search?`<div class="patient-tools">${searchTools(s)}</div>`:''}
-      ${button('settings','<i class="dot"></i>'+(s.sample?'Sample chart':'SMART sandbox'),'live')}
-      ${button('leave',icon('exit',16)+(s.sample?'Close chart':'Sign out'),'outline sign-out')}
+      ${button('settings','<i class="dot"></i>SMART sandbox','live')}
+      ${button('leave',icon('exit',16)+'Sign out','outline sign-out')}
     </header>`;
   }
   return `<header>${button('menu',icon('menu'),'mini menu','','aria-label="Open navigation"')}
@@ -162,9 +163,11 @@ function header(s){
 function hero(g,s={}){
   const n=g.patient,p=n.r;
   const label=e(s.smart?portalName(p):n.title);
-  if(s.sample)return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${label}</h1><span class="bio sample-bio">Fictional patient · ${g.visits.length} visits · ${g.docs.length} documents</span>`,'identity')}</section>`;
   const gender=typeof p.gender==='string'&&p.gender?p.gender[0].toUpperCase()+p.gender.slice(1):'Gender unavailable';
-  return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${label}</h1><span class="bio">${line(p.birthDate?'Born '+dt(p.birthDate):'Birth date unavailable',e(gender),s.smart?'':'ID '+e(p.id))}</span>`,'identity')}</section>`;
+  const born=p.birthDate?'Born '+dt(p.birthDate):'Birth date unavailable';
+  if(s.smart)return `<section class="chart-identity"><h1>${label}</h1>
+    ${button('source',line(born,e(gender))+icon('next',15),'bio',n.key,'title="View personal details"')}</section>`;
+  return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${label}</h1><span class="bio">${line(born,e(gender),'ID '+e(p.id))}</span>`,'identity')}</section>`;
 }
 function abstract(g){
   const summary=g.summary;
@@ -330,7 +333,7 @@ function sourceRow(n){
   return button('source',`<i class="square">${icon(sourceIcon(n.type))}</i>
     <span class="stretch"><strong>${e(label)}</strong>${preview?`<span class="source-preview">${e(preview.text)}</span>`:''}
     ${meta?`<small>${meta}</small>`:''}${extraction(n,true)}</span>
-    <span class="source-date">${dt(n.date)}</span>${icon('next',15)}`,'entry source-row',n.key,`title="Open ${e(n.key)}"`);
+    <span class="source-date">${dt(n.date)}</span>${icon('next',15)}`,'entry source-row',n.key,`title="Open ${e(n.runtime?label:n.key)}"`);
 }
 function sourceResults(s,g){
   const kind=s.sourceKind||'',grouped=s.sourceOrder==='type';
@@ -369,7 +372,7 @@ function sources(s,g){
   return `<div class="intro"><span class="eyebrow">${e(s.smart?portalName(g.patient.r):g.patient.title)}</span><h1>All sources</h1>
     <p>${g.sources.length} record${g.sources.length===1?'':'s'} across ${counts.size} source type${counts.size===1?'':'s'}. Select a record to review the original fields and related visits.</p></div>
     <section class="card source-browser"><div class="source-tools">
-      <label>Filter records<span>${icon('search',17)}<input id="source-filter" type="search" maxlength="160" autocomplete="off" placeholder="Title, type, date or ID" value="${e(s.sourceFilter)}"></span></label>
+      <label>Filter records<span>${icon('search',17)}<input id="source-filter" type="search" maxlength="160" autocomplete="off" placeholder="${g.runtime?'Title, type, date or text':'Title, type, date or ID'}" value="${e(s.sourceFilter)}"></span></label>
       <label>Source type<select id="source-kind">${options.map(([id,label,count])=>`<option value="${e(id)}"${id===(s.sourceKind||'')?' selected':''}>${e(label)} (${count})</option>`).join('')}</select></label>
       <label>Order<select id="source-order">${order.map(([id,label])=>`<option value="${id}"${id===(s.sourceOrder||'newest')?' selected':''}>${label}</option>`).join('')}</select></label>
     </div><div id="source-results" tabindex="-1">${sourceResults(s,g)}</div></section>`;
@@ -506,8 +509,8 @@ function readableFields(r,d,selected,stale,quote){
     show('Category',concepts(r.category),'category','field-category',true);
     show('Started',when(r.onsetDateTime||r.onsetPeriod?.start||r.effectivePeriod?.start||r.period?.start),'onsetDateTime');
     show('Ended',when(r.abatementDateTime||r.abatementPeriod?.end||r.effectivePeriod?.end||r.period?.end||r.performedPeriod?.end),'abatementDateTime');
+    show('Reason',concepts(r.reasonCode),'reasonCode');
     if(d.type==='Encounter'){
-      show('Reason',concepts(r.reasonCode),'reasonCode');
       show('Care team',listOf(r.participant).map(p=>scalar(p?.individual?.display)).filter(Boolean).join(', '),'participant');
       show('Provider',scalar(r.serviceProvider?.display),'serviceProvider');
       show('Location',listOf(r.location).map(p=>scalar(p?.location?.display)).filter(Boolean).join(', '),'location');
@@ -569,20 +572,116 @@ function highlighted(body,span){
   }
   return out+e(body.slice(offset));
 }
+function matchesSource(n,span) {
+  return span&&span.source===n.key&&span.patient===n.owner&&span.version===0&&
+    Number.isInteger(span.start)&&Number.isInteger(span.end)&&span.start>=0&&span.end>span.start&&
+    span.end<=n.body.length&&span.text===n.body.slice(span.start,span.end);
+}
+function procedureQuestion(n) {
+  return n.type==='Procedure'&&n.r.status==='completed'?`<div class="scope-row">${button('focus-procedure',icon('sparkle',15)+' Ask about this procedure and linked visits','inline',n.key)}</div>`:'';
+}
+// A visit may name an earlier operation or diagnosis directly. Follow those
+// references in the current chart only. Dates and similar titles cannot link visits.
+function relatedVisits(g,n) {
+  const current=v=>v&&v.owner===g.patient.key&&g.nodes.get(v.key)===v;
+  const here=new Set((n.type==='Encounter'?[n]:n.visits).filter(current));
+  function references(v){
+    const targets=v.linked.filter(r=>r.type==='Procedure'||r.type==='Condition');
+    const refs=[...listOf(v.r.reasonReference),...listOf(v.r.diagnosis).map(item=>item?.condition)];
+    for(const ref of refs){
+      const key=ChartGraph.ref(ref,'Procedure')||ChartGraph.ref(ref,'Condition');
+      if(key)targets.push(g.nodes.get(key));
+    }
+    return new Set(targets.filter(current));
+  }
+  const anchors=new Map();
+  if(n.type==='Procedure'||n.type==='Condition')anchors.set(n,[]);
+  else for(const visit of here)for(const ref of references(visit))anchors.set(ref,[]);
+  if(!anchors.size)return '';
+  for(const visit of g.visits){
+    if(here.has(visit)||!current(visit))continue;
+    for(const ref of references(visit))anchors.get(ref)?.push(visit);
+  }
+  return [...anchors].map(([ref,visits])=>visits.length?`<section class="related-visits">
+    <h3>Other visits linked to ${ref===n?e(ref.title):button('source',e(ref.title),'inline',ref.key)}</h3>
+    ${visits.map(v=>button('visit',`${fileIcon(v)}<span class="stretch"><strong>${e(v.title)}</strong><small>${line(stamp(v),e(v.r.status))}</small></span>${icon('next',15)}`,'entry',v.key)).join('')}
+    </section>`:'').join('');
+}
+function openVisits(n) {
+  if(n.type==='Encounter')return button('visit','View linked records '+icon('arrow',15),'inline',n.key);
+  return n.visits.filter(v=>v.owner===n.owner).map(v=>
+    button('visit','Open visit · '+e(v.title)+' · '+dt(v.date)+' '+icon('arrow',15),'inline',v.key)).join('');
+}
+function reportLinks(g,n) {
+  // A result belongs to a report only when DiagnosticReport.result names it.
+  const keys=report=>listOf(report.r.result).map(ref=>ChartGraph.ref(ref,'Observation'));
+  if(n.type==='DiagnosticReport'){
+    const refs=new Set(keys(n));
+    const entries=[...refs].map(k=>g.nodes.get(k)).filter(row=>row?.owner===n.owner);
+    if(!refs.size)return '';
+    return '<h3>Results in this report</h3>'+entries.map(r=>doc(r,true)).join('')+
+      (entries.length<refs.size?'<p>Some results listed in this report are unavailable in your chart.</p>':'');
+  }
+  if(n.type==='Observation'){
+    const reports=g.sources.filter(r=>r.type==='DiagnosticReport'&&r.owner===n.owner&&keys(r).includes(n.key));
+    if(reports.length)return '<h3>Reports containing this result</h3>'+reports.map(r=>doc(r,true)).join('');
+  }
+  return '';
+}
+// A citation and the Documents list both resolve to this same original resource.
+// Do not use an answer, a search snippet or the matching date to reconstruct it.
+function recordReader(g,n,span) {
+  if(!n?.runtime||n.owner!==g.patient.key||g.nodes.get(n.key)!==n||span&&!matchesSource(n,span))
+    return empty('This record is no longer available. Reopen your chart and try again.');
+  const r=n.r;
+  const readable=text=>{
+    if(!/^\s*[\[{]/.test(text))return true;
+    try{JSON.parse(text);return false;}catch{return true;}
+  };
+  const original=SourceBody.fields(r).filter(f=>readable(f.text)).map(f=>f.text).join('\n\n');
+  const narrative=r.text?.status==='empty'?'':SourceBody.markup(r.text?.div);
+  const supplemental=narrative.trim()!==original.trim()&&readable(narrative)?narrative:'';
+  const authors=listOf(r.author).map(item=>scalar(item?.display)).filter(Boolean);
+  const detail=readableFields(r,n,null,false,true);
+  // The index appends structured values after prose. Only highlight a validated
+  // text range in its original position. A field match is labeled separately.
+  const proseMatch=span&&n.body.startsWith(original)&&span.end<=original.length;
+  const fieldMatch=span&&!proseMatch;
+  const fields=fieldMatch?'<div class="bodytext"><mark>'+e(span.text)+'</mark></div>':
+    !original&&!detail&&n.body?'<div class="bodytext">'+e(n.body)+'</div>':'';
+  const visits=openVisits(n);
+  const absent=!original&&['DocumentReference','Composition','ClinicalImpression'].includes(n.type);
+  return `<article class="original-record" aria-labelledby="record-title">
+    <div class="srcmeta">${tag(e(n.kind))} ${stamp(n)}</div>
+    <h2 id="record-title">${e(n.title)}</h2>
+    <div class="record-byline">${line(e(portalName(g.patient.r)),authors.length?'By '+e(authors.join(', ')):'')}</div>
+    ${visits?'<div class="record-visits">'+visits+'</div>':''}
+    ${procedureQuestion(n)}
+    ${absent?'<p class="warning">No readable document text was included in this chart.</p>':''}
+    ${original?'<div class="bodytext original-text">'+highlighted(original,proseMatch?span:null)+'</div>':''}
+    ${supplemental?'<h3>Record narrative</h3><div class="bodytext">'+e(supplemental)+'</div>':''}
+    ${fields||detail?'<h3>Record details</h3>'+fields+detail:''}
+    ${reportLinks(g,n)}
+    ${relatedVisits(g,n)}
+  </article>`;
+}
 function evidence(n,entry,vi,span,smart=false) {
   if(n.runtime){
-    const match=span&&span.source===n.key&&span.patient===n.owner&&span.version===0&&
-      Number.isInteger(span.start)&&Number.isInteger(span.end)&&span.start>=0&&span.end>span.start&&
-      span.end<=n.body.length&&span.text===n.body.slice(span.start,span.end);
-    const text=highlighted(n.body,match?span:null);
+    const match=matchesSource(n,span);
+    // Keep surrounding context in the citation. The full reader keeps the
+    // original offsets even when the cited sentence is deep in a long note.
+    const start=match?Math.max(0,span.start-180):0;
+    const end=match?Math.min(n.body.length,span.end+180):n.body.length;
+    const text=(start?'…':'')+highlighted(n.body.slice(start,end),match?
+      {...span,start:span.start-start,end:span.end-start,matches:[]}:null)+(end<n.body.length?'…':'');
     const detail=readableFields(n.r,n,null,false,true);
     return `<div class="srcmeta">${tag(e(n.kind))} ${stamp(n)}</div><h2>${e(n.title)}</h2>
       ${span&&!match?'<p class="warning">The original text has changed. Ask your question again.</p>':''}
       ${text?'<div class="bodytext">'+text+'</div>':''}
-      ${detail&&text?'<details><summary>Record details</summary>'+detail+'</details>':detail}
-      ${n.visits.map(v=>button('visit','Open visit '+icon('arrow'),'inline',v.key)).join('')}
-      ${n.type==='Encounter'?button('visit','View linked records','inline',n.key):''}
-      ${smart&&n.type==='Procedure'&&n.r.status==='completed'?`<div class="scope-row">${button('focus-procedure',icon('sparkle',15)+' Ask about this procedure and linked visits','inline',n.key)}</div>`:''}`;
+      ${match?button('original',icon('file',16)+(n.hasNote?'Open original document':'Open full record')+icon('arrow',15),'primary open-original',n.key):
+        detail&&text?'<details><summary>Record details</summary>'+detail+'</details>':detail}
+      <div class="record-visits">${openVisits(n)}</div>
+      ${smart?procedureQuestion(n):''}`;
   }
   const row=n.row, index=vi??row.current;
   if(!row.versions[index])return empty('This source version is unavailable. Run the search again.');
@@ -641,10 +740,11 @@ function evidence(n,entry,vi,span,smart=false) {
     ${entries.length===1&&!d.body&&recorded?'':entryList}
     `;
 }
-function visitPanel(v) {
+function visitPanel(v,g) {
   if(v.runtime)return `<div class="srcmeta">${stamp(v)} · ${e(v.r.status)}</div><h2>${e(v.title)}</h2>
     <p>${src(v,'View original encounter')}</p><h3>Records from this visit</h3>
-    ${v.linked.map(n=>doc(n,true)).join('')||empty('No linked records.')}`;
+    ${v.linked.filter(n=>n.owner===v.owner).map(n=>doc(n,true)).join('')||empty('No linked records.')}
+    ${g?relatedVisits(g,v):''}`;
   const docs=v.linked.filter(documentNode);
   const facts=v.linked.flatMap(n=>n.facts).sort(ChartGraph.newest);
   const derived=[...new Set([v,...v.linked].flatMap(n=>n.derived||[]))];
@@ -679,5 +779,5 @@ function results(s,g,scores,mode) {
     ${related.length?'<details><summary>Related passages · '+related.length+'</summary><p>These are nearby in the graph or similar in wording. They may not answer the question.</p>'+related.map(render).join('')+'</details>':''}
     ${!matches.length?empty('Try a term used in the source records.'):''}`;
 }
-globalThis.Views={main,highlighted,readableFields,results,sourceResults,visitPanel,evidence,network,e,format,button,tag,empty,dt,initial,doc,fact,src,trendCard,entryContent,mention,atlasLabel};
+globalThis.Views={main,highlighted,readableFields,results,sourceResults,visitPanel,evidence,recordReader,network,e,format,button,tag,empty,dt,initial,doc,fact,src,trendCard,entryContent,mention,atlasLabel};
 })();

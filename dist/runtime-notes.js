@@ -105,6 +105,8 @@
         if(response.status===429)throw Error('OpenRouter is rate limited. Your original notes are still available.');
         if(!response.ok)throw Error('request');
         claims=WikiAnswers.parse(JSON.stringify(await response.json()),state.evidence);
+      }else if(globalThis.ProviderAI?.enabled()){
+        claims=await ProviderAI.ask(question,state.evidence,signal,'patient');
       }else claims=await WikiAnswers.ask(question,state.evidence,key||this.#key,signal);
       signal.throwIfAborted();
       return claims;

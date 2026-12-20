@@ -51,7 +51,7 @@ function setup() {
 test('anonymous script runs as its deployer with only external fetch and a single allowlisted endpoint', () => {
   assert.deepEqual(manifest.webapp, {access: 'ANYONE_ANONYMOUS', executeAs: 'USER_DEPLOYING'});
   assert.deepEqual(manifest.oauthScopes, ['https://www.googleapis.com/auth/script.external_request']);
-  assert.deepEqual(manifest.urlFetchWhitelist, [endpoint]);
+  assert.deepEqual(manifest.urlFetchWhitelist, [endpoint,'https://r4.smarthealthit.org/']);
   assert.equal(manifest.exceptionLogging, 'NONE');
 });
 
