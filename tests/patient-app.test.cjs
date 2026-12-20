@@ -399,7 +399,7 @@ test('the real sample picker opens only one fictional portal, with no canned que
     await ui.click('sample',id==='infection'?'atlas':'infection');
     assert.equal(ui.app.innerHTML,html);
     await ui.click('settings');
-    assert.match(ui.panel.innerHTML,/Sample chart.*|Google Apps Script/);
+    assert.match(ui.panel.innerHTML,/Sample chart/);
     assert.match(ui.panel.innerHTML,/Google Apps Script/);
     assert.doesNotMatch(ui.panel.innerHTML,/SMART configuration|enable-ai|Refresh records/);
     await ui.click('leave');
@@ -507,4 +507,162 @@ test('procedure focus restricts the posted records to linked visits until the pa
   assert.doesNotMatch(ui.app.innerHTML,/Questions cover/);
   await ui.click('focus-procedure','Procedure/foreign');
   assert.doesNotMatch(ui.app.innerHTML,/Questions cover/);
+});
+
+test('local sample picker and bookmark both honor configured models without a browser key or Google request',async()=>{
+  for(const localConfig of [{keySaved:true},{localModel:true,keySaved:false}]){
+    for(const direct of [false,true]){
+      const options={localConfig,fixture:{score:rankAll,fetch:reply({claims})}};
+      const ui=direct ? await boot({...options,url:loopback+'#sample/atlas'}) :
+        await sample('atlas',{...options,url:loopback});
+      assert.equal(ui.location.href,loopback);
+      assert.deepEqual(ui.calls.fetch.map(x=>x.path),['/api/patient/config']);
+      assert.match(ui.app.innerHTML,/Mara Lake/);
+      await ui.ask(question);
+      assert.deepEqual(ui.calls.fetch.map(x=>x.path),['/api/patient/config','/api/patient/notes']);
+      const {options:init}=ui.calls.fetch[1];
+      const body=JSON.parse(init.body);
+      assert.deepEqual(Object.keys(body).sort(),['list','question']);
+      assert.equal(body.question,question);
+      assert.deepEqual(body.list[0],{resourceType:'Patient',id:'cldemo-atlas'});
+      assert.ok(body.list.length>1&&body.list.slice(1).every(r=>r.subject?.reference==='Patient/cldemo-atlas'));
+      assert.doesNotMatch(init.body,/dummy-sdk-session|June Ellis|Devon Park/);
+      assert.equal(init.headers.Authorization,undefined);
+      assert.equal(ui.slot('#answer-key'),undefined);
+      assert.ok(ui.slot('#generated').innerHTML.includes(answer));
+      assert.equal(ui.calls.read.length,0);
+    }
+  }
+});
+
+test('a one-time key is requested only after retrieval on alternate hosts or unconfigured loopback',async()=>{
+  for(const url of [base,loopback]){
+    const ui=await sample('atlas',{url,localConfig:{keySaved:false},fixture:{
+      score:rankAll,fetch:reply({choices:[{message:{content:JSON.stringify({claims})}}]})
+    }});
+    const count=ui.calls.fetch.length;
+    assert.equal(ui.slot('#answer-key'),undefined);
+    await ui.ask(question);
+    assert.equal(ui.calls.fetch.length,count);
+    assert.match(ui.slot('#matches').innerHTML,/One-time OpenRouter key/);
+    assert.match(ui.slot('#matches').innerHTML,/<details><summary>Sources/);
+    const field=ui.slot('#answer-key');
+    assert.ok(field.focused);
+    field.value='fixture-private-key';
+    await ui.submit(ui.slot('#generate'));
+    assert.equal(field.value,'');
+    assert.equal(ui.calls.fetch.length,count+1);
+    const {path,options}=ui.calls.fetch.at(-1);
+    assert.equal(path,'https://openrouter.ai/api/v1/chat/completions');
+    assert.equal(options.headers.Authorization,'Bearer fixture-private-key');
+    assert.doesNotMatch(options.body,/fixture-private-key|Patient\/|cldemo-/);
+    assert.match(options.body,/Mara Lake stopped propranolol/);
+    assert.ok(ui.slot('#generated').innerHTML.includes(answer));
+    await ui.ask('What did I never pick up?');
+    assert.equal(ui.slot('#answer-key').value,'');
+    assert.equal(ui.calls.fetch.length,count+1);
+    assert.equal(ui.storage.size,0);
+  }
+});
+
+test('editing the question or replacing its form prevents submission of stale evidence',async()=>{
+  const ui=await sample('treatment',{url:base,fixture:{score:rankAll}});
+  await ui.ask(question);
+  const form=ui.slot('#generate');
+  ui.slot('#answer-key').value='fixture-key';
+  ui.slot('#search input').value='A scripted edit without an input event';
+  await ui.submit(form);
+  assert.equal(ui.calls.fetch.length,0);
+  ui.edit('Another question');
+  assert.equal(form.isConnected,false);
+  assert.equal(ui.slot('#matches').innerHTML,'');
+  assert.equal(ui.slot('#answer-key'),undefined);
+  await ui.ask(question);
+  await ui.submit(form);
+  assert.equal(ui.slot('#answer-key').value,'');
+  assert.equal(ui.calls.fetch.length,0);
+});
+
+test('service failures keep the sample sources accessible without asking for keys, retrying or showing a draft',async()=>{
+  for(const [replyBody,message] of [
+    [{error:'limit'},/OpenRouter is limiting/],
+    [{error:'provider'},/temporarily unavailable/],
+    [{error:'invalid'},/Reload the sample/],
+    [{error:'unverified'},/citation/],
+    [sharedReply('The record says 999 mg.'),/citation/],
+    [sharedReply('Unverified answer.',[21]),/citation/],
+    [new Response('untrusted diagnostic',{status:429}),/temporarily unavailable/]
+  ]){
+    const ui=await sample('atlas',{fixture:{score:rankAll,fetch:async()=>
+      replyBody instanceof Response ? replyBody : Response.json(replyBody)}});
+    await ui.ask(question);
+    assert.equal(ui.calls.fetch.length,1);
+    const error=ui.slot('#generate .error').textContent;
+    assert.match(error,message);
+    assert.doesNotMatch(error,/999 mg|untrusted diagnostic|Unverified answer/);
+    assert.equal(ui.slot('#answer-key'),undefined);
+    assert.equal(ui.slot('#generated').innerHTML,'');
+    assert.match(ui.slot('#matches').innerHTML,/<details><summary>Sources/);
+    assert.equal(ui.slot('#generate button').disabled,false);
+    await ui.click('evidence','0');
+    assert.match(ui.panel.innerHTML,/<mark>/);
+  }
+});
+
+test('a pending shared answer cannot replace an edited question or cross into another sample',async()=>{
+  for(const action of ['edit','leave']){
+    const pending=Promise.withResolvers();
+    const ui=await sample('atlas',{fixture:{score:rankAll,fetch:()=>pending.promise}});
+    await ui.ask(question);
+    const [{options}]=ui.calls.fetch;
+    assert.equal(options.signal.aborted,false);
+    const old=ui.slot('#generated');
+    await ui.submit({id:'search',query:ui.slot('#search input')});
+    assert.equal(ui.calls.fetch.length,1);
+    if(action==='edit')ui.edit('New question');
+    else{
+      await ui.click('leave');
+      await ui.click('sample','infection');
+      assert.match(ui.app.innerHTML,/Devon Park/);
+      assert.doesNotMatch(ui.app.innerHTML,/Mara Lake/);
+    }
+    assert.equal(options.signal.aborted,true);
+    assert.equal(old.isConnected,false);
+    pending.resolve(Response.json(sharedReply()));
+    await flush();
+    assert.equal(ui.slot('#generated'),undefined);
+    assert.equal(old.innerHTML,'');
+    await ui.click('evidence','0');
+    assert.equal(ui.panel.open,false);
+    assert.equal(ui.calls.fetch.length,1);
+  }
+});
+
+test('idle expiry, a conflicting SMART session and back-forward restoration discard the entire sample',async()=>{
+  for(const reason of ['idle','session','restore']){
+    const ui=await sample('atlas',{fixture:{score:rankAll,fetch:reply(sharedReply())}});
+    await ui.ask(question);
+    assert.ok(ui.slot('#generated').innerHTML.includes(answer));
+    await ui.click('evidence','0');
+    assert.ok(ui.panel.open);
+    const clears=ui.calls.clears;
+    if(reason==='idle') [...ui.timers.values()].find(t=>t.ms===900000).fn();
+    if(reason==='session'){
+      ui.storage.set('wiki.smart','other-session');
+      ui.document.fire('visibilitychange');
+    }
+    if(reason==='restore'){
+      ui.window.fire('pagehide');
+      assert.equal(ui.app.innerHTML,'');
+      ui.window.fire('pageshow',{persisted:true});
+    }
+    await flush();
+    signedOut(ui);
+    assert.ok(ui.calls.clears>clears);
+    assert.equal(ui.slot('#generated'),undefined);
+    assert.equal(ui.slot('#matches'),undefined);
+    assert.equal(ui.storage.size,0);
+    assert.equal(ui.timers.size,0);
+    assert.equal(ui.calls.fetch.length,1);
+  }
 });

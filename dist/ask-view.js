@@ -560,7 +560,7 @@
         <div class="error" role="alert"></div>
       </form></div>
       ${state.wholeNotes&&state.omitted?'<p class="muted">Some matching records did not fit in this answer. Only complete records were included.</p>':''}
-      <details><summary>Sources (${rows.length})</summary>${sourceList}</details>
+      <details><summary>Sources (${rows.length})</summary><small class="retrieval-info">Keyword search${state.semantic?' · BGE semantic search':' · Semantic search unavailable'}${state.reranked?' · MiniLM reranking':' · Reranking unavailable'}</small>${sourceList}</details>
     </section>`;
   }
   function agentAnswer(state,claims){

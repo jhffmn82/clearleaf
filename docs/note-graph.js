@@ -144,7 +144,7 @@
     const related = new Map();
     for (const r of resources) if (r.resourceType === 'Encounter') {
       const id = 'Encounter/' + r.id;
-      visits.push({id,date:date(r)});
+      visits.push({id,date:date(r),status:r.status||''});
       for (const reason of array(r.reasonReference)) {
         const op = reference(reason);
         if (!op.startsWith('Procedure/')) continue;

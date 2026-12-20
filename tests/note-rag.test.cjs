@@ -241,3 +241,24 @@ test('structured medication orders and administrative headers do not displace re
   const top=rides.slice(0,8).map(x=>x.text).join(' ');
   for(const term of ['ride did not arrive','denied','taxi','bus','no way to get there']) assert.ok(top.includes(term),term);
 });
+
+test('visit chronology keeps dated notes despite weak similarity, and excludes planned visits',async()=>{
+  const h=structuredClone(histories.patient);
+  const appt=h.resources.find(x=>x.resourceType==='Encounter');
+  h.resources.push({...appt,id:'future',status:'planned',period:{start:'2030-03-06'}});
+  const graph=build([h.patient,...h.resources],{structured:true});
+  for(const [phrasing,expected] of [['last visit','2025-08-03'],['first appointment','2025-05-07'],['most recent encounter','2025-08-03']]){
+    const {evidence}=await retrieve({question:'What was I tracking at my '+phrasing+'?',graphs:[graph],
+      scores:rows(graph).map(()=>.02),rerank:async(q,ps)=>ps.map(()=>-12)});
+    assert.equal(evidence[0].date,expected);
+    assert.equal(evidence[0].kind,'Document');
+    assert.ok(evidence.every(e=>e.date!=='2030-03-06'));
+  }
+});
+test('visit chronology respects the selected operation and never promotes outside exams',async()=>{
+  const {patient,resources}=histories.infection;
+  const graph=build([patient,...resources],{structured:true});
+  const {evidence}=await retrieve({question:'What was recorded at the first visit?',graphs:[graph],anchor:'Procedure/cldemo-op'});
+  assert.equal(evidence[0].date,'2026-01-06');
+  assert.ok(!evidence.some(e=>e.date==='2026-01-04'));
+});

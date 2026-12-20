@@ -77,6 +77,8 @@
       notes:/\b(?:which|what|find|show|search)\s+(?:(?:my|the|clinical|visit|all|progress)\s+)*notes?\b/i.test(question),
       useHistory,
       period:globalThis.Measurements?.period(question) || '',
+      visitOrder:/\b(?:latest|most recent|last|newest)\s+(?:(?:completed|recorded|office|clinic|hospital|follow[- ]?up)\s+)?(?:visit|appointment|encounter)\b/i.test(question)?1:
+        /\b(?:first|earliest|initial|oldest)\s+(?:(?:completed|recorded|office|clinic|hospital|follow[- ]?up)\s+)?(?:visit|appointment|encounter)\b/i.test(question)?-1:0,
       latest:/\b(?:latest|most recent|last|newest)\b/i.test(question),
       target:doc => doc.structured && targets.some(matches => matches(doc))
     };
@@ -107,7 +109,9 @@
     // Only an explicit recency request takes precedence over relevance.
     // Otherwise a category like "prescriptions" can crowd out notes about
     // the symptoms and follow-up a mixed question also asks about.
-    const priority = query.latest
+    const priority = query.visitOrder
+      ? (a,b) => Number(b.visit) - Number(a.visit) || (a.visit ? Number(!!b.doc.hasNote)-Number(!!a.doc.hasNote) : 0)
+      : query.latest
       ? (a,b) => Number(b.target) - Number(a.target) ||
         (a.target ? (b.doc.date || '').localeCompare(a.doc.date || '') : 0)
       : () => 0;
@@ -123,6 +127,9 @@
         row.rank += 1 / (60 + ++rank);
       }
     }
+    // The chronology of visits is independent of word overlap with a visit title.
+    // Preserve the matching date's explicitly linked records before reranking.
+    if(query.visitOrder)collect(records.filter(r=>r.visit).sort(priority),'chronology');
     const keywords = WikiSearch.keyword(query.terms, records);
     collect(query.latest ? keywords.sort(priority) : keywords, 'keyword');
     if (vectors) collect(records.filter(r => r.cosine >= 0.30)
@@ -131,7 +138,7 @@
     const ranked = [];
     for (const [doc,hits] of candidates) {
       hits.sort((a,b) => b.rank - a.rank || b.cosine - a.cosine);
-      ranked.push({doc, best:hits[0], hits:hits.slice(0,3), target:hits[0].target});
+      ranked.push({doc, best:hits[0], hits:hits.slice(0,3), visit:hits[0].visit, target:hits[0].target});
     }
     return {ranked:ranked.sort((a,b) => priority(a,b) || b.best.rank - a.best.rank), priority};
   }
@@ -146,9 +153,18 @@
       check(!charts.has(graph.pid));
       charts.add(graph.pid);
       const allowed = anchor ? new Set(NoteGraph.scope(graph, anchor)) : null;
+      const visitIds=new Set();
+      if(query.visitOrder){
+        const visits=(graph.visits||[]).filter(v=>v.status==='finished' && v.date &&
+          (!query.period||v.date.startsWith(query.period)) && (!allowed||allowed.has(v.id)));
+        const dates=visits.map(v=>v.date).sort();
+        const boundary=query.visitOrder>0 ? dates.at(-1) : dates[0];
+        for(const v of visits)if(v.date===boundary)visitIds.add(v.id);
+      }
       const docs = new Map();
       for (const doc of graph.documents) {
         if (allowed && !allowed.has(doc.id)) continue;
+        if (query.visitOrder && doc.kind==='Encounter' && !visitIds.has(doc.id)) continue;
         if (query.period && !doc.date?.startsWith(query.period)) continue;
         // A bare encounter header can say "follow-up" without containing
         // any prose about the reason for the visit.
@@ -162,7 +178,8 @@
         row.doc = doc;
         row.cosine = scores?.[index] ?? 0;
         row.rank = 0;
-        row.target = !!query.target(doc);
+        row.visit = visitIds.has(doc.id) || (doc.visits||[]).some(v=>visitIds.has(v));
+        row.target = row.visit || !!query.target(doc);
         records.push(row);
       }
     }
@@ -209,7 +226,7 @@
       if (!aliases.has(doc.pid)) aliases.set(doc.pid, 'P' + (aliases.size + 1));
       const matches = hits.filter(h => h === best || h.keyword || h.cosine >= best.cosine - 0.04)
         .map(({start,end}) => ({start,end}));
-      const via = best.keyword ? best.semantic ? 'Keyword + semantic' : 'Keyword' : 'Semantic';
+      const via = best.chronology ? 'Encounter reference' : best.keyword ? best.semantic ? 'Keyword + semantic' : 'Keyword' : 'Semantic';
       evidence.push({alias:aliases.get(doc.pid), patient:doc.pid, source:doc.id, id:doc.id,
         version:doc.version, date:doc.date, kind:doc.kind, title:doc.title, text:doc.body,
         structured:!!doc.structured, start:best.start, end:best.end, matches, via});
