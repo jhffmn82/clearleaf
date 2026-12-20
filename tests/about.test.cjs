@@ -26,15 +26,15 @@ test('About keeps diagrams independent of the chart and the session', () => {
   assert.match(answer,/Read in context/);
 });
 
-test('About explains patient scope, complete sources, privacy, and the two fictional examples', () => {
+test('About explains patient scope, complete sources, privacy, and procedure scope', () => {
   const html=About.html({hosted:true});
   for (const phrase of ['Synthetic data only','one authorized patient','13 related resource types',
     'FHIR.oauth2.authorize()', 'FHIR.oauth2.ready()', 'Sign out','20 sources','60,000 characters',
     'skipped whole','highlighted match','openrouter/free','no shared key','in-house language model',
-    'no-training agreement','href="./stories.html#treatment"','href="./stories.html#infection"',
+    'no-training agreement','Sign in with SMART','Ask about this procedure and linked visits',
     'https://jhffmn82.github.io/clearleaf/provider.html','11 fictional histories','Find evidence'])
     assert.ok(html.includes(phrase),phrase);
-  assert.doesNotMatch(html,/ThreadAtlas|knowledge graph|extracted facts|prepared chart|Clearleaf-feedback|127\.0\.0\.1|SQLite|graph traversal/i);
+  assert.doesNotMatch(html,/stories\.html|Which headache medicines|ThreadAtlas|knowledge graph|extracted facts|prepared chart|Clearleaf-feedback|127\.0\.0\.1|SQLite|graph traversal/i);
 });
 
 test('bundled Mermaid generates accessible SVG locally in both orientations', async () => {

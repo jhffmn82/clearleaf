@@ -116,7 +116,7 @@ function side(s,g) {
       <h4>${g.atlas?.size?'Chart entries':'Categories'}</h4>${Object.keys(categories).map(k=>nav(k,g.buckets[k].length)).join('')}
     </nav>
     <div class="sidefoot">${whole('about','info','About')}
-      ${button('sync',icon('history')+(s.syncing?'Checking…':'Refresh records'),'nav','',s.syncing?'disabled':'')}
+      ${s.sample?'':button('sync',icon('history')+(s.syncing?'Checking…':'Refresh records'),'nav','',s.syncing?'disabled':'')}
       ${button('settings',icon('settings')+'Data & settings','nav')}
     </div></aside>`;
   return `<aside><div class="brand"><i class="leaf"></i>Clearleaf</div>
@@ -134,7 +134,7 @@ function side(s,g) {
 function searchTools(s,lib=false,overview=false){
   const prompt=lib?'Search the unassigned library':s.smart?'Ask about my chart':'Ask about this patient';
   return `<form id="search" class="${lib?'library-search':'agent-question'}" aria-label="${prompt}">
-    <label>${lib?icon('search',18):''}<input name="query" maxlength="1200" required autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…" value="${e(s.query)}"></label>
+    <label>${lib?icon('search',18):''}<input name="query" maxlength="${s.shared?480:1200}" required autocomplete="off" aria-label="${prompt}" placeholder="${prompt}…" value="${e(s.query)}"></label>
     ${s.query?button('clear',icon('close',17),'mini','','aria-label="Clear '+(lib?'search':'question')+'"'):''}
     ${lib?'<button type="submit" class="inline">Search</button>':'<button type="submit" class="primary" data-a="ask">'+icon('sparkle',16)+'Ask an AI Agent</button>'}</form>`;
 }
@@ -148,8 +148,8 @@ function header(s){
       ${button('menu',icon('menu'),'mini menu','','aria-label="Open navigation"')}
       <div class="crumb">${button('go','My chart','inline','overview')}<span>${icon('next',14)}${e(page)}</span></div>
       ${search?`<div class="patient-tools">${searchTools(s)}</div>`:''}
-      ${button('settings','<i class="dot"></i>SMART sandbox','live')}
-      ${button('leave',icon('exit',16)+'Sign out','outline sign-out')}
+      ${button('settings','<i class="dot"></i>'+(s.sample?'Sample chart':'SMART sandbox'),'live')}
+      ${button('leave',icon('exit',16)+(s.sample?'Close chart':'Sign out'),'outline sign-out')}
     </header>`;
   }
   return `<header>${button('menu',icon('menu'),'mini menu','','aria-label="Open navigation"')}
@@ -159,8 +159,9 @@ function header(s){
     <div class="stretch"></div>
     ${button('settings','<i class="dot"></i>Synthetic data','live')}</header>`;
 }
-function hero(g){
+function hero(g,s={}){
   const n=g.patient,p=n.r;
+  if(s.sample)return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${e(n.title)}</h1><span class="bio sample-bio">Fictional patient · ${g.visits.length} visits · ${g.docs.length} documents</span>`,'identity')}</section>`;
   const gender=typeof p.gender==='string'&&p.gender?p.gender[0].toUpperCase()+p.gender.slice(1):'Gender unavailable';
   return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${e(n.title)}</h1><span class="bio">${line(p.birthDate?'Born '+dt(p.birthDate):'Birth date unavailable',e(gender), 'ID '+e(p.id))}</span>`,'identity')}</section>`;
 }
@@ -274,7 +275,7 @@ function sourceHighlights(g){
     }).join('')}</div></section>`;
 }
 function overview(g,s){
-  return hero(g)+`<div class="patient-search">${searchTools(s,false,true)}</div>${s.smart&&s.query?'<div id="matches" aria-live="polite"></div>':''}<div class="columns"><div>${g.runtime?'':abstract(g)+atlasRows(g.records.filter(r=>r.atlas),true)}${sourceHighlights(g)}${timeline(g,s,true)}</div><div>${g.runtime?'':mapCard(g)}
+  return hero(g,s)+`<div class="patient-search">${searchTools(s,false,true)}${s.anchor && g.nodes.has(s.anchor)?`<div class="scope-row">Questions cover ${e(g.nodes.get(s.anchor).title)} and linked visits ${button('unfocus','Use entire chart','inline')}</div>`:''}</div>${s.smart&&s.query?'<div id="matches" aria-live="polite"></div>':''}<div class="columns"><div>${g.runtime?'':abstract(g)+atlasRows(g.records.filter(r=>r.atlas),true)}${sourceHighlights(g)}${timeline(g,s,true)}</div><div>${g.runtime?'':mapCard(g)}
   <section class="card"><div class="heading"><h2>Recent documents</h2>${actionLink('documents','View all')}</div>
   ${g.docs.length?g.docs.slice(0,4).map(n=>doc(n,true)).join(''):empty('No documents available.')}</section></div></div>`;
 }
@@ -579,7 +580,8 @@ function evidence(n,entry,vi,span,smart=false) {
       ${text?'<div class="bodytext">'+text+'</div>':''}
       ${detail&&text?'<details><summary>Record details</summary>'+detail+'</details>':detail}
       ${n.visits.map(v=>button('visit','Open visit '+icon('arrow'),'inline',v.key)).join('')}
-      ${n.type==='Encounter'?button('visit','View linked records','inline',n.key):''}`;
+      ${n.type==='Encounter'?button('visit','View linked records','inline',n.key):''}
+      ${smart&&n.type==='Procedure'&&n.r.status==='completed'?`<div class="scope-row">${button('focus-procedure',icon('sparkle',15)+' Ask about this procedure and linked visits','inline',n.key)}</div>`:''}`;
   }
   const row=n.row, index=vi??row.current;
   if(!row.versions[index])return empty('This source version is unavailable. Run the search again.');

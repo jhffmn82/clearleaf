@@ -9,6 +9,7 @@
   const pages=new Set(['overview','sources','documents','encounters','about',...Object.keys(ChartGraph.categories)]);
   let s={},index=null,stack=[],saved=false,localModel=false,request,answerState,notice,idle,lastActive=0,epoch=0,searchID=0;
   const visible=()=>s.smart&&!!s.chart;
+  const active=()=>s.sample ? visible() && s.pid===s.chart.patient.key && !WikiSmart.active() : WikiSmart.active();
   const loading=msg=>{app.innerHTML=`<div class="loading" role="status"><i class="leaf"></i>${e(msg)}</div>`;};
   function notify(message){
     clearTimeout(notice);toast.textContent=message;toast.hidden=false;
@@ -20,7 +21,7 @@
     epoch++;clearTimeout(idle);clearTimeout(notice);toast.hidden=true;toast.textContent='';
     discard();close();index?.close();index=null;s={};app.replaceChildren();
   }
-  async function welcome(error=''){
+  async function welcome(error='',sampleId=''){
     clear();const id=epoch;
     if(local){
       try{
@@ -30,6 +31,7 @@
       }catch{error='The local patient service is unavailable. Start Clearleaf and reload this page.';}
     }
     if(epoch!==id)return;
+    if(sampleId&&!error)return openSample(sampleId);
     app.innerHTML=Welcome.html({error,local,saved,localModel});
     window.scrollTo(0,0);
   }
@@ -46,7 +48,7 @@
   }
   for(const action of ['pointerdown','keydown','input','wheel'])document.addEventListener(action,touch,{passive:true});
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden&&visible()&&(!WikiSmart.active()||Date.now()-lastActive>=900000))leave(expired);
+    if(!document.hidden&&visible()&&(!active()||Date.now()-lastActive>=900000))leave(expired);
   });
   window.addEventListener('pagehide',clear);
   window.addEventListener('pageshow',ev=>{if(ev.persisted)leave();});
@@ -55,14 +57,36 @@
     clear();loading('Opening the SMART Health IT sandbox…');
     try{await WikiSmart.connect();}catch{leave('The sandbox could not open. Check the connection and allow session storage.');}
   }
+  async function openSample(id){
+    if(visible()||WikiSmart.active())return;
+    const sample=SampleAccess.get(id);
+    if(!sample)return;
+    clear();
+    const run=epoch;
+    loading('Opening sample chart…');
+    try{
+      const list=[sample.patient,...sample.resources];
+      const pid=PatientScope.validate(list);
+      const shared=SampleAccess.hosted();
+      index=new NoteIndex({saved:local&&saved,localModel:local&&localModel});
+      s={pid,sample:id,shared,patientMode:true,hosted:!local,page:'overview',series:0,query:'',coverage:[]};
+      lastActive=0;
+      const result=await index.sync(list);
+      if(run!==epoch)return;
+      adopt(result);
+      touch();render();window.scrollTo(0,0);
+    }catch{
+      if(run===epoch)leave('Unable to open this sample chart. Reload to try again.');
+    }
+  }
   function adopt(result){
     if(result.pid!==s.pid||result.chart.patient?.key!==s.pid)throw Error('context');
     Object.assign(s,result,{smart:true,patient:result.chart.patient.r});
   }
   async function refresh(first=false){
-    if(s.syncing)return;
+    if(s.syncing||s.sample)return;
     const run=++epoch;s.syncing=true;
-    discard();close();
+    discard();close();s.anchor=null;
     loading(first?'Reading the authorized patient and related records…':'Refreshing my chart…');
     try{
       const {patient,resources,coverage,granted}=await WikiSmart.complete();
@@ -102,7 +126,8 @@
   }
   function go(page,query='',asking=false){
     if(!visible()||!pages.has(page))return;
-    close();Object.assign(s,{page,query:query.trim()});render(asking);window.scrollTo(0,0);
+    close();if(page!=='overview')s.anchor=null;
+    Object.assign(s,{page,query:query.trim()});render(asking);window.scrollTo(0,0);
   }
   function sources(kind=''){
     Object.assign(s,{sourceKind:kind,sourceFilter:'',sourceOrder:'newest',sourcePage:0});go('sources');
@@ -113,6 +138,11 @@
     if(focus){out.focus();$('.source-browser').scrollIntoView({block:'start'});}
   }
   function settings(){
+    if(s.sample)return `<h2>Sample chart</h2>
+      <p>${e(s.chart.patient.title)} is fictional. This chart has ${s.chart.visits.length} visits, ${s.chart.docs.length} documents and ${s.chart.indexed} searchable records. It is separate from the SMART sandbox.</p>
+      <h3>AI and privacy</h3><p>${s.shared?'Google Apps Script receives your question and selected record IDs. OpenRouter and its model provider receive the question and corresponding fictional records.':s.localModel?'Your question stays on this computer.':'With a key, OpenRouter and its model provider receive your question and the selected records.'} Use fictional details only.</p>
+      <p>Closing this chart clears the index and your current answer. It does not delete any information already sent to model providers.</p>
+      ${button('leave','Close chart','outline')}`;
     const info=WikiSmart.settings;
     return `<h2>Data & settings</h2><p>Standalone patient access · SMART Health IT R4 · Read only</p>
     <p>Clearleaf builds the index in memory from the records returned for this session. Refresh replaces it. Sign out to clear it.</p>
@@ -153,14 +183,15 @@
     if(ask)ask.disabled=true;
     status('Reading your chart…');
     try{
-      const state=await index.search(q,s.chart,undefined,task.signal);
+      const state=await index.search(q,s.chart,undefined,task.signal,{anchor:s.anchor});
       if(id!==searchID)return;
-      state.localModel=s.localModel;state.keySaved=s.keySaved;state.browserAI=index.browserAI;answerState=state;
+      state.localModel=s.localModel;state.keySaved=s.keySaved;state.browserAI=!!(index.browserAI||s.shared);answerState=state;
+      if(!active())return leave(expired);
       const allergyFailure=/allerg/i.test(q)&&s.coverage.some(x=>x.type==='AllergyIntolerance'&&x.status!=='ok');
       if(allergyFailure&&state.notice)state.notice='The allergy search was incomplete. Available records cannot establish allergy status.';
       out.innerHTML=AskView.agent(state,q);
       const form=$('#generate');
-      if(form&&askNow&&WikiSmart.active()&&$('#search input')?.value.trim()===q){
+      if(form&&askNow&&active()&&$('#search input')?.value.trim()===q){
         if(state.keySaved||state.localModel||state.browserAI){
           request=null;
           await generate(form);
@@ -175,7 +206,7 @@
   async function generate(form){
     const state=answerState;
     if(!state||state.scope!==s.pid||!state.evidence.length||request||!form.isConnected||
-       !WikiSmart.active()||$('#search input')?.value.trim()!==s.query)return;
+       !active()||$('#search input')?.value.trim()!==s.query)return;
     const field=form.querySelector('#answer-key'),key=field?.value.trim(),submit=form.querySelector('button');
     if(field)field.value='';
     const label=submit.textContent,ask=$('#search [data-a="ask"]');
@@ -184,8 +215,10 @@
     const task=request=new AbortController();
     form.querySelector('.error').textContent='';
     try{
-      const claims=await index.answer(s.query,state,key,task.signal);
-      if(state===answerState&&form.isConnected){
+      if(s.shared&&globalThis.navigator?.onLine===false)throw Error('You’re offline. Reconnect to ask again or review the sources below.');
+      const claims=s.shared ? await SampleAccess.answer(s.sample,s.query,state,task.signal)
+        :await index.answer(s.query,state,key,task.signal);
+      if(state===answerState&&form.isConnected&&active()){
         const box=$('#generated');
         box.innerHTML=AskView.agentAnswer(state,claims);
         box.scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -215,10 +248,12 @@
     if(a==='leave')return leave();
     if(!visible()){
       if(a==='connect')return connect();
+      if(a==='samples')return show('Sample charts',Welcome.samples());
+      if(a==='sample')return openSample(id);
       if(a==='info'){show('About Clearleaf',About.html({patientMode:true,hosted:!local}),true);About.render();}
       return;
     }
-    if(!WikiSmart.active())return leave(expired);
+    if(!active())return leave(expired);
     switch(a){
       case 'menu':{
         const side=$('aside');
@@ -242,7 +277,15 @@
         if(x?.patient===s.pid&&s.chart.nodes.get(x.source)?.owner===s.pid)push('source',x.id,x.version,x);
         break;
       }
-      case 'sync':refresh();break;
+      case 'sync':if(!s.sample)refresh();break;
+      case 'focus-procedure':{
+        const op=s.chart.nodes.get(id);
+        if(op?.type==='Procedure'&&op.owner===s.pid&&op.r.status==='completed'){
+          s.anchor=id;go('overview');$('#search input')?.focus({preventScroll:true});
+        }
+        break;
+      }
+      case 'unfocus':s.anchor=null;go('overview');$('#search input')?.focus({preventScroll:true});break;
       case 'settings':case 'visit':case 'source':
         push(a,id,version===undefined?undefined:Number(version));break;
     }
@@ -263,10 +306,10 @@
   });
   document.addEventListener('submit',event=>{
     event.preventDefault();const form=event.target;
-    if(!visible()||!WikiSmart.active())return leave(expired);
+    if(!visible()||!active())return leave(expired);
     if(form.id==='search'&&form.query.value.trim()&&!request)go(s.page,form.query.value,true);
     if(form.id==='generate')generate(form);
-    if(form.id==='enable-ai'){
+    if(form.id==='enable-ai'&&!s.sample){
       const key=$('#tab-key').value.trim();$('#tab-key').value='';
       if(!key)return;
       index.enableAnswers(key);close();notify('AI answers enabled for this tab.');
@@ -293,5 +336,9 @@
   });
   const params=new URLSearchParams(location.search);
   if(location.protocol!=='file:'&&(WikiSmart.active()||params.has('code')||params.has('error')||params.has('state')))refresh(true);
-  else welcome();
+  else if(!params.toString()&&/^#sample\/(treatment|infection|atlas)$/.test(location.hash)){
+    const sampleId=location.hash.split('/')[1];
+    history.replaceState(null,'',location.pathname);
+    welcome('',sampleId);
+  }else welcome();
 })();

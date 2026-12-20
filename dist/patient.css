@@ -103,3 +103,17 @@
   .welcome-connect .icon{transition:none}
   .welcome-connect:hover .icon{transform:none}
 }
+
+.welcome-copy .key-note{display:block;margin-top:9px;max-width:45ch;font-size:12.5px;line-height:1.55;color:#415e55}
+.welcome-copy .warning{margin:12px 0 0}
+.sample-list{margin:20px 0;border-top:1px solid var(--line)}
+.sample-list button{display:flex;width:100%;align-items:center;gap:14px;text-align:left;font-weight:650;padding:17px 12px;border-bottom:1px solid var(--line)}
+.sample-list button:hover,.sample-list button:focus-visible{background:#eaf6f1}
+.sample-list button small{display:block;font-weight:450;margin-top:3px}
+.sample-list button .icon{margin-left:auto;color:var(--green)}
+.sample-notice{font-size:13px;color:#405a55;line-height:1.6}
+.scope-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 0;font-size:13px;color:#345b51}
+.scope-row button{min-height:32px;padding:5px 10px;background:#e4f4ec;border-radius:8px}
+.sample-bio{font-size:14px;color:#365c52}
+.patient-header .live{white-space:nowrap}
+@media(max-width:500px){.sample-list button{padding:13px 5px}.patient-header .sign-out{font-size:12px}}

@@ -1,6 +1,6 @@
 # Clearleaf · A patient assistant for questions across visits
 
-[Patient portal](https://jhffmn82.github.io/clearleaf/) · [Fictional case](https://jhffmn82.github.io/clearleaf/stories.html#treatment) · [Provider demo](https://jhffmn82.github.io/clearleaf/provider.html) · [Recording guide](DEMO.md)
+[Patient portal](https://jhffmn82.github.io/clearleaf/) · [Sample chart](https://jhffmn82.github.io/clearleaf/#sample/treatment) · [Provider demo](https://jhffmn82.github.io/clearleaf/provider.html) · [Recording guide](DEMO.md)
 
 **“Which headache medicines did I actually try, and why did I stop?”** A database query can list prescriptions. The reason someone stopped taking a drug may be a sentence in a telephone note. A later pharmacy note might explain why the next prescription was never filled.
 
@@ -10,7 +10,7 @@ Clearleaf lets patients ask one question in everyday language across those sourc
 
 ## Requirement 1 · Working app and reviewer launch
 
-1. Open [Clearleaf](https://jhffmn82.github.io/clearleaf/) in a current browser with JavaScript and tab session storage enabled. Choose **Open SMART sandbox**. Stay in the same tab.
+1. Open [Clearleaf](https://jhffmn82.github.io/clearleaf/) in a current browser with JavaScript and tab session storage enabled. Choose **Sign in with SMART**. Stay in the same tab.
 2. Choose a fictional patient in the SMART Health IT R4 simulator. Review and approve the requested read access. This picker simulates sign-in. In a real portal, the health system authenticates a patient or authorized proxy and limits the charts available to that account.
 3. In **Overview**, confirm the patient. Open **Data & settings** to check granted access and the status of each search. Use **All sources** to inspect the records received.
 4. Ask a question about the available history with **Ask an AI Agent**. A generated answer on the hosted site requires your own OpenRouter key. Keep it out of source files, screenshots and recordings. Follow a citation and compare the answer with the original note or readable record.
@@ -18,13 +18,17 @@ Clearleaf lets patients ask one question in everyday language across those sourc
 
 ### Try the same workflow without signing in
 
-From the [public portal](https://jhffmn82.github.io/clearleaf/), choose **Try the AI demo**. The [three authored histories](dist/histories.js) are independent of SMART. The published examples use a [Google Apps Script service](google/README.md) so visitors can ask without supplying a key. The browser sends the question, case ID and selected record IDs. Google resolves each ID against the same fictional case and sends the selected records and question to OpenRouter. The free daily allowance is shared. If it runs out, expand **Sources** to review the retrieved evidence. The service cannot read your SMART or provider chart. A fork uses its own one-time key field by default.
+Choose **Open a sample chart** on the [public portal](https://jhffmn82.github.io/clearleaf/). Select a fictional patient by name. The sample and SMART pathways use the same portal, chart browser, visit timeline, question field, retrieval pipeline and citation viewer. The question box starts empty. Try an original question, change the wording and inspect the evidence. **Close chart** clears the current question, answer and index. A SMART session always takes priority over a sample link.
 
-| Case | Question to try | What to check in the original |
+The [published histories](dist/histories.js) use a [Google Apps Script service](google/README.md) for answers without a personal key. Only the question, sample identifier and selected source IDs go to Google. It resolves each ID against the correct sample, then sends the selected records and question to OpenRouter. If the free quota runs out, expand **Sources**. The service cannot read a SMART or provider chart. Forks must supply their own key or deployment.
+
+For a procedure-specific question, open **Procedures**, select a completed procedure, then **Ask about this procedure and linked visits**. Only records linked by the procedure and encounter references are eligible for retrieval. The visible scope stays in effect on Overview until you select **Use entire chart** or leave the page.
+
+| Sample chart | Question to try | What to check in the original |
 |---|---|---|
-| [Two-note demo](https://jhffmn82.github.io/clearleaf/stories.html#atlas) | What happened after the prescription? | Compare the clinic visit and follow-up call. |
-| [Preparing for a visit](https://jhffmn82.github.io/clearleaf/stories.html#treatment) | Which headache medicines did I actually try, and why did I stop? | Compare the May 29 call and July 12 pharmacy follow-up. Check whose nausea the note describes. |
-| [Infection prevention](https://jhffmn82.github.io/clearleaf/stories.html#infection) | What did I report after knee surgery, and what did staff observe later? | Compare the telephone report and examinations. Separate the two wound sites and check whether the planned swab has a result. |
+| [Mara Lake](https://jhffmn82.github.io/clearleaf/#sample/atlas) | What happened after the prescription? | Compare the clinic visit and follow-up call. |
+| [June Ellis](https://jhffmn82.github.io/clearleaf/#sample/treatment) | Which headache medicines did I actually try, and why did I stop? | Compare the May 29 call and July 12 pharmacy follow-up. Check whose nausea the note describes. |
+| [Devon Park](https://jhffmn82.github.io/clearleaf/#sample/infection) | What did I report after knee surgery, and what did staff observe later? | Compare the telephone report and examinations. Separate the two wound sites and check whether the planned swab has a result. |
 
 ### Compare fictional histories as a provider
 

@@ -132,15 +132,12 @@
       <div class="intro">
         <span class="eyebrow">About Clearleaf</span>
         <h1>Ask a question about your own chart</h1>
-        <p>A prescription tells you what your clinician ordered. The reason you stopped taking it might be buried in a phone note weeks later. Clearleaf searches both and lets you check the answer against the original words.</p>
-        <blockquote class="about-quote">“Which headache medicines did I <mark>actually try</mark>, and why did I stop?”
-          <cite><a href="./stories.html#treatment">Try June’s fictional history →</a></cite>
-        </blockquote>
+        <p>Clearleaf brings visit notes, reports, medications and other records into one timeline. You can browse those records or ask a question in your own words. Each citation opens the entry behind an answer.</p>
         <p><b>Synthetic data only.</b> These examples are for learning. Keep personal information out of the sandbox and your questions.</p>
       </div>
       <section class="card about-step">
         ${step('01','Open one chart')}
-        <p><b>Open SMART sandbox</b> lets you choose a fictional patient to simulate signing in. Never enter a real password. In a hospital, you would sign in with your health system, which controls which records you can access for yourself or someone you represent.</p>
+        <p><b>Sign in with SMART</b> lets you choose a fictional patient to simulate signing in. Never enter a real password. In a hospital, you would sign in with your health system, which controls which records you can access for yourself or someone you represent.</p>
         <p>Clearleaf requests read-only access for one authorized patient. Your browser builds a searchable view of the records it receives. The app keeps that chart in this tab’s memory and never adds it to the public site or the separate provider demo.</p>
         ${figure('connect')}
         <details><summary>How does authorization work?</summary>
@@ -163,10 +160,10 @@
         ${step('03','Read the answer and check the evidence')}
         <p>When you use <b>Ask an AI Agent</b>, a language model can draft an answer using the selected sources from your chart. This is retrieval-augmented generation, or RAG. Sending the full note gives the model the surrounding sentences, including who said what.</p>
         ${figure('answer')}
-        <p>Open a numbered citation to see the highlighted match. Read the sentences around it. In June’s July phone note, for instance, her sister reported nausea. The high copay explains why June never picked up the medicine. An answer can cite the right note and still confuse the two people.</p>
-        <p><a href="./stories.html#infection">Try the fictional surgery example →</a> Compare what was reported by phone with what the nurse later observed. A planned test may have no result in the available records.</p>
+        <p>Open a numbered citation to see the highlighted match. Check the surrounding sentences for who was speaking, what they actually observed and what was only planned.</p>
+        <p>To narrow the search, open a completed procedure, then select <b>Ask about this procedure and linked visits</b>. Use <b>Use entire chart</b> to remove the limit.</p>
         <details><summary>What leaves this device?</summary>
-          <p>Reading a chart and ranking sources do not send them to an answer model. Asking with a key sends your question and the selected complete readable sources to OpenRouter and a model provider through <code>openrouter/free</code>. A note may include names. Use fictional data only. SMART and the provider view have no shared key. The three fictional cases use a separate Google Apps Script service. It accepts the question and source IDs, looks up the matching fictional records and sends them with the question through the free route. If the quota runs out, the sources remain available.</p>
+          <p>Reading a chart and ranking sources do not send them to an answer model. Asking with a key sends your question and the selected complete readable sources to OpenRouter and a model provider through <code>openrouter/free</code>. A note may include names. Use fictional data only. SMART and the provider view have no shared key. The three sample charts in this portal use a separate Google Apps Script service. It accepts the question and source IDs, looks up the matching fictional records and sends them with the question through the free route. If the quota runs out, the sources remain available.</p>
           <p>A hospital would need to host the portal and an approved in-house language model in its controlled environment, limit access to authorized records and require a no-training agreement. This demo cannot diagnose a condition, recommend treatment or change your record.</p>
         </details>
       </section>
