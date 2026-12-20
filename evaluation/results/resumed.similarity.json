@@ -1,0 +1,442 @@
+[
+  {
+    "pid": "Patient/d4fa2531c4dde3ca0",
+    "question": "Which other patients needed documentation from a clinician for an employer about time away from work or restrictions on returning?",
+    "indexed": 29,
+    "eligible": 31,
+    "baseline": [
+      {
+        "pid": "Patient/d211eae973befc54a",
+        "id": "5cee9d211a2f9d71501362c5230d47b5c7aaab1a0fe0d5b738cd03dcee064cd8",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.7135276503816333,
+        "relevance": 0.6719974740565784,
+        "likeness": 0.7908412770547648
+      },
+      {
+        "pid": "Patient/cefbdc5bc10a55d96",
+        "id": "703318ad3747740d1bdd4c42a78d0401988dc4283fbb840216ab3c772afc39b7",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.7126935045465429,
+        "relevance": 0.6751780277657338,
+        "likeness": 0.7834599902686911
+      },
+      {
+        "pid": "Patient/2cf6f099913c2f31d",
+        "id": "49f302d5e4341a8a470eebc210cea54c166ea004fa7ae87c0e63b58a7eaec1cf",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.7107376370399044,
+        "relevance": 0.6933016136288408,
+        "likeness": 0.7493918767505559
+      },
+      {
+        "pid": "Patient/8f8609f8edb8b6ff7",
+        "id": "5645d6d529b35b50971bee93fba073e8838141bf4a86996c156cb103cd1206b0",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.7090781907297599,
+        "relevance": 0.6835830528045024,
+        "likeness": 0.7716642995819463
+      },
+      {
+        "pid": "Patient/ad912f8d8c8ee07e9",
+        "id": "1eed6f94aa1b745eebbb8a70b8b995a78a317b75a301715bd08ff39f0a0faa76",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.7057866892047108,
+        "relevance": 0.6417310259706334,
+        "likeness": 0.8280274802493143
+      }
+    ],
+    "matches": [
+      {
+        "pid": "Patient/8f8609f8edb8b6ff7",
+        "id": "5645d6d529b35b50971bee93fba073e8838141bf4a86996c156cb103cd1206b0",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.08409090909090909,
+        "relevance": 0.6835830528045024,
+        "likeness": 0.7716642995819463,
+        "denseRank": 4,
+        "rerank": 1
+      },
+      {
+        "pid": "Patient/2cf6f099913c2f31d",
+        "id": "49f302d5e4341a8a470eebc210cea54c166ea004fa7ae87c0e63b58a7eaec1cf",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.0810897435897436,
+        "relevance": 0.6933016136288408,
+        "likeness": 0.7493918767505559,
+        "denseRank": 3,
+        "rerank": 2
+      },
+      {
+        "pid": "Patient/cefbdc5bc10a55d96",
+        "id": "703318ad3747740d1bdd4c42a78d0401988dc4283fbb840216ab3c772afc39b7",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.06979166666666667,
+        "relevance": 0.6751780277657338,
+        "likeness": 0.7834599902686911,
+        "denseRank": 2,
+        "rerank": 6
+      },
+      {
+        "pid": "Patient/3cbb62ef1b97be53c",
+        "id": "fd17ff04301deffe25efb999eda30e8ca442fcf9889b864a26a703d733dea677",
+        "source": 3,
+        "anchor": 1,
+        "score": 0.06666666666666667,
+        "relevance": 0.6279776168683486,
+        "likeness": 0.8024007170482867,
+        "denseRank": 11,
+        "rerank": 3
+      },
+      {
+        "pid": "Patient/622cf39cfccb60377",
+        "id": "50986a2999f58ff5bd93eec26c44b8500ff2173059ee0a09c0449f6b49452085",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.06520833333333334,
+        "relevance": 0.6678649814535458,
+        "likeness": 0.7735748408971541,
+        "denseRank": 6,
+        "rerank": 5
+      }
+    ]
+  },
+  {
+    "pid": "Patient/1b7e5777fe8dfdd68",
+    "question": "Whose own recovery at home was complicated by having to arrange someone else to look after a child or dependent adult?",
+    "indexed": 29,
+    "eligible": 31,
+    "baseline": [
+      {
+        "pid": "Patient/68aca3530cbd2bcdc",
+        "id": "4bf05e38dc1bc32e567ffecfb7c38df65b3e10ddf5a27d925d8b17a34e89ff21",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.6919460520909502,
+        "relevance": 0.6201007724005133,
+        "likeness": 0.8433877289383896
+      },
+      {
+        "pid": "Patient/49135592dc4bb24e9",
+        "id": "e40660dc7465552f3397a60ca93d7a0bd129d449fdb1c1dc1436fc5ca66eab33",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.6556326980821546,
+        "relevance": 0.5570209978925081,
+        "likeness": 0.8387606488544105
+      },
+      {
+        "pid": "Patient/800b429725e21cb81",
+        "id": "533085eb3832595c1a0bdfda7a81e14c4379227d93192b60a052035b404ce02e",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.6530940507128491,
+        "relevance": 0.575636518480892,
+        "likeness": 0.8022544097317915
+      },
+      {
+        "pid": "Patient/7cc85172405690bc1",
+        "id": "139b0538c0f01bf88c95a7254505629c3ebeaf27770f89381578f5135f088f66",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.6526915485153453,
+        "relevance": 0.554096954639059,
+        "likeness": 0.8349522894903755
+      },
+      {
+        "pid": "Patient/ad912f8d8c8ee07e9",
+        "id": "7c5efa646cda9bc4b16aba586f86cb98d1296dd0be190c3f8e801c6bbd26235e",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.6321239017911577,
+        "relevance": 0.6082366069314268,
+        "likeness": 0.6911109881046903
+      }
+    ],
+    "matches": [
+      {
+        "pid": "Patient/800b429725e21cb81",
+        "id": "533085eb3832595c1a0bdfda7a81e14c4379227d93192b60a052035b404ce02e",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.08601398601398601,
+        "relevance": 0.575636518480892,
+        "likeness": 0.8022544097317915,
+        "denseRank": 3,
+        "rerank": 1
+      },
+      {
+        "pid": "Patient/68aca3530cbd2bcdc",
+        "id": "4bf05e38dc1bc32e567ffecfb7c38df65b3e10ddf5a27d925d8b17a34e89ff21",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.08598484848484848,
+        "relevance": 0.6201007724005133,
+        "likeness": 0.8433877289383896,
+        "denseRank": 1,
+        "rerank": 2
+      },
+      {
+        "pid": "Patient/ad912f8d8c8ee07e9",
+        "id": "7c5efa646cda9bc4b16aba586f86cb98d1296dd0be190c3f8e801c6bbd26235e",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.07333333333333333,
+        "relevance": 0.6082366069314268,
+        "likeness": 0.6911109881046903,
+        "denseRank": 5,
+        "rerank": 3
+      },
+      {
+        "pid": "Patient/49135592dc4bb24e9",
+        "id": "e40660dc7465552f3397a60ca93d7a0bd129d449fdb1c1dc1436fc5ca66eab33",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.0725,
+        "relevance": 0.5570209978925081,
+        "likeness": 0.8387606488544105,
+        "denseRank": 2,
+        "rerank": 5
+      },
+      {
+        "pid": "Patient/946768ddea07bc7cd",
+        "id": "1be294ca88c10e94d60b268314197832320d9247a408e1733e00e8828946b867",
+        "source": 3,
+        "anchor": 2,
+        "score": 0.06392857142857143,
+        "relevance": 0.513930621544343,
+        "likeness": 0.804472598441097,
+        "denseRank": 10,
+        "rerank": 4
+      }
+    ]
+  },
+  {
+    "pid": "Patient/47173b22ebd30bf9e",
+    "question": "Who received contradictory information about the location, time or format of the same follow-up visit from two scheduling sources?",
+    "indexed": 29,
+    "eligible": 31,
+    "baseline": [
+      {
+        "pid": "Patient/d211eae973befc54a",
+        "id": "767427f0f0ef0d2cc88d517e42ccf3397218324bbe36471edc8db94aea92efb7",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.6849260093062992,
+        "relevance": 0.6503559735730501,
+        "likeness": 0.7734411048029747
+      },
+      {
+        "pid": "Patient/622cf39cfccb60377",
+        "id": "79e0a580957e3f9d710c5de2791931928f8fb413a1ba2a6369ab5a343405d21c",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.6754209699393068,
+        "relevance": 0.6192821781618151,
+        "likeness": 0.7951140994006511
+      },
+      {
+        "pid": "Patient/1391aa6a07beceb25",
+        "id": "962c181a8efb8d8238c9953e8505acb545e09bbdd20c3196895a5b7cd6f5aad2",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.669559764021871,
+        "relevance": 0.6072906482729902,
+        "likeness": 0.7972116294618453
+      },
+      {
+        "pid": "Patient/2d996788ea5863242",
+        "id": "1c3286db63d88b6d529c2fea001b21e0e20689934d7824c6f928e17b92c97746",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.6685916440512796,
+        "relevance": 0.6191034243051574,
+        "likeness": 0.7758826386381785
+      },
+      {
+        "pid": "Patient/3cbb62ef1b97be53c",
+        "id": "189db9e1f63b87000139ec7ecd9684147f77bea4f3634eee5fd7cbf523d0002b",
+        "source": 3,
+        "anchor": 1,
+        "score": 0.664522490158123,
+        "relevance": 0.5838711045902849,
+        "likeness": 0.8157958486141652
+      }
+    ],
+    "matches": [
+      {
+        "pid": "Patient/3cbb62ef1b97be53c",
+        "id": "189db9e1f63b87000139ec7ecd9684147f77bea4f3634eee5fd7cbf523d0002b",
+        "source": 3,
+        "anchor": 1,
+        "score": 0.08242424242424243,
+        "relevance": 0.5838711045902849,
+        "likeness": 0.8157958486141652,
+        "denseRank": 5,
+        "rerank": 1
+      },
+      {
+        "pid": "Patient/68aca3530cbd2bcdc",
+        "id": "cd315c9d6e1b0f2c9d4fda1f19b58131fc145c7e3d5f3783764878ca26057b46",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.071875,
+        "relevance": 0.582063510959784,
+        "likeness": 0.817940723179392,
+        "denseRank": 6,
+        "rerank": 3
+      },
+      {
+        "pid": "Patient/cefbdc5bc10a55d96",
+        "id": "6e0a5940720523225c84ec4e217af09ecf00683bf1d70c749a1d4aa255e9eb88",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.07083333333333333,
+        "relevance": 0.6019547770295184,
+        "likeness": 0.7471806133266768,
+        "denseRank": 11,
+        "rerank": 2
+      },
+      {
+        "pid": "Patient/d211eae973befc54a",
+        "id": "767427f0f0ef0d2cc88d517e42ccf3397218324bbe36471edc8db94aea92efb7",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.07005347593582888,
+        "relevance": 0.6503559735730501,
+        "likeness": 0.7734411048029747,
+        "denseRank": 1,
+        "rerank": 7
+      },
+      {
+        "pid": "Patient/ad912f8d8c8ee07e9",
+        "id": "dd8716f9418893514236177e5194a7121045f75386bc69edef3efcc63b39e175",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.061754385964912284,
+        "relevance": 0.5503199513031876,
+        "likeness": 0.8353347703550419,
+        "denseRank": 9,
+        "rerank": 5
+      }
+    ]
+  },
+  {
+    "pid": "Patient/f8053a793c767d3fd",
+    "question": "Whose first fill of a new prescription was delayed because the dispensing pharmacy did not have the medicine in stock?",
+    "indexed": 29,
+    "eligible": 31,
+    "baseline": [
+      {
+        "pid": "Patient/2d996788ea5863242",
+        "id": "6b9b924c79bbadbbed3d01d3d7309ba2a1c9c06eb1eec27d053c37828d05318d",
+        "source": 1,
+        "anchor": 1,
+        "score": 0.7560035293514233,
+        "relevance": 0.7134855304269109,
+        "likeness": 0.8142009523499679
+      },
+      {
+        "pid": "Patient/d2121b58dc757f71a",
+        "id": "5976dcd97cdbab06e09051addd29b9b26713d4d6c3df22ca052e18e39ccb5837",
+        "source": 1,
+        "anchor": 1,
+        "score": 0.7507202092473608,
+        "relevance": 0.6979895246537197,
+        "likeness": 0.8234566182676614
+      },
+      {
+        "pid": "Patient/d211eae973befc54a",
+        "id": "ae164a4be3c64eeb4e2c2590e0aaa1522456c27c178b7238b72d96a18b33004f",
+        "source": 1,
+        "anchor": 1,
+        "score": 0.7174484672164824,
+        "relevance": 0.6429076774518585,
+        "likeness": 0.8149516866395048
+      },
+      {
+        "pid": "Patient/7b3f09b616cf7b31a",
+        "id": "a4df54194aeb5c1b79550bc8e03d695d470464ff6b53a226687ec51e1628f6f7",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.7118893750226158,
+        "relevance": 0.6577766242929748,
+        "likeness": 0.7757030781924177
+      },
+      {
+        "pid": "Patient/6597272e4a1ca80e9",
+        "id": "d7c08c7110195356f4d58c5673dc37bb585994903e5afb58c35a30d0618d1f4d",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.6981245539356782,
+        "relevance": 0.633502231370153,
+        "likeness": 0.7745204925370299
+      }
+    ],
+    "matches": [
+      {
+        "pid": "Patient/2d996788ea5863242",
+        "id": "6b9b924c79bbadbbed3d01d3d7309ba2a1c9c06eb1eec27d053c37828d05318d",
+        "source": 1,
+        "anchor": 1,
+        "score": 0.09090909090909091,
+        "relevance": 0.7134855304269109,
+        "likeness": 0.8142009523499679,
+        "denseRank": 1,
+        "rerank": 1
+      },
+      {
+        "pid": "Patient/d2121b58dc757f71a",
+        "id": "5976dcd97cdbab06e09051addd29b9b26713d4d6c3df22ca052e18e39ccb5837",
+        "source": 1,
+        "anchor": 1,
+        "score": 0.08333333333333333,
+        "relevance": 0.6979895246537197,
+        "likeness": 0.8234566182676614,
+        "denseRank": 2,
+        "rerank": 2
+      },
+      {
+        "pid": "Patient/d211eae973befc54a",
+        "id": "ae164a4be3c64eeb4e2c2590e0aaa1522456c27c178b7238b72d96a18b33004f",
+        "source": 1,
+        "anchor": 1,
+        "score": 0.07335164835164835,
+        "relevance": 0.6429076774518585,
+        "likeness": 0.8149516866395048,
+        "denseRank": 3,
+        "rerank": 4
+      },
+      {
+        "pid": "Patient/1391aa6a07beceb25",
+        "id": "3a11053cff6e027a22fa8e315bcab53daa7a618ccd220ef545d1aeb22efec9ec",
+        "source": 3,
+        "anchor": 1,
+        "score": 0.071875,
+        "relevance": 0.6207243360423604,
+        "likeness": 0.7579593811516087,
+        "denseRank": 6,
+        "rerank": 3
+      },
+      {
+        "pid": "Patient/6597272e4a1ca80e9",
+        "id": "d7c08c7110195356f4d58c5673dc37bb585994903e5afb58c35a30d0618d1f4d",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.06666666666666667,
+        "relevance": 0.633502231370153,
+        "likeness": 0.7745204925370299,
+        "denseRank": 5,
+        "rerank": 5
+      }
+    ]
+  }
+]

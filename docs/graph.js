@@ -177,6 +177,89 @@
     cache.set(r,source);
     return source;
   }
+  // A ThreadAtlas claim may cite several notes. Keep the generated record
+  // separate from each original span: citation IDs identify the version and
+  // exact UTF-16 interval, even if several claims share one quotation.
+  function atlasQuote(nodes,anchor,packageId,x){
+    const n=nodes.get(x.source),{start,end}=x;
+    if(!n||n.inactive||n.type==='Patient'||n.owner!==anchor.owner||(!n.owner&&n!==anchor)||
+      n.row.current!==x.version||n.row.extraction?.atlas?.packageId!==packageId||
+      !Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>n.body.length||
+      !x.text?.trim()||n.body.slice(start,end)!==x.text||x.date!==(n.date||'')||x.kind!==n.kind||
+      !(n.ranges??=contentRanges(n.body)).some(r=>start>=r.start&&end<=r.end))throw Error('stale ThreadAtlas evidence');
+    const id=n.key+'#ta:'+x.version+':'+start+':'+end;
+    n.atlasQuotes??=new Map();
+    if(!n.atlasQuotes.has(id))n.atlasQuotes.set(id,{
+      id,key:n.key,source:n,version:x.version,date:n.date,start,end,text:x.text,
+      paths:n.spans.filter(f=>f.start<end&&f.end>start).map(f=>f.path)
+    });
+    return n.atlasQuotes.get(id);
+  }
+  function sameQuotes(items,refs){
+    return Array.isArray(refs)&&items.length===refs.length&&items.every((x,i)=>{
+      const y=refs[i];
+      return y?.id===x.id&&!y.ai&&!y.focus&&y.source===x.key&&y.version===x.version&&y.kind===x.source.kind&&
+        y.date===x.date&&y.start===x.start&&y.end===x.end&&y.text===x.text;
+    });
+  }
+  function currentAtlasHit(g,h){
+    const r=g.atlas?.get(h.rid);
+    return !!r&&r.bundle===h.bundle&&r.source.owner===h.pid&&r.text===h.body&&r.kind===h.kind&&
+      sameQuotes(r.items,h.evidence)&&r.items.every(x=>x.version===x.source.row.current&&!x.source.inactive);
+  }
+  // With connect, create records and edges for the SQLite / in-memory index.
+  // Without it, resolve an already published graph. A mismatched snapshot
+  // must never drop a quote silently or borrow one from another patient.
+  function attachAtlas(nodes,records,connect){
+    const atlas=new Map(),links=new Map();
+    const published=connect?null:new Map(records.filter(r=>r.id.startsWith('ta:')).map(r=>[r.id,r]));
+    for(const n of nodes.values()){
+      const job=n.row.extraction;
+      if(!job?.atlas)continue;
+      const {packageId,records:rows}=job.atlas;
+      if(job.state!=='complete'||!packageId||!Array.isArray(rows))throw Error('invalid ThreadAtlas package');
+      if(!connect){
+        const original=describe(n.r);
+        if(original.key!==n.key||original.inactive||original.body!==n.body||original.date!==n.date||
+          original.kind!==n.kind||declared(n.r)&&patientRef(n.r)!==n.owner)throw Error('stale ThreadAtlas source');
+      }
+      n.atlas=[];
+      for(const row of rows){
+        const {kind,id,text,entity,date,type,provenance,nodeId}=row;
+        if(!id?.startsWith('ta:'+packageId+':')||atlas.has(id)||!text?.trim()||
+          !['fact','cell','abstract'].includes(kind)||row.evidence?.[0]?.source!==n.key)
+          throw Error('invalid ThreadAtlas record');
+        const items=row.evidence.map(x=>atlasQuote(nodes,n,packageId,x));
+        const dates=new Set(items.map(i=>i.date||''));
+        if(date!==(dates.size===1?items[0].date||'':''))throw Error('invalid ThreadAtlas date');
+        const terms=[...new Set([entity,...arr(row.aliases)])]
+          .filter(t=>typeof t==='string'&&t.trim()&&!text.toLowerCase().includes(t.toLowerCase()));
+        const body=terms.length?terms.join(' · ')+'\n'+text:text;
+        const r=connect?{id,kind,text:body,bundle:n.key,edges:{}}:published.get(id);
+        if(!r||r.kind!==kind||r.bundle!==n.key||r.text!==body||(!connect&&!sameQuotes(items,r.items)))
+          throw Error('stale ThreadAtlas projection');
+        Object.assign(r,{source:n,items,atlas:{packageId,type,entity,nodeId,date,text,provenance}});
+        atlas.set(id,r);n.atlas.push(r);links.set(r,new Set(arr(row.links)));
+        for(const source of new Set(items.map(i=>i.source)))(source.derived??=[]).push(r);
+        if(connect){
+          records.push(r);
+          const passages=new Set();
+          for(const item of items)for(const chunk of item.source.chunks||[]){
+            if(item.start<chunk.end&&item.end>chunk.start)passages.add(chunk);
+          }
+          for(const chunk of passages)connect(r,chunk,'evidence','derived');
+        }
+      }
+    }
+    if(published&&atlas.size!==published.size)throw Error('stale ThreadAtlas projection');
+    for(const [r,ids] of links)for(const id of ids){
+      const target=atlas.get(id);
+      if(!target||target.atlas.packageId!==r.atlas.packageId||(!r.source.owner&&target.source!==r.source))
+        throw Error('invalid ThreadAtlas link');
+      if(connect)connect(r,target,'from','usedBy');
+    }
+    return atlas;
+  }
   function build(rows, patientKey) {
     const people=new Map(rows.filter(row=>Ledger.raw(row).resourceType==='Patient').map(row=>[row.key,Ledger.raw(row)]));
     const nodes=new Map(), buckets=Object.fromEntries(Object.keys(categories).map(k=>[k,[]]));
@@ -195,7 +278,7 @@
       if(job&&n.ranges.length){
         const {state,models,count,entries}=job;
         n.extraction={state,models,count};
-        if(state==='complete')for(const item of entries){
+        if(state==='complete'&&!job.atlas)for(const item of arr(entries)){
           if(n.body.slice(item.start,item.end)!==item.quote||!item.quote.includes(item.focus))throw Error('stale extraction');
           if(n.parts===describe(r).parts)n.parts=n.parts.slice();
           const span=n.spans.find(x=>x.start<=item.start&&x.end>=item.end);
@@ -297,7 +380,8 @@
         [x.r.status,x.title,x.date].filter(Boolean).join(' · '):x.text||x.title).join('. '),selected);
       for(const f of selected)connect(abstract,f.record,'summary','abstract');
     }
-    return {people,patient,nodes,sources,visits,docs,facts,buckets,records,trends};
+    const atlas=attachAtlas(nodes,records,connect);
+    return {people,patient,nodes,sources,visits,docs,facts,buckets,records,trends,atlas};
   }
-  globalThis.ChartGraph={build,describe,name,categories,patientRef,ownerFields,declared,ref,newest,timeOf,visitSummary};
+  globalThis.ChartGraph={build,attachAtlas,currentAtlasHit,describe,name,categories,patientRef,ownerFields,declared,ref,newest,timeOf,visitSummary};
 })();

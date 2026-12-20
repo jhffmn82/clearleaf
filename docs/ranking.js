@@ -4,6 +4,9 @@
   function passage(hit) {
     const records=hit.evidence||[];
     const texts=new Set();
+    // Include the extracted relationship alongside its actual words in the
+    // paired reranking input. The answer model sees only the original spans.
+    if(hit.rid?.startsWith('ta:')&&hit.body)texts.add(hit.body.slice(0,750));
     for(const row of records){
       if(row.text)texts.add([row.date?.slice(0,10),row.text].filter(Boolean).join(' '));
       if(texts.size===6)break;

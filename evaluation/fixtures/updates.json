@@ -1,0 +1,1023 @@
+{
+  "history": [
+    {
+      "pid": "Patient/n9ehim0cvf-o9bm",
+      "prior": {
+        "resourceType": "DocumentReference",
+        "id": "qxs6kodj6b-lbkz",
+        "meta": {
+          "versionId": "1",
+          "lastUpdated": "2025-08-19T11:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "final",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Follow-up phone call",
+        "subject": {
+          "reference": "Patient/n9ehim0cvf-o9bm"
+        },
+        "date": "2025-08-19T11:00:00Z",
+        "author": [
+          {
+            "display": "Registered nurse"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/m4biy2iq50-kphq"
+            }
+          ],
+          "period": {
+            "start": "2025-08-19T10:30:00Z",
+            "end": "2025-08-19T11:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "UGF0aWVudCB0b29rIG5hcHJveGVuIG92ZXIgdGhlIHdlZWtlbmQuIFBhdGllbnQgc3RvcHBlZCBiZWNhdXNlIG9mIGEgcmFzaC4=",
+              "language": "en",
+              "creation": "2025-08-19T11:00:00Z",
+              "title": "Follow-up phone call"
+            }
+          }
+        ]
+      },
+      "current": {
+        "resourceType": "DocumentReference",
+        "id": "qxs6kodj6b-lbkz",
+        "meta": {
+          "versionId": "2",
+          "lastUpdated": "2025-08-19T12:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "amended",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Follow-up phone call",
+        "subject": {
+          "reference": "Patient/n9ehim0cvf-o9bm"
+        },
+        "date": "2025-08-19T11:00:00Z",
+        "author": [
+          {
+            "display": "Registered nurse"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/m4biy2iq50-kphq"
+            }
+          ],
+          "period": {
+            "start": "2025-08-19T10:30:00Z",
+            "end": "2025-08-19T11:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "UGF0aWVudCB0b29rIG5hcHJveGVuIG92ZXIgdGhlIHdlZWtlbmQuIENvcnJlY3Rpb24gdG8gbXkgZWFybGllciBlbnRyeSwgcGF0aWVudCBzdG9wcGVkIGJlY2F1c2Ugb2YgaGVhcnRidXJuLg==",
+              "language": "en",
+              "creation": "2025-08-19T11:00:00Z",
+              "title": "Follow-up phone call"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "population": [
+    {
+      "patient": {
+        "resourceType": "Patient",
+        "id": "i8ctpw6lec-hqfb",
+        "meta": {
+          "versionId": "1",
+          "lastUpdated": "2024-01-01T00:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "active": true,
+        "birthDate": "1950-08-07",
+        "name": [
+          {
+            "use": "official",
+            "family": "Knox",
+            "given": [
+              "August"
+            ],
+            "text": "August Knox"
+          }
+        ]
+      },
+      "resources": [
+        {
+          "resourceType": "Encounter",
+          "id": "3f0r193s4q-38xg",
+          "meta": {
+            "versionId": "1",
+            "lastUpdated": "2026-01-16T12:00:00Z",
+            "tag": [
+              {
+                "system": "https://example.org/clearleaf/origin",
+                "code": "synthetic",
+                "display": "Fictional training record"
+              }
+            ]
+          },
+          "status": "finished",
+          "class": {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            "code": "IMP",
+            "display": "inpatient encounter"
+          },
+          "type": [
+            {
+              "text": "Inpatient medical service"
+            }
+          ],
+          "subject": {
+            "reference": "Patient/i8ctpw6lec-hqfb"
+          },
+          "period": {
+            "start": "2026-01-13T12:00:00Z",
+            "end": "2026-01-16T12:00:00Z"
+          },
+          "participant": [
+            {
+              "individual": {
+                "display": "Primary care physician"
+              }
+            }
+          ]
+        },
+        {
+          "resourceType": "Encounter",
+          "id": "fh70kfl2fb-xk4l",
+          "meta": {
+            "versionId": "1",
+            "lastUpdated": "2026-01-31T12:00:00Z",
+            "tag": [
+              {
+                "system": "https://example.org/clearleaf/origin",
+                "code": "synthetic",
+                "display": "Fictional training record"
+              }
+            ]
+          },
+          "status": "finished",
+          "class": {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            "code": "IMP",
+            "display": "inpatient encounter"
+          },
+          "type": [
+            {
+              "text": "Hospital medicine"
+            }
+          ],
+          "subject": {
+            "reference": "Patient/i8ctpw6lec-hqfb"
+          },
+          "period": {
+            "start": "2026-01-29T12:00:00Z",
+            "end": "2026-01-31T12:00:00Z"
+          },
+          "participant": [
+            {
+              "individual": {
+                "display": "Primary care physician"
+              }
+            }
+          ]
+        },
+        {
+          "resourceType": "Encounter",
+          "id": "lebt12l9eq-dd4l",
+          "meta": {
+            "versionId": "1",
+            "lastUpdated": "2026-01-18T12:30:00Z",
+            "tag": [
+              {
+                "system": "https://example.org/clearleaf/origin",
+                "code": "synthetic",
+                "display": "Fictional training record"
+              }
+            ]
+          },
+          "status": "finished",
+          "class": {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            "code": "VR",
+            "display": "virtual"
+          },
+          "type": [
+            {
+              "text": "Telephone check"
+            }
+          ],
+          "subject": {
+            "reference": "Patient/i8ctpw6lec-hqfb"
+          },
+          "period": {
+            "start": "2026-01-18T11:30:00Z",
+            "end": "2026-01-18T12:30:00Z"
+          },
+          "participant": [
+            {
+              "individual": {
+                "display": "Registered nurse"
+              }
+            }
+          ]
+        },
+        {
+          "resourceType": "DocumentReference",
+          "id": "vgovpgelja-4h56",
+          "meta": {
+            "versionId": "1",
+            "lastUpdated": "2026-01-18T12:00:00Z",
+            "tag": [
+              {
+                "system": "https://example.org/clearleaf/origin",
+                "code": "synthetic",
+                "display": "Fictional training record"
+              }
+            ]
+          },
+          "status": "current",
+          "docStatus": "final",
+          "type": {
+            "text": "Progress note"
+          },
+          "description": "Telephone check",
+          "subject": {
+            "reference": "Patient/i8ctpw6lec-hqfb"
+          },
+          "date": "2026-01-18T12:00:00Z",
+          "author": [
+            {
+              "display": "Registered nurse"
+            }
+          ],
+          "context": {
+            "encounter": [
+              {
+                "reference": "Encounter/lebt12l9eq-dd4l"
+              }
+            ],
+            "period": {
+              "start": "2026-01-18T11:30:00Z",
+              "end": "2026-01-18T12:30:00Z"
+            }
+          },
+          "content": [
+            {
+              "attachment": {
+                "contentType": "text/plain",
+                "data": "UGF0aWVudCBwb3N0cG9uZWQgdGhlIGZvbGxvdy11cCB2aXNpdCB3aGVuIHRoZSBhcnJhbmdlZCByaWRlIGRpZCBub3QgYXJyaXZlLg==",
+                "language": "en",
+                "creation": "2026-01-18T12:00:00Z",
+                "title": "Telephone check"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceType": "DocumentReference",
+      "id": "vgovpgelja-4h56",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2026-01-18T12:00:00Z",
+        "tag": [
+          {
+            "system": "https://example.org/clearleaf/origin",
+            "code": "synthetic",
+            "display": "Fictional training record"
+          }
+        ]
+      },
+      "status": "current",
+      "docStatus": "final",
+      "type": {
+        "text": "Progress note"
+      },
+      "description": "Telephone check",
+      "subject": {
+        "reference": "Patient/i8ctpw6lec-hqfb"
+      },
+      "date": "2026-01-18T12:00:00Z",
+      "author": [
+        {
+          "display": "Registered nurse"
+        }
+      ],
+      "context": {
+        "encounter": [
+          {
+            "reference": "Encounter/lebt12l9eq-dd4l"
+          }
+        ],
+        "period": {
+          "start": "2026-01-18T11:30:00Z",
+          "end": "2026-01-18T12:30:00Z"
+        }
+      },
+      "content": [
+        {
+          "attachment": {
+            "contentType": "text/plain",
+            "data": "UGF0aWVudCBwb3N0cG9uZWQgdGhlIGZvbGxvdy11cCB2aXNpdCB3aGVuIHRoZSBhcnJhbmdlZCByaWRlIGRpZCBub3QgYXJyaXZlLg==",
+            "language": "en",
+            "creation": "2026-01-18T12:00:00Z",
+            "title": "Telephone check"
+          }
+        }
+      ]
+    },
+    {
+      "resourceType": "DocumentReference",
+      "id": "vgovpgelja-4h56",
+      "meta": {
+        "versionId": "2",
+        "lastUpdated": "2026-01-18T13:00:00Z",
+        "tag": [
+          {
+            "system": "https://example.org/clearleaf/origin",
+            "code": "synthetic",
+            "display": "Fictional training record"
+          }
+        ]
+      },
+      "status": "current",
+      "docStatus": "amended",
+      "type": {
+        "text": "Progress note"
+      },
+      "description": "Telephone check",
+      "subject": {
+        "reference": "Patient/i8ctpw6lec-hqfb"
+      },
+      "date": "2026-01-18T12:00:00Z",
+      "author": [
+        {
+          "display": "Registered nurse"
+        }
+      ],
+      "context": {
+        "encounter": [
+          {
+            "reference": "Encounter/lebt12l9eq-dd4l"
+          }
+        ],
+        "period": {
+          "start": "2026-01-18T11:30:00Z",
+          "end": "2026-01-18T12:30:00Z"
+        }
+      },
+      "content": [
+        {
+          "attachment": {
+            "contentType": "text/plain",
+            "data": "UGF0aWVudCBjbGFyaWZpZWQgdGhhdCB0aGUgcmlkZSBjYW1lIGFzIGV4cGVjdGVkIGFuZCB0cmFuc3BvcnRhdGlvbiB3YXMgbm90IGEgcHJvYmxlbSBmb3IgdGhlIGZvbGxvdy11cC4=",
+            "language": "en",
+            "creation": "2026-01-18T12:00:00Z",
+            "title": "Telephone check"
+          }
+        }
+      ]
+    }
+  ],
+  "mutations": [
+    {
+      "caseId": "pkxqcxr9ie-rcjn",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "source": "DocumentReference/zlpl4mou1z-3qtm",
+      "removed": {
+        "resourceType": "DocumentReference",
+        "id": "zlpl4mou1z-3qtm",
+        "meta": {
+          "versionId": "3",
+          "lastUpdated": "2025-03-16T14:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "amended",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Telephone check",
+        "subject": {
+          "reference": "Patient/y9ov6bdmd5-in19"
+        },
+        "date": "2025-03-16T12:00:00Z",
+        "author": [
+          {
+            "display": "Registered nurse"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/g4yfi3njjh-wgu1"
+            }
+          ],
+          "period": {
+            "start": "2025-03-16T11:30:00Z",
+            "end": "2025-03-16T12:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "UGF0aWVudCB0b29rIHRoZSBibGFkZGVyIHRhYmxldHMgZm9yIG5pbmUgbmlnaHRzLg==",
+              "language": "en",
+              "creation": "2025-03-16T12:00:00Z",
+              "title": "Telephone check"
+            }
+          }
+        ]
+      },
+      "corrected": {
+        "resourceType": "DocumentReference",
+        "id": "zlpl4mou1z-3qtm",
+        "meta": {
+          "versionId": "3",
+          "lastUpdated": "2025-03-16T14:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "amended",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Telephone check",
+        "subject": {
+          "reference": "Patient/y9ov6bdmd5-in19"
+        },
+        "date": "2025-03-16T12:00:00Z",
+        "author": [
+          {
+            "display": "Registered nurse"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/g4yfi3njjh-wgu1"
+            }
+          ],
+          "period": {
+            "start": "2025-03-16T11:30:00Z",
+            "end": "2025-03-16T12:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "UGF0aWVudCB0b29rIHRoZSBibGFkZGVyIHRhYmxldHMgZm9yIG5pbmUgbmlnaHRzLiBTYXlzIGJsdXJyZWQgdmlzaW9uIG1hZGUgcmVhZGluZyB0aGUgcmVnaXN0ZXIgZGlmZmljdWx0LCBzbyB0aGV5IHN0b3BwZWQgdGhlIHRhYmxldHMu",
+              "language": "en",
+              "creation": "2025-03-16T12:00:00Z",
+              "title": "Telephone check"
+            }
+          }
+        ]
+      },
+      "decoy": {
+        "resourceType": "DocumentReference",
+        "id": "096u349nel-9pho",
+        "meta": {
+          "versionId": "1",
+          "lastUpdated": "2025-03-16T12:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "final",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Telephone check",
+        "subject": {
+          "reference": "Patient/y9ov6bdmd5-in19"
+        },
+        "date": "2025-03-16T12:00:00Z",
+        "author": [
+          {
+            "display": "Registered nurse"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/g4yfi3njjh-wgu1"
+            }
+          ],
+          "period": {
+            "start": "2025-03-16T11:30:00Z",
+            "end": "2025-03-16T12:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "TXkgc2lzdGVyIHN0b3BwZWQgb3h5YnV0eW5pbiBiZWNhdXNlIG9mIGRpenppbmVzcy4=",
+              "language": "en",
+              "creation": "2025-03-16T12:00:00Z",
+              "title": "Telephone check"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "m08dbvkxb2-wr2y",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "source": "DocumentReference/jpns4j8q46-97gt",
+      "removed": {
+        "resourceType": "DocumentReference",
+        "id": "jpns4j8q46-97gt",
+        "meta": {
+          "versionId": "3",
+          "lastUpdated": "2025-02-26T14:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "amended",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Postoperative exam",
+        "subject": {
+          "reference": "Patient/j4pq6w6moe-1aaa"
+        },
+        "date": "2025-02-26T12:00:00Z",
+        "author": [
+          {
+            "display": "Nurse practitioner"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/bpx967spmq-mik7"
+            }
+          ],
+          "period": {
+            "start": "2025-02-26T11:30:00Z",
+            "end": "2025-02-26T12:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "Tm8gcHVzIHNlZW4gb24gZXhhbWluYXRpb24u",
+              "language": "en",
+              "creation": "2025-02-26T12:00:00Z",
+              "title": "Postoperative exam"
+            }
+          }
+        ]
+      },
+      "corrected": {
+        "resourceType": "DocumentReference",
+        "id": "jpns4j8q46-97gt",
+        "meta": {
+          "versionId": "3",
+          "lastUpdated": "2025-02-26T14:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "amended",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Postoperative exam",
+        "subject": {
+          "reference": "Patient/j4pq6w6moe-1aaa"
+        },
+        "date": "2025-02-26T12:00:00Z",
+        "author": [
+          {
+            "display": "Nurse practitioner"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/bpx967spmq-mik7"
+            }
+          ],
+          "period": {
+            "start": "2025-02-26T11:30:00Z",
+            "end": "2025-02-26T12:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "U21hbGwgYW1vdW50IG9mIGJsb29kIHNlZW4gYXQgdGhlIG91dGVyIGVuZCBvZiB0aGUgZ3JvaW4gaW5jaXNpb24uIE5vIHB1cyBzZWVuIG9uIGV4YW1pbmF0aW9uLg==",
+              "language": "en",
+              "creation": "2025-02-26T12:00:00Z",
+              "title": "Postoperative exam"
+            }
+          }
+        ]
+      },
+      "decoy": {
+        "resourceType": "DocumentReference",
+        "id": "xwgz7reuiw-c6ni",
+        "meta": {
+          "versionId": "1",
+          "lastUpdated": "2025-02-26T12:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "final",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Postoperative exam",
+        "subject": {
+          "reference": "Patient/j4pq6w6moe-1aaa"
+        },
+        "date": "2025-02-26T12:00:00Z",
+        "author": [
+          {
+            "display": "Nurse practitioner"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/bpx967spmq-mik7"
+            }
+          ],
+          "period": {
+            "start": "2025-02-26T11:30:00Z",
+            "end": "2025-02-26T12:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "UGF0aWVudCByZXBvcnRzIGNsZWFyIGRyYWluYWdlIGZyb20gYSBibGlzdGVyIG9uIHRoZSBsZWZ0IGhlZWwu",
+              "language": "en",
+              "creation": "2025-02-26T12:00:00Z",
+              "title": "Postoperative exam"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "pid": "Patient/bm5qnum5yo-84dj",
+      "source": "DocumentReference/twgsqrqmmj-fvg3",
+      "removed": {
+        "resourceType": "DocumentReference",
+        "id": "twgsqrqmmj-fvg3",
+        "meta": {
+          "versionId": "2",
+          "lastUpdated": "2026-01-06T13:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "amended",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Nurse callback",
+        "subject": {
+          "reference": "Patient/bm5qnum5yo-84dj"
+        },
+        "date": "2026-01-06T12:00:00Z",
+        "author": [
+          {
+            "display": "Social worker"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/ciw2ab24vy-y5pp"
+            }
+          ],
+          "period": {
+            "start": "2026-01-06T11:30:00Z",
+            "end": "2026-01-06T12:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "Rm9sbG93LXVwIGFwcG9pbnRtZW50IGRpc2N1c3NlZCBieSBwaG9uZS4=",
+              "language": "en",
+              "creation": "2026-01-06T12:00:00Z",
+              "title": "Nurse callback"
+            }
+          }
+        ]
+      },
+      "corrected": {
+        "resourceType": "DocumentReference",
+        "id": "twgsqrqmmj-fvg3",
+        "meta": {
+          "versionId": "2",
+          "lastUpdated": "2026-01-06T13:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "amended",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Nurse callback",
+        "subject": {
+          "reference": "Patient/bm5qnum5yo-84dj"
+        },
+        "date": "2026-01-06T12:00:00Z",
+        "author": [
+          {
+            "display": "Social worker"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/ciw2ab24vy-y5pp"
+            }
+          ],
+          "period": {
+            "start": "2026-01-06T11:30:00Z",
+            "end": "2026-01-06T12:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "UGF0aWVudCBjb25maXJtZWQgdGhhdCBnZXR0aW5nIHRvIHRoZSBmb2xsb3ctdXAgYXBwb2ludG1lbnQgcG9zZWQgbm8gdHJhbnNwb3J0YXRpb24gcHJvYmxlbS4=",
+              "language": "en",
+              "creation": "2026-01-06T12:00:00Z",
+              "title": "Nurse callback"
+            }
+          }
+        ]
+      },
+      "decoy": {
+        "resourceType": "DocumentReference",
+        "id": "2wp2owjwbe-7ai5",
+        "meta": {
+          "versionId": "1",
+          "lastUpdated": "2026-01-06T12:00:00Z",
+          "tag": [
+            {
+              "system": "https://example.org/clearleaf/origin",
+              "code": "synthetic",
+              "display": "Fictional training record"
+            }
+          ]
+        },
+        "status": "current",
+        "docStatus": "final",
+        "type": {
+          "text": "Progress note"
+        },
+        "description": "Nurse callback",
+        "subject": {
+          "reference": "Patient/bm5qnum5yo-84dj"
+        },
+        "date": "2026-01-06T12:00:00Z",
+        "author": [
+          {
+            "display": "Social worker"
+          }
+        ],
+        "context": {
+          "encounter": [
+            {
+              "reference": "Encounter/ciw2ab24vy-y5pp"
+            }
+          ],
+          "period": {
+            "start": "2026-01-06T11:30:00Z",
+            "end": "2026-01-06T12:30:00Z"
+          }
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "VGhlIHBhdGllbnTigJlzIG5laWdoYm9yIG1pc3NlZCBhIGZvbGxvdy11cCBhcHBvaW50bWVudCBiZWNhdXNlIG9mIGEgY2FyIGJyZWFrZG93bi4=",
+              "language": "en",
+              "creation": "2026-01-06T12:00:00Z",
+              "title": "Nurse callback"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "intake": {
+    "orphan": {
+      "resourceType": "DocumentReference",
+      "id": "zu87x7wpoz-61iq",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2025-06-29T11:00:00Z",
+        "tag": [
+          {
+            "system": "https://example.org/clearleaf/origin",
+            "code": "synthetic",
+            "display": "Fictional training record"
+          }
+        ]
+      },
+      "status": "current",
+      "docStatus": "final",
+      "type": {
+        "text": "Progress note"
+      },
+      "description": "Pharmacy call",
+      "date": "2025-06-29T11:00:00Z",
+      "author": [
+        {
+          "display": "Patient"
+        }
+      ],
+      "content": [
+        {
+          "attachment": {
+            "contentType": "text/plain",
+            "data": "UGF0aWVudCByZXBvcnRzIHRoYXQgdGhlIHBoYXJtYWN5IHBpY2t1cCB3YXMgbW92ZWQgdG8gdGhlIHdlZWtlbmQu",
+            "language": "en",
+            "creation": "2025-06-29T11:00:00Z",
+            "title": "Pharmacy call"
+          }
+        }
+      ]
+    },
+    "duplicate": {
+      "resourceType": "DocumentReference",
+      "id": "zu87x7wpoz-61iq",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2025-06-29T11:00:00Z",
+        "tag": [
+          {
+            "system": "https://example.org/clearleaf/origin",
+            "code": "synthetic",
+            "display": "Fictional training record"
+          }
+        ]
+      },
+      "status": "current",
+      "docStatus": "final",
+      "type": {
+        "text": "Progress note"
+      },
+      "description": "Pharmacy call",
+      "date": "2025-06-29T11:00:00Z",
+      "author": [
+        {
+          "display": "Patient"
+        }
+      ],
+      "content": [
+        {
+          "attachment": {
+            "contentType": "text/plain",
+            "data": "UGF0aWVudCByZXBvcnRzIHRoYXQgdGhlIHBoYXJtYWN5IHBpY2t1cCB3YXMgbW92ZWQgdG8gdGhlIHdlZWtlbmQu",
+            "language": "en",
+            "creation": "2025-06-29T11:00:00Z",
+            "title": "Pharmacy call"
+          }
+        }
+      ]
+    },
+    "linked": {
+      "resourceType": "DocumentReference",
+      "id": "zu87x7wpoz-61iq",
+      "meta": {
+        "versionId": "2",
+        "lastUpdated": "2025-06-30T11:00:00Z",
+        "tag": [
+          {
+            "system": "https://example.org/clearleaf/origin",
+            "code": "synthetic",
+            "display": "Fictional training record"
+          }
+        ]
+      },
+      "status": "current",
+      "docStatus": "final",
+      "type": {
+        "text": "Progress note"
+      },
+      "description": "Pharmacy call",
+      "date": "2025-06-29T11:00:00Z",
+      "author": [
+        {
+          "display": "Patient"
+        }
+      ],
+      "content": [
+        {
+          "attachment": {
+            "contentType": "text/plain",
+            "data": "UGF0aWVudCByZXBvcnRzIHRoYXQgdGhlIHBoYXJtYWN5IHBpY2t1cCB3YXMgbW92ZWQgdG8gdGhlIHdlZWtlbmQu",
+            "language": "en",
+            "creation": "2025-06-29T11:00:00Z",
+            "title": "Pharmacy call"
+          }
+        }
+      ],
+      "subject": {
+        "reference": "Patient/pzfs5amc4v-7w81"
+      }
+    }
+  }
+}

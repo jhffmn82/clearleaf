@@ -1,0 +1,393 @@
+{
+  "source": "transport.predictions.json",
+  "sourceSha256": "04ffaef0007ae2e8f73a9ee43e22d00393908ac2c5995658c633ecd37f21f9a5",
+  "description": "Original synthetic cohort predictions only. The archived output did not include a prompt version. No reviews or reference labels.",
+  "month": "2026-01",
+  "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts.",
+  "rows": [
+    {
+      "pid": "Patient/1uf9z8gwk3-0auo",
+      "id": "b3f8ec4357ba036970abe6a1455defbccdb5e31c67211ba0a76df641c367b0a3",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/2oy5gdejjq-j7ww",
+      "id": "6a43df3c65d1823c9778c0b5d444aa95547774a87147d229156b22f88f924263",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/3na9nj8mj8-zttk",
+      "id": "cc5d7da1fa723ffba6d0479d57e71f8b89b1c400549a7a68f9121ebd082af35c",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/4dk560iswa-fes6",
+      "id": "7d88cdb5919d487f8208a6ba40a7ac4b56666c0090de73f94629a7ca2abbf67a",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/6py8crs3h2-stt7",
+      "id": "821b1e6f3af7c9c7cd24b33cd8a9515a71013983a4ec984e070f4c20e02032ca",
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      }
+    },
+    {
+      "pid": "Patient/7ns6b6pj92-4q3j",
+      "id": "767cb50d1b6d1300a45479173b77525c4f37dc8183b583cae516f4f22f20929f",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          3,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/82v5i0og6x-djnb",
+      "id": "8d91ce8a3eb324612d9ce5d3e1d90608bd1d8d871c4819f6658acdaaa415ae0a",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/al6pcdmndz-qamw",
+      "id": "ea4bf880be6cd2c5d6c582cabee331c46dbd1136251bbc1ea79a707563eba836",
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      }
+    },
+    {
+      "pid": "Patient/bm5qnum5yo-84dj",
+      "id": "5da94d3bbec7fe24eaa470e414f80ec80703c4fcce845693ee04936509f4e0d9",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/bvzq2pntgd-765s",
+      "id": "54d2598b738d4634992d8b332694a3dc215a813294041d7b2e9170b190b2f684",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/bxz21s33h5-ncys",
+      "id": "464fadea0a4ed28f697c95d5701e84ab5954401cd7c0934a77e4b20e59b7f628",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/c8mi869x91-1p85",
+      "id": "56b9ddc985065ab9312a836a55d9777926dfa66436ee2f15a2514f35a7365301",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/cvuy4j6a47-mwvl",
+      "id": "fce4297efafab5f90ed4780ad3b0e604534db2d0bcbaa4a5f6a0704084e1d433",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/cz1s1cb7in-bl4i",
+      "id": "ece1b167b2f033a112f66bd3c014b53885dd054bdf5fb17d0a46a2b69b88a35d",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/divd2m6nvf-evnp",
+      "id": "bb6be2a79d57319c8f2de073948ca2c2d9375c397f7e7e0c66be7e6b61caad4a",
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      }
+    },
+    {
+      "pid": "Patient/evjhaqbqlq-d5gn",
+      "id": "710613cfb799e69d1af58c9293f1a439b8727ab41ce961c6475d2bcd16f65d19",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/fc1pghvf2w-s6ge",
+      "id": "bbe18062fe2aac08f27b8b71d6c6c9782e95967d6614ffab9f075b0247dfb636",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/gqjp99zxwx-b51a",
+      "id": "4d8e8dbdcf31d666e15b2b67af7daaecf4e97d3feba198e6b2fdb56881fb152b",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/jk2439hqfx-9exv",
+      "id": "a437e1401619ba8fbeb931fa53c3f5661b5dce26d81c96603e00369139dd4037",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/jpxotcpw1b-paeu",
+      "id": "1b8eff5a1223e72fc4e36f24cdc45723f9e5dfb64fbb01a0d4c8f6c848915c62",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/jtgrw0uykg-jxsv",
+      "id": "799e63ecc09277270fd796b3f2c41cb62b0ae9eec90d794f66fe8002f437c5f3",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/laac3qbbj4-xdj2",
+      "id": "57dae536ebcdac0bf7aa00f64f666c9dc2b52ada54c314b88337bcf24568d75d",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/mg4giskjv2-9cl7",
+      "id": "cc5b49f69febc07a523a9422337c9488d9442d432d5d9ea60e97302e06569085",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/msh6lwfirs-v4bl",
+      "id": "ec7e3578d64b897ff96171f3983a1b7e88334274029e3a6947d3836b0ee891e5",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          3,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/q8phdy9rs8-5vzq",
+      "id": "6058f0872e8c6bd5ba7e126a0ce63ae0301e4efd49de7bd03154efc1a7692ddb",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/te6zk677ph-kwi5",
+      "id": "451e2de7b960c3edbd53ed2b813ec30162c06ba7eb6995ab5f5d216e536f81fa",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/tk8vtdwqry-jtip",
+      "id": "1e25f575d3b2ba1a223480b6e56bcbdac0aa660a246ff7f78add387b805dfe37",
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      }
+    },
+    {
+      "pid": "Patient/tyagbdnae4-jnnw",
+      "id": "818c287821b755cc3364e85d52afc435a9e8f45a9339512d6bd032d9e8d76253",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/uwxzq8kcsq-p20j",
+      "id": "64dee62eed723ff195337173f7841db631948aef1c5b061f86ad563ed3a9106b",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          3,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/ya4e4dynec-sotk",
+      "id": "79f56fc533e689883cd275d975ff061374a00358bf7792155d7e0a63a36b72fa",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/ylg3yzpu9j-tasa",
+      "id": "8f941b402c31769e560ff4faae9d5c2b840e4041e4dbb090ada2b4cf15971ef7",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    },
+    {
+      "pid": "Patient/zv54133ocu-158l",
+      "id": "6e1d0076b2ec3dad7b20e8609132d463fd9020c0b2b76e3eaf5d818d4122f29b",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      }
+    }
+  ]
+}

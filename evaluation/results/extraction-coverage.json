@@ -1,0 +1,150 @@
+{
+  "model": "Xenova/bge-small-en-v1.5",
+  "sha256": {
+    "encoder.onnx": "6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "method": "All rows checked against FTS postings, normalized BGE vectors and versioned source text or structured fields. Per database and kind, one exact lexical query and one BGE query from the same sampled record. Rank is within its patient chart. This is a reachability check only.",
+  "databases": [
+    {
+      "file": "clinical.sqlite",
+      "counts": {
+        "fact": {
+          "records": 150,
+          "lexical": 150,
+          "embedded": 150,
+          "quotes": 129,
+          "typedFields": 21
+        },
+        "chunk": {
+          "records": 88,
+          "lexical": 88,
+          "embedded": 88,
+          "quotes": 88,
+          "typedFields": 0
+        },
+        "cell": {
+          "records": 88,
+          "lexical": 88,
+          "embedded": 88,
+          "quotes": 124,
+          "typedFields": 109
+        },
+        "abstract": {
+          "records": 24,
+          "lexical": 24,
+          "embedded": 24,
+          "quotes": 24,
+          "typedFields": 24
+        }
+      },
+      "total": 350,
+      "vectors": 519,
+      "probes": [
+        {
+          "recordId": 87,
+          "kind": "chunk",
+          "lexicalRank": 1,
+          "semanticRank": 1,
+          "queryDigest": "9e9a3775f2aac99d1b6e1c17fc691c2a8974577a18b0135a334c89d1164950ef",
+          "inBothTop20": true
+        },
+        {
+          "recordId": 351,
+          "kind": "fact",
+          "lexicalRank": 1,
+          "semanticRank": 1,
+          "queryDigest": "54df109d9f38866c7c44feb1799f1e3d4899c95c182e1b1c2a9b6c2b8fa9b44c",
+          "inBothTop20": true
+        },
+        {
+          "recordId": 353,
+          "kind": "cell",
+          "lexicalRank": 1,
+          "semanticRank": 4,
+          "queryDigest": "84e42a0fd9fcaf2ad55b1d25d0076c2aa53d65c1e8a65441c5c11506c7f3ffb7",
+          "inBothTop20": true
+        },
+        {
+          "recordId": 350,
+          "kind": "abstract",
+          "lexicalRank": 1,
+          "semanticRank": 3,
+          "queryDigest": "02d7c3f9756cd0940225ce5f39103d0296dd203d7d6c6dbe04a9d8d61d075ff1",
+          "inBothTop20": true
+        }
+      ],
+      "allKindsInBothTop20": true
+    },
+    {
+      "file": "cohort.sqlite",
+      "counts": {
+        "fact": {
+          "records": 82,
+          "lexical": 82,
+          "embedded": 82,
+          "quotes": 82,
+          "typedFields": 0
+        },
+        "chunk": {
+          "records": 82,
+          "lexical": 82,
+          "embedded": 82,
+          "quotes": 82,
+          "typedFields": 0
+        },
+        "cell": {
+          "records": 173,
+          "lexical": 173,
+          "embedded": 173,
+          "quotes": 82,
+          "typedFields": 173
+        },
+        "abstract": {
+          "records": 40,
+          "lexical": 40,
+          "embedded": 40,
+          "quotes": 36,
+          "typedFields": 41
+        }
+      },
+      "total": 377,
+      "vectors": 496,
+      "probes": [
+        {
+          "recordId": 5,
+          "kind": "chunk",
+          "lexicalRank": 1,
+          "semanticRank": 1,
+          "queryDigest": "e0aa49faae8106b2f37fc894e145c284f3db69a15d532a154c71ba15182564c2",
+          "inBothTop20": true
+        },
+        {
+          "recordId": 364,
+          "kind": "fact",
+          "lexicalRank": 1,
+          "semanticRank": 1,
+          "queryDigest": "c3cf63feafcbf8198218d0fba57c64b14757da8996ced8acc6ceef06c863a69b",
+          "inBothTop20": true
+        },
+        {
+          "recordId": 374,
+          "kind": "cell",
+          "lexicalRank": 1,
+          "semanticRank": 2,
+          "queryDigest": "28ffa0523393d1f4c4470756a8ee5099b90775b981454c7f82e3025a4e8e0364",
+          "inBothTop20": true
+        },
+        {
+          "recordId": 366,
+          "kind": "abstract",
+          "lexicalRank": 1,
+          "semanticRank": 3,
+          "queryDigest": "5121fd1880fd99cdb62fe241a457e0006adbbfbf3f9c179f4b48c1e6896f24e8",
+          "inBothTop20": true
+        }
+      ],
+      "allKindsInBothTop20": true
+    }
+  ]
+}

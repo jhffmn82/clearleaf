@@ -1,0 +1,106 @@
+{
+  "tested": 25,
+  "rejected": 1,
+  "decisions": [
+    {
+      "ordinal": 3,
+      "kept": true
+    },
+    {
+      "ordinal": 4,
+      "kept": true
+    },
+    {
+      "ordinal": 5,
+      "kept": true
+    },
+    {
+      "ordinal": 6,
+      "kept": true
+    },
+    {
+      "ordinal": 7,
+      "kept": true
+    },
+    {
+      "ordinal": 8,
+      "kept": true
+    },
+    {
+      "ordinal": 13,
+      "kept": true
+    },
+    {
+      "ordinal": 16,
+      "kept": true
+    },
+    {
+      "ordinal": 19,
+      "kept": true
+    },
+    {
+      "ordinal": 21,
+      "kept": true
+    },
+    {
+      "ordinal": 23,
+      "kept": true
+    },
+    {
+      "ordinal": 24,
+      "kept": true
+    },
+    {
+      "ordinal": 25,
+      "kept": true
+    },
+    {
+      "ordinal": 26,
+      "kept": true
+    },
+    {
+      "ordinal": 28,
+      "kept": true
+    },
+    {
+      "ordinal": 29,
+      "kept": true
+    },
+    {
+      "ordinal": 30,
+      "kept": true
+    },
+    {
+      "ordinal": 31,
+      "kept": true
+    },
+    {
+      "ordinal": 32,
+      "kept": true
+    },
+    {
+      "ordinal": 34,
+      "kept": true
+    },
+    {
+      "ordinal": 36,
+      "kept": false
+    },
+    {
+      "ordinal": 40,
+      "kept": true
+    },
+    {
+      "ordinal": 41,
+      "kept": true
+    },
+    {
+      "ordinal": 44,
+      "kept": true
+    },
+    {
+      "ordinal": 46,
+      "kept": true
+    }
+  ]
+}

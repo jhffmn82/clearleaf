@@ -1,0 +1,47 @@
+{
+  "eligible": 32,
+  "expected": 32,
+  "exact": true,
+  "correct": 7,
+  "matrix": {
+    "supported": {
+      "supported": 0,
+      "negative": 2,
+      "conflict": 6,
+      "unknown": 0
+    },
+    "negative": {
+      "supported": 0,
+      "negative": 0,
+      "conflict": 8,
+      "unknown": 0
+    },
+    "conflict": {
+      "supported": 0,
+      "negative": 5,
+      "conflict": 3,
+      "unknown": 0
+    },
+    "unknown": {
+      "supported": 0,
+      "negative": 1,
+      "conflict": 3,
+      "unknown": 4
+    }
+  },
+  "counts": {
+    "pending": 0,
+    "supported": 0,
+    "negative": 8,
+    "conflict": 20,
+    "unknown": 4
+  },
+  "issues": 4,
+  "peerHits": [
+    4,
+    3,
+    2,
+    4
+  ],
+  "peers": 13
+}

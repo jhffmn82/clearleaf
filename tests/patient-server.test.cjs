@@ -97,11 +97,11 @@ test('patient HTTP allowlist denies workspace APIs, fixtures, arbitrary assets a
     assert.equal(res.headers.get('cache-control'),'no-store');
     await res.arrayBuffer();
   }
-  for(const asset of ['/workspace.html','/wiki-sample.js','/app.js','/directory.js','/portal.js',
+  for(const asset of ['/workspace.html','/review.html','/review.js','/wiki-sample.js','/app.js','/directory.js','/portal.js',
     '/data/store.sqlite','/cohort/index.json','/vendor/%2e%2e%2fwiki-sample.js','/backend/patient.cjs']){
     assert.equal((await get(asset)).status,404,asset);
   }
-  for(const route of ['chart','directory','search','ask-saved','research-answer','save-key','extractions','ingest','synthea/chart','synthea/research-answer']){
+  for(const route of ['review','synthea/review','chart','directory','search','ask-saved','research-answer','save-key','extractions','ingest','synthea/chart','synthea/research-answer']){
     assert.equal((await post('/api/'+route)).status,404,route);
   }
   assert.deepEqual(await (await get('/api/patient/config')).json(),{keySaved:false});
@@ -111,6 +111,16 @@ test('patient HTTP allowlist denies workspace APIs, fixtures, arbitrary assets a
   assert.equal((await post('open',{list:list('a')},null,{Authorization:'Bearer test'})).status,403);
   assert.equal((await post('open',{list:list('a')},null,{'Content-Type':'text/plain'})).status,415);
   assert.equal(workers.length,0);
+});
+
+test('even a valid patient session cannot request the local review or its counts',async t=>{
+  const {ok,post}=await local(t);
+  const {session}=await ok('open',{list:list('a')});
+  for(const route of ['/api/review','/api/synthea/review']){
+    const reply=await post(route,{action:'list',month:'2026-01'},session);
+    assert.equal(reply.status,404);
+    assert.doesNotMatch(JSON.stringify(reply.data),/patients|total|count|passage|eligible/i);
+  }
 });
 
 test('open and sync reject ambiguous ownership, extra credentials and nested foreign patient references',async t=>{

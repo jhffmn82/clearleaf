@@ -1,0 +1,214 @@
+[
+  {
+    "pid": "Patient/bm5qnum5yo-84dj",
+    "question": "I had to change the time of my review because of a work shift. Which other readmitted patients had similar trouble fitting follow-up around employment?",
+    "indexed": 27,
+    "eligible": 31,
+    "matches": [
+      {
+        "pid": "Patient/msh6lwfirs-v4bl",
+        "id": "b983c1a5f3cfefa0a2857f0f21a1c06ce29d4d7fbcefa3df7bcabcdd7c7fcbf4",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.712947059319014,
+        "relevance": 0.680229515092992,
+        "likeness": 0.7935559520513042
+      },
+      {
+        "pid": "Patient/2oy5gdejjq-j7ww",
+        "id": "d0d5e6be8c9b4f1e037c7f9b0e3fed45c822bc0a6f934f99daacf50079e646ff",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.7093403129250644,
+        "relevance": 0.6588572479237855,
+        "likeness": 0.7842229543352965
+      },
+      {
+        "pid": "Patient/ylg3yzpu9j-tasa",
+        "id": "5d7200f5c54bfee8b7f78f76d8cb8690383f10285aba42f1f302b714b7e71486",
+        "source": 1,
+        "anchor": 1,
+        "score": 0.7015572112924051,
+        "relevance": 0.6628511012928257,
+        "likeness": 0.7557094658049214
+      },
+      {
+        "pid": "Patient/bvzq2pntgd-765s",
+        "id": "f53181c642c3e664ae1ab8a529d3c42f67c73f358193713194844b2e71dda14f",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.6954817594788348,
+        "relevance": 0.6620211522469281,
+        "likeness": 0.7722682369803212
+      },
+      {
+        "pid": "Patient/tyagbdnae4-jnnw",
+        "id": "caf4e6a13223b0b900422d3517046724fab57152e8388f12dcfd22dd182d1175",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.6878655740329188,
+        "relevance": 0.6231789217821229,
+        "likeness": 0.8115454978652549
+      }
+    ]
+  },
+  {
+    "pid": "Patient/7ns6b6pj92-4q3j",
+    "question": "Who else had trouble scheduling the follow-up visit because they needed someone to care for a dependent?",
+    "indexed": 27,
+    "eligible": 31,
+    "matches": [
+      {
+        "pid": "Patient/uwxzq8kcsq-p20j",
+        "id": "c944478b965a3ac8dafd77d5e2a4fdf07f0ae105c59ae30a82e0cb17766604f2",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.7412519286874538,
+        "relevance": 0.7338195961395807,
+        "likeness": 0.778723402023994
+      },
+      {
+        "pid": "Patient/mg4giskjv2-9cl7",
+        "id": "19e39b75ee692772f5fec76c37a6206ba731c5101d4c1747b4402d78d8aac969",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.7237377523154811,
+        "relevance": 0.6727398245857424,
+        "likeness": 0.8246653962601036
+      },
+      {
+        "pid": "Patient/c8mi869x91-1p85",
+        "id": "3f0b46eba43e93c020a3b0d2cf7a46a2e501a8624871193d0e6e6bf889e2f78f",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.7042401448218825,
+        "relevance": 0.6246709483067058,
+        "likeness": 0.8444947518597365
+      },
+      {
+        "pid": "Patient/cz1s1cb7in-bl4i",
+        "id": "51a9e2a9deb5ba1951936c881093582ac7922174d5b4d7c200288b8b04f70d3f",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.6954815831370156,
+        "relevance": 0.6483618051708792,
+        "likeness": 0.7822418005449872
+      },
+      {
+        "pid": "Patient/tyagbdnae4-jnnw",
+        "id": "0fcadfc4afa9e998e66bf9d16f7afa37c4f2e727758be45ce7830cf4f7866463",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.6949327435454058,
+        "relevance": 0.625609862258833,
+        "likeness": 0.8164267405736034
+      }
+    ]
+  },
+  {
+    "pid": "Patient/evjhaqbqlq-d5gn",
+    "question": "I didn’t know where or when to go because my instructions disagreed. Find patients with conflicting follow-up appointment details.",
+    "indexed": 27,
+    "eligible": 31,
+    "matches": [
+      {
+        "pid": "Patient/fc1pghvf2w-s6ge",
+        "id": "a606e25305eaacc79c4ce21f21ee8e59ff1d1bd12d49d93c8bf476c778f6a139",
+        "source": 2,
+        "anchor": 1,
+        "score": 0.7310787798184674,
+        "relevance": 0.6761300943242537,
+        "likeness": 0.8332892707253259
+      },
+      {
+        "pid": "Patient/2oy5gdejjq-j7ww",
+        "id": "0a446ab9e5fe13829c60cfade8f9624ea7bf3e8fd93e9f0983b9ec27f0501148",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.6985056931733882,
+        "relevance": 0.6260743533754795,
+        "likeness": 0.8340908229378402
+      },
+      {
+        "pid": "Patient/laac3qbbj4-xdj2",
+        "id": "3291bfd2d09445b38506fbd0cc691404ade5375fa6dd8abfd84f2772b000385a",
+        "source": 3,
+        "anchor": 2,
+        "score": 0.6955004948718746,
+        "relevance": 0.6371389348714551,
+        "likeness": 0.8081173425826969
+      },
+      {
+        "pid": "Patient/tyagbdnae4-jnnw",
+        "id": "aad95d8cf2e1b511e66ab70cda5a7e209e7acb5acd6830273d2c8701029e9ab2",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.6952022531660498,
+        "relevance": 0.641951239902768,
+        "likeness": 0.7997030298025626
+      },
+      {
+        "pid": "Patient/bxz21s33h5-ncys",
+        "id": "53498d3bd0908de4311a866d67eb2ca7ac1cb661365ea34ca9768e084fa61298",
+        "source": 1,
+        "anchor": 1,
+        "score": 0.694576687126565,
+        "relevance": 0.6476519025491898,
+        "likeness": 0.7737490215378482
+      }
+    ]
+  },
+  {
+    "pid": "Patient/gqjp99zxwx-b51a",
+    "question": "Which peers also could not get a new prescription filled before the follow-up visit?",
+    "indexed": 27,
+    "eligible": 31,
+    "matches": [
+      {
+        "pid": "Patient/4dk560iswa-fes6",
+        "id": "ae025ce582dd609f6afc00c6481ed0c7bd5e8b9842842782bec9cd8480cf8999",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.7461483318710028,
+        "relevance": 0.6918778668098297,
+        "likeness": 0.844731497288528
+      },
+      {
+        "pid": "Patient/cz1s1cb7in-bl4i",
+        "id": "7d0aae46ac3de167a24c9756a164ab692d5bad59c4769a685a88a686effb47d6",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.7402984281604311,
+        "relevance": 0.6976387840520788,
+        "likeness": 0.8189646167347888
+      },
+      {
+        "pid": "Patient/laac3qbbj4-xdj2",
+        "id": "219455568f2f4622202aa45f1bc9c32c2635d165db94dead2c920b2012067e89",
+        "source": 2,
+        "anchor": 2,
+        "score": 0.7355317256346148,
+        "relevance": 0.7041383550300369,
+        "likeness": 0.7951318551242366
+      },
+      {
+        "pid": "Patient/tyagbdnae4-jnnw",
+        "id": "8092ffcde4e22c06853b8933b5f893572cd591f039557535d7c8ad3390a7be36",
+        "source": 1,
+        "anchor": 2,
+        "score": 0.7223734620844703,
+        "relevance": 0.6499597066754317,
+        "likeness": 0.8426746923953461
+      },
+      {
+        "pid": "Patient/cvuy4j6a47-mwvl",
+        "id": "ce4854e68c77c552688fd28db84febe960c63df1db59e5107d3d2e9247b35dfd",
+        "source": 3,
+        "anchor": 2,
+        "score": 0.7058771736427725,
+        "relevance": 0.6705847493121515,
+        "likeness": 0.763131658418507
+      }
+    ]
+  }
+]

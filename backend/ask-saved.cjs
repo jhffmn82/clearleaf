@@ -45,7 +45,8 @@ async function askSaved(body, credentials, panel=false) {
   try {
     const claims = await ask(body.question,body.evidence,key,undefined,panel);
     return {claims};
-  } catch {
+  } catch (error) {
+    if(error?.status===429)throw Object.assign(Error('rate_limit'),{status:429});
     // Keep upstream errors, response bodies and credentials on the server.
     throw Error('answer');
   }

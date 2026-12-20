@@ -49,6 +49,15 @@ test('only automatic local extraction displays a disclosure and errors are alway
   assert.doesNotMatch(html,/<img|<script/);
 });
 
+test('the patient service discloses ThreadAtlas resubmission of earlier notes before connect',()=>{
+  const cfg={local:true,saved:true,threadatlas:true};
+  const html=Welcome.html(cfg);
+  assert.match(html,/connect or refresh.*OpenRouter.*ThreadAtlas.*including earlier notes/);
+  assert.ok(html.indexOf('earlier notes')<html.indexOf('data-a="connect"'));
+  assert.doesNotMatch(Welcome.html({local:true,saved:true}),/ThreadAtlas/);
+  assert.doesNotMatch(Welcome.html({...cfg,localModel:true}),/OpenRouter/);
+  assert.doesNotMatch(Welcome.html(),/ThreadAtlas|OpenRouter/);
+});
 test('patient navigation and search stay scoped on the active chart and on old workspace routes',()=>{
   for (const page of ['overview','encounters','documents','sources','all','patients','library','table',...Object.keys(ChartGraph.categories)]) {
     const html=render({page,patient:WikiExamples[1].patient});

@@ -1,0 +1,73 @@
+{
+  "started": "2026-12-20T02:27:16.708Z",
+  "seed": 87,
+  "documents": 295,
+  "charts": 40,
+  "local": true,
+  "prompts": {
+    "extraction": "local-mentions-5",
+    "patient": "local-history-4"
+  },
+  "added": 295,
+  "revised": 0,
+  "ignored": 0,
+  "queued": 82,
+  "stats": {
+    "patients": 40,
+    "library": 0,
+    "fact": 82,
+    "cell": 173,
+    "chunk": 82,
+    "abstract": 40,
+    "extractions": {
+      "pending": 0,
+      "failed": 0,
+      "complete": 82,
+      "running": 0
+    },
+    "modelFacts": 82,
+    "extractionOutcomes": {
+      "withFacts": 82,
+      "zeroFacts": 0
+    },
+    "pending": 0,
+    "unpublished": 0
+  },
+  "coverage": [
+    {
+      "kind": "abstract",
+      "total": 40,
+      "embedded": 40,
+      "lexical": 40
+    },
+    {
+      "kind": "cell",
+      "total": 173,
+      "embedded": 173,
+      "lexical": 173
+    },
+    {
+      "kind": "chunk",
+      "total": 82,
+      "embedded": 82,
+      "lexical": 82
+    },
+    {
+      "kind": "fact",
+      "total": 82,
+      "embedded": 82,
+      "lexical": 82
+    }
+  ],
+  "calls": [
+    {
+      "state": "complete",
+      "documents": 82,
+      "requests": 82,
+      "empty": 0
+    }
+  ],
+  "errors": [],
+  "indexSeconds": 1198.496,
+  "bytes": 3895296
+}

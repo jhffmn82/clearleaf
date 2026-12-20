@@ -7,7 +7,7 @@
   const app=$('#app'),panel=$('#panel'),toast=$('#toast');
   const local=location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname);
   const pages=new Set(['overview','all','sources','documents','table','encounters','about',...Object.keys(ChartGraph.categories)]);
-  let s={},index=null,stack=[],saved=false,localModel=false,request,answerState,notice,idle,poll,lastActive=0,epoch=0,searchID=0;
+  let s={},index=null,stack=[],saved=false,localModel=false,threadatlas=false,request,answerState,notice,idle,poll,lastActive=0,epoch=0,searchID=0;
   const visible=()=>s.smart&&!!s.chart;
   const loading=msg=>{app.innerHTML=`<div class="loading" role="status"><i class="leaf"></i>${e(msg)}</div>`;};
   function notify(message){
@@ -26,11 +26,11 @@
       try{
         const config=await fetch('/api/patient/config',{credentials:'omit',cache:'no-store',redirect:'error'});
         if(!config.ok)throw Error();
-        const cfg=await config.json();saved=cfg.keySaved===true;localModel=cfg.localModel===true;
+        const cfg=await config.json();saved=cfg.keySaved===true;localModel=cfg.localModel===true;threadatlas=cfg.threadatlas===true;
       }catch{error='The local patient service is unavailable. Start Clearleaf and reload this page.';}
     }
     if(epoch!==id)return;
-    app.innerHTML=Welcome.html({error,local,saved,localModel});
+    app.innerHTML=Welcome.html({error,local,saved,localModel,threadatlas});
     window.scrollTo(0,0);
   }
   function leave(message=''){
@@ -114,9 +114,10 @@
     const text=[];
     if(pending)text.push('Indexing '+pending+' items for semantic search');
     if(s.active)text.push('Reading synthetic notes · '+x.complete+' complete');
+    else if(s.chart.atlas?.size)text.push(s.chart.atlas.size+' ThreadAtlas records · check against sources');
     else if(x.complete)text.push(s.stats.modelFacts+(s.stats.modelFacts===1?' AI mention':' AI mentions')+' · check against sources');
     if(x.failed)text.push(x.failed+(x.failed===1?' note':' notes')+' could not be extracted');
-    if(x.pending&&!s.active)text.push(x.pending+(x.pending===1?' note':' notes')+' searchable without AI labels');
+    if(x.pending&&!s.active)text.push(x.pending+(x.pending===1?' note':' notes')+' searchable without AI extraction');
     area.innerHTML=text.length?e(text.join(' · '))+' '+button('settings','Details','inline'):'';
   }
   function render(){
@@ -130,14 +131,10 @@
     }
     else if(s.page==='overview'){
       const g=s.chart;
-      const sample=g.trends[0];
       const prompts=[];
-      const anchor=g.buckets.results.find(f=>!f.ai&&f.date?.length===10&&f.source.reports?.some(r=>r.results?.length>1)&&Measurements.matchesTest('Total cholesterol',f.source.r));
-      if(anchor)prompts.push('What other tests were on the same panel as my total cholesterol on '+Views.format(anchor.date,true)+'?');
-      if(sample)prompts.push('How has my '+(sample.alias||sample.title)+' changed?');
-      else if(g.buckets.results.length)prompts.push('What were my latest results?');
-      if(g.buckets.medications.length)prompts.push('Which medications were ordered?');
-      else if(g.visits.some(v=>v.r.status==='finished'))prompts.push('What happened at my last visit?');
+      if(g.buckets.medications.length||g.docs?.some(n=>n.body))prompts.push('Which medicines did I actually try, and why did I stop?');
+      if(g.docs?.some(n=>n.body))prompts.push('What symptoms did I report, and what changed at later visits?');
+      if(g.visits.some(v=>v.r.status==='finished'))prompts.push('What follow-up was planned, and what happened next?');
       if(!prompts.length)return;
       $('.patient-search')?.insertAdjacentHTML('afterend',`<div class="suggested">${prompts.map(q=>button('prompt',e(q),'inline',q)).join('')}</div>`);
     }
@@ -156,7 +153,7 @@
   }
   function table(){
     const g=s.chart,out=$('#patient-table');
-    const labels={fact:'Fact or mention',cell:'Visit narrative',chunk:'Source passage',abstract:'Chart abstract'};
+    const labels={fact:'Fact or mention',cell:'Narrative',chunk:'Source passage',abstract:'Abstract'};
     out.innerHTML=`<div class="intro"><span class="eyebrow">My chart · ${g.records.length} indexed rows</span><h1>Evidence table</h1>
       <p>These are the rows searched when you ask a question. Several rows may describe the same event. Open a reference to check the source.</p></div>
       <section class="card"><div class="source-tools">
@@ -173,7 +170,7 @@
       $('#row-results').innerHTML=`<div class="heading"><h2>${count.toLocaleString()} matching row${count===1?"":"s"}</h2>
         <div>${page?button('previous-row','Previous','inline'):''} ${page+1<total?button('next-row','Next','inline'):''}</div></div>
         <div class="row-scroll"><table class="my-evidence"><thead><tr><th>Date</th><th>Row type</th><th>Searchable text</th><th>Sources</th></tr></thead><tbody>${records.slice(page*25,page*25+25).map(r=>
-          `<tr><td>${dt(r.items[0]?.date||r.source.date)}</td><td>${labels[r.kind]}</td><td>${e(r.text)}</td><td>${r.items.map((x,i)=>button('row-source',e((x.source||x).kind)+' ['+(i+1)+']','inline',r.id,'data-position="'+i+'"')).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
+          `<tr><td>${r.atlas&&!r.atlas.date?'See sources':dt(r.items[0]?.date||r.source.date)}</td><td>${r.atlas?e(Views.atlasLabel(r)):labels[r.kind]}</td><td>${e(r.text)}</td><td>${r.items.map((x,i)=>button('row-source',e((x.source||x).kind)+' ['+(i+1)+']','inline',r.id,'data-position="'+i+'"')).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
       for(const [a,delta] of [['previous-row',-1],['next-row',1]]){
         const control=out.querySelector('[data-a="'+a+'"]');
         if(control)control.onclick=()=>{page+=delta;draw();out.scrollIntoView({block:'start'});};
@@ -186,8 +183,9 @@
     return `<h2>Data & settings</h2><p>Standalone patient access · SMART Health IT R4 · Read only</p>
     <p>${local?'Your chart uses a temporary, separate SQLite database on this computer.':'Your chart is built in this tab.'} Refresh replaces it with the records the sandbox currently returns. Sign out to end this session.</p>
     <div class="actions">${button('sync','Refresh records','outline')}${button('leave','Sign out','outline')}</div>
-    <h3>AI and search</h3><p>${total} eligible text sources · ${x.complete} extracted · ${x.failed} failed · ${s.stats.modelFacts} verified quotes. Structured facts and source text remain searchable without model access.</p>
-    ${s.localModel?'<p>Local model enabled. Synthetic note extraction and answers run on this computer. Each proposed mention must match the original text. Review the sources for errors.</p>':s.keySaved?'<p>Your saved Windows key automatically sends eligible synthetic text to OpenRouter. AI answers require a separate request.</p>':index.browserAI?'<p>OpenRouter is enabled in this tab until sign-out. Only use fictional records.</p>':local?'<p>No saved key. A one-time key can be used when asking a question.</p>':
+    <h3>AI and search</h3><p>${total} eligible text sources · ${x.complete} extracted · ${x.failed} failed · ${s.threadatlas||s.chart.atlas?.size?(s.chart.atlas?.size||0)+' ThreadAtlas records':s.stats.modelFacts+' verified quotes'}. Structured facts and source text remain searchable without model access.</p>
+    ${s.threadatlas?'<p>ThreadAtlas reads eligible notes together to extract relationships, narratives and abstracts. Search can find these generated records. Answers use the original source passages, which you can review before sending.</p>':''}
+    ${s.localModel?'<p>Local model enabled. Synthetic note extraction and answers run on this computer. Review claims against the original passages.</p>':s.keySaved?'<p>Your saved Windows key automatically sends eligible synthetic text to OpenRouter. AI answers require a separate request.</p>':index.browserAI?'<p>OpenRouter is enabled in this tab until sign-out. Only use fictional records.</p>':local?'<p>No saved key. A one-time key can be used when asking a question.</p>':
     `<form id="enable-ai"><p>Optional for synthetic data only. Enable OpenRouter for this tab to extract all eligible text and use the same key for answers. Model providers receive note text. No paid fallback.</p>
     <label>OpenRouter API key<input type="password" required autocomplete="off" id="tab-key"></label><button class="primary">Enable AI for this tab</button></form>`}
     <h3>Last check · ${e(s.checked)}</h3><p>${s.chart.sources.length} related records returned. Missing data cannot rule anything out.</p>
@@ -229,7 +227,7 @@
       const allergyFailure=/allerg/i.test(q)&&s.coverage.some(x=>x.type==='AllergyIntolerance'&&x.status!=='ok');
       if(allergyFailure&&state.notice)state.notice='The allergy search was incomplete. Available records cannot establish allergy status.';
       out.innerHTML=`<div class="intro"><span class="eyebrow">My chart only · ${e(s.chart.patient.title)}</span><h1>Search results</h1>
-      <p>${data.semantic?'Keyword + BGE semantic search':'Keyword search'} · ${data.hits.length} source record${data.hits.length===1?'':'s'}${data.reranked?' · Reranked on this device with MiniLM':data.hits.length>1?' · Original order (reranker unavailable)':''}</p>
+      <p>${data.semantic?'Keyword + BGE semantic search':'Keyword search'} · ${data.hits.length} source record${data.hits.length===1?'':'s'}${AskView.rankingLabel(data)}</p>
       ${data.pending?'<p>Semantic indexing is still in progress. Some matches may be missing.</p>':''}</div>
       ${AskView.summary(state)}
       ${state.notice||state.panel?'':Views.trendCard(Measurements.match(s.chart.trends,q))}

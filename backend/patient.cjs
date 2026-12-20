@@ -61,8 +61,9 @@ class PatientSessions{
   #sessions=new Map();
   #disposals=new Set();
   #closed=false;
-  constructor({credentials,python,workers=pool,tempRoot=os.tmpdir(),ttlMs=20*60*1000,now=Date.now,localModel=false}){
+  constructor({credentials,python,workers=pool,tempRoot=os.tmpdir(),ttlMs=20*60*1000,now=Date.now,localModel=false,threadatlas=false}){
     this.localModel=localModel;
+    this.threadatlas=threadatlas;
     this.credentials=credentials;
     this.python=python;
     this.workers=workers;
@@ -71,7 +72,8 @@ class PatientSessions{
     this.ttlMs=ttlMs;
     this.timer=setInterval(()=>this.expire(),Math.min(ttlMs,60000)).unref();
   }
-  config(){return this.localModel?{keySaved:false,localModel:true}:{keySaved:this.credentials.saved()};}
+  config(){return {...(this.localModel?{keySaved:false,localModel:true}:{keySaved:this.credentials.saved()}),
+    ...(this.threadatlas?{threadatlas:true}:{})};}
   expire(){
     const now=this.now();
     for(const [handle,snapshot] of this.#sessions){
@@ -107,7 +109,7 @@ class PatientSessions{
     const file=path.join(dir,'chart.sqlite');
     const snapshot={pid,digest,dir,last:this.now()};
     try{
-      const store=snapshot.store=new Store(file);
+      const store=snapshot.store=new Store(file,{threadatlas:this.threadatlas});
       const result=store.input(list);
       // Reject any discrepancies between ownership validation and indexing.
       check(result.patients.length===1&&result.patients[0]===pid&&!result.unassigned);
@@ -189,4 +191,4 @@ class PatientSessions{
     return result;
   }
 }
-module.exports={PatientSessions};
+module.exports={PatientSessions,verifyEvidence};

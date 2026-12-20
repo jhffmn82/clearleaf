@@ -1,0 +1,22 @@
+{
+  "cases": [],
+  "similarity": [
+    {
+      "pid": "Patient/d4fa2531c4dde3ca0",
+      "question": "Which other patients needed documentation from a clinician for an employer about time away from work or restrictions on returning?"
+    },
+    {
+      "pid": "Patient/1b7e5777fe8dfdd68",
+      "question": "Whose own recovery at home was complicated by having to arrange someone else to look after a child or dependent adult?"
+    },
+    {
+      "pid": "Patient/47173b22ebd30bf9e",
+      "question": "Who received contradictory information about the location, time or format of the same follow-up visit from two scheduling sources?"
+    },
+    {
+      "pid": "Patient/f8053a793c767d3fd",
+      "question": "Whose first fill of a new prescription was delayed because the dispensing pharmacy did not have the medicine in stock?"
+    }
+  ],
+  "populationQuestion": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+}

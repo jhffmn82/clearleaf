@@ -1,0 +1,1438 @@
+{
+  "month": "2026-01",
+  "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts.",
+  "rows": [
+    {
+      "pid": "Patient/08c02b471982081de",
+      "dischargeVisit": "Encounter/b7285c87eac0ba94b",
+      "returnVisit": "Encounter/1d1d788a0d4bd4ade",
+      "discharge": "2026-01-20T13:00:00Z",
+      "readmission": "2026-02-01T14:00:00Z",
+      "id": "8d5d2aabda6e928a19b0050bddd99eb25d79113537ad86d998f5a5baf96d6028",
+      "passages": [
+        {
+          "source": "DocumentReference/bd6e75dd287bdc004",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-01-23T13:00:00Z",
+          "text": "The contact log shows an unanswered call about whether the patient could get to clinic after discharge.",
+          "start": 0,
+          "end": 103
+        },
+        {
+          "source": "DocumentReference/c012e99520fa07ee6",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-25T13:00:00Z",
+          "text": "I asked my employer for a copy of last month's timetable so I could check my pay.",
+          "start": 0,
+          "end": 81
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Noemi Welsh"
+    },
+    {
+      "pid": "Patient/1391aa6a07beceb25",
+      "dischargeVisit": "Encounter/bfc2bcce75d8c8dab",
+      "returnVisit": "Encounter/89aa4bcb71e1b4cd6",
+      "discharge": "2026-01-26T15:30:00Z",
+      "readmission": "2026-02-09T16:30:00Z",
+      "id": "72263da196b721604e79a90a1444341f5941dd7b876d85ef36b006ac0ff2dbbe",
+      "passages": [
+        {
+          "source": "DocumentReference/8a0d11e700a016ae3",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-01-28T15:30:00Z",
+          "text": "The patient said the bus detour prevented arrival in time for the booked discharge visit.",
+          "start": 0,
+          "end": 89
+        },
+        {
+          "source": "DocumentReference/15aa3083563d8865b",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-28T18:30:00Z",
+          "text": "The partner denied any travel delay for the same visit and said the check-in line was the entire problem.",
+          "start": 0,
+          "end": 105
+        },
+        {
+          "source": "DocumentReference/caf26de8ce863a448",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-02-01T17:30:00Z",
+          "text": "The dispensing team had to obtain the prescribed dose from another branch before the patient could collect the discharge medicine.",
+          "start": 0,
+          "end": 130
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Omar Penrose"
+    },
+    {
+      "pid": "Patient/1b7e5777fe8dfdd68",
+      "dischargeVisit": "Encounter/23c925ba919ee0d34",
+      "returnVisit": "Encounter/89f6aa41cc2d392f9",
+      "discharge": "2026-01-24T15:30:00Z",
+      "readmission": "2026-02-07T16:30:00Z",
+      "id": "58c20ffd4fb57fdba54c0120ffd9beb3b82ec6cc30b86f195a04cac30c869b5e",
+      "passages": [
+        {
+          "source": "DocumentReference/e9aeafa2179ee804e",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-28T15:30:00Z",
+          "text": "The clinic recorded the patient's new telephone extension. I moved my post-discharge appointment back a week because the fare to the outpatient center was more than I had left.",
+          "start": 0,
+          "end": 176
+        },
+        {
+          "source": "DocumentReference/d3c2a29830bac45e2",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-30T17:30:00Z",
+          "text": "I needed to rest after coming home, so my sister took over care of my toddler for the week.",
+          "start": 0,
+          "end": 91
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "supported",
+        "sources": [
+          1
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "supported",
+      "name": "Isobel Tanner"
+    },
+    {
+      "pid": "Patient/2cf6f099913c2f31d",
+      "dischargeVisit": "Encounter/cb1dc0b26c00836f2",
+      "returnVisit": "Encounter/2e9d07e2382e71540",
+      "discharge": "2026-01-15T12:15:00Z",
+      "readmission": "2026-01-26T13:15:00Z",
+      "id": "78976db404d568af312f0febedd6fa83794de966c091c8144bc1ec7cbde86a8c",
+      "passages": [
+        {
+          "source": "DocumentReference/979a17798fc52a6d5",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-16T14:15:00Z",
+          "text": "The factory's occupational health office requested a written list of duties the patient could safely resume.",
+          "start": 0,
+          "end": 108
+        },
+        {
+          "source": "DocumentReference/b41ad14938eed5c57",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-19T12:15:00Z",
+          "text": "Money for a cab was never an issue for that appointment; I was waiting for the doctor to call back.",
+          "start": 0,
+          "end": 99
+        },
+        {
+          "source": "DocumentReference/3dde9217fac7bb0c9",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-19T17:15:00Z",
+          "text": "Scheduler recorded that the return office visit was canceled because the patient could not afford a cab.",
+          "start": 0,
+          "end": 104
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          3,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Marlow Greer"
+    },
+    {
+      "pid": "Patient/2d996788ea5863242",
+      "dischargeVisit": "Encounter/f3c62264d59150888",
+      "returnVisit": "Encounter/3fa175b3e64eefcc9",
+      "discharge": "2026-01-31T14:45:00Z",
+      "readmission": "2026-03-02T14:45:00Z",
+      "id": "0eedde89c372e042345b81ef5e992002b2b7d4ff21d5d94a2c4f313ae4db846b",
+      "passages": [
+        {
+          "source": "DocumentReference/c4d31f9b1a581ff30",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-02-01T16:45:00Z",
+          "text": "The new drops were unavailable at the pharmacy for two days because the wholesaler had shipped none.",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "source": "DocumentReference/ecdff4b46bdd21ddc",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-02-04T14:45:00Z",
+          "text": "The patient's companion denied any travel problem for the missed review and said they were already staying near the office.",
+          "start": 0,
+          "end": 123
+        },
+        {
+          "source": "DocumentReference/5d79f2770c0a25ea6",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-02-04T19:45:00Z",
+          "text": "The nurse recorded a missed post-discharge review due to the ferry cancellation.",
+          "start": 0,
+          "end": 80
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          3,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Kenji Roth"
+    },
+    {
+      "pid": "Patient/3bdf175f3a90ac58f",
+      "dischargeVisit": "Encounter/f63e3ad2fd476544f",
+      "returnVisit": "Encounter/3046903cd9fa916e6",
+      "discharge": "2026-01-28T16:15:00Z",
+      "readmission": "2026-02-20T17:15:00Z",
+      "id": "59954649c9b2f4503327f7c9e18970a540f92b46b8ee417d1edac2438d3ccace",
+      "passages": [
+        {
+          "source": "DocumentReference/f8e051ac2116c3e77",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-29T18:15:00Z",
+          "text": "Scheduler confirmed that the reminder call gave a Tuesday date for the checkup listed as Wednesday in the patient letter.",
+          "start": 0,
+          "end": 121
+        },
+        {
+          "source": "DocumentReference/d2c35262075d85f91",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-02-01T16:15:00Z",
+          "text": "The community driver canceled on short notice and the patient postponed the discharge review until another ride could be found. The patient wanted to know when the pathology letter would be mailed.",
+          "start": 0,
+          "end": 197
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "supported",
+        "sources": [
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "supported",
+      "name": "Dorian Beckett"
+    },
+    {
+      "pid": "Patient/3cbb62ef1b97be53c",
+      "dischargeVisit": "Encounter/51d6ef7ac4cc0558a",
+      "returnVisit": "Encounter/20fb1354430a331f3",
+      "discharge": "2026-01-04T09:00:00Z",
+      "readmission": "2026-01-12T10:00:00Z",
+      "id": "ecc06fb8d69dc7eebd857194a5bd350c6a6f7ea18281e9078e46de4e58dfca45",
+      "passages": [
+        {
+          "source": "DocumentReference/62610c075bd80d3bf",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-07T09:00:00Z",
+          "text": "I missed the wound check after discharge when the van went to my old address.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/60eb4dccada56bdd8",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-01-07T13:00:00Z",
+          "text": "Her daughter said the driver was at the correct door and denied that a ride problem caused the missed wound check.",
+          "start": 0,
+          "end": 114
+        },
+        {
+          "source": "DocumentReference/1f73a8824b70f5cd2",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-10T11:00:00Z",
+          "text": "The discharge nurse said the return visit was by telephone, whereas the scheduling email names an examination room.",
+          "start": 0,
+          "end": 115
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Irina Lyndon"
+    },
+    {
+      "pid": "Patient/47173b22ebd30bf9e",
+      "dischargeVisit": "Encounter/2e68df13474e575fe",
+      "returnVisit": "Encounter/df6af1e5738e6c7e4",
+      "discharge": "2026-01-06T10:45:00Z",
+      "readmission": "2026-01-23T11:45:00Z",
+      "id": "53f65cdc145de057857844579bc35d20f945f78df3330bfc985cd284f2710831",
+      "passages": [
+        {
+          "source": "DocumentReference/a6bcff1c52337cabf",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-07T12:45:00Z",
+          "text": "The printed discharge sheet directs me to the north office but my portal reminder says the south office for the very same visit.",
+          "start": 0,
+          "end": 128
+        },
+        {
+          "source": "DocumentReference/1d87f1646999b07ca",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-01-08T10:45:00Z",
+          "text": "A downed tree cut off the only road to the practice and the patient could not get to the hospital follow-up. A copy of the home monitoring sheet was sent through the portal.",
+          "start": 0,
+          "end": 173
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "supported",
+        "sources": [
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "supported",
+      "name": "Tariq Thorn"
+    },
+    {
+      "pid": "Patient/49135592dc4bb24e9",
+      "dischargeVisit": "Encounter/1d13d35fcd082452e",
+      "returnVisit": "Encounter/f31f2d85c59b34dcc",
+      "discharge": "2026-01-05T09:00:00Z",
+      "readmission": "2026-01-21T10:00:00Z",
+      "id": "7e4f98aa2991df829d96d72088c7a82a391cd7b39b35dd9e2fa485aed9819e8a",
+      "passages": [
+        {
+          "source": "DocumentReference/9f3e450f6d935308e",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-07T09:00:00Z",
+          "text": "The neighbor who brought me home from the hospital had to leave before we could get my bags.",
+          "start": 0,
+          "end": 92
+        },
+        {
+          "source": "DocumentReference/e3d689bdfa6cd8bc1",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-11T11:00:00Z",
+          "text": "We had to find a neighbor to watch the twins while I rested at home after leaving the ward.",
+          "start": 0,
+          "end": 91
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Carla Fenn"
+    },
+    {
+      "pid": "Patient/51bfa2ccd3368b6be",
+      "dischargeVisit": "Encounter/a116fc247801be88e",
+      "returnVisit": "Encounter/f0c918db4226894ff",
+      "discharge": "2026-01-10T11:30:00Z",
+      "readmission": "2026-01-20T12:30:00Z",
+      "id": "561f78f756fd4c6bf0de1022ba79d0a9d430b12293ce5498028b71ac74dab2fb",
+      "passages": [
+        {
+          "source": "DocumentReference/a08af3e9ed0a8efa7",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-12T11:30:00Z",
+          "text": "The aftercare packet was scanned into the office file. I reached the office after the provider had left because the transfer bus passed me by, so the hospital check was rebooked.",
+          "start": 0,
+          "end": 178
+        },
+        {
+          "source": "DocumentReference/a97602bc8f48b06d8",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-01-16T13:30:00Z",
+          "text": "The patient asked the surgeon to complete a work release listing how much weight could be lifted on the job.",
+          "start": 0,
+          "end": 108
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-super-vl:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Nell Maybury"
+    },
+    {
+      "pid": "Patient/5238819bd8b4c859c",
+      "dischargeVisit": "Encounter/6e692d5abe37eb5a4",
+      "returnVisit": "Encounter/fd361c8064900c5e0",
+      "discharge": "2026-01-18T13:00:00Z",
+      "readmission": "2026-01-30T14:00:00Z",
+      "id": "ec03e6b33230ce29a04039fdb48210520a1f18f83c5e8d4a8c0c103cd0ad9eef",
+      "passages": [
+        {
+          "source": "DocumentReference/dbfc9bad43e3b71e3",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-20T13:00:00Z",
+          "text": "When asked whether the bus situation had affected the outpatient appointment, the patient replied that it had not.",
+          "start": 0,
+          "end": 114
+        },
+        {
+          "source": "DocumentReference/5231ccc5d254bf386",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-24T15:00:00Z",
+          "text": "The follow-up card shows a morning appointment and the automated call gives an afternoon slot for the same provider and day.",
+          "start": 0,
+          "end": 124
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Zadie Rowe"
+    },
+    {
+      "pid": "Patient/5e1b9f1f40443a02f",
+      "dischargeVisit": "Encounter/89397497242e84eaf",
+      "returnVisit": "Encounter/270cd298a0fcda82d",
+      "discharge": "2026-01-13T11:30:00Z",
+      "readmission": "2026-01-31T12:30:00Z",
+      "id": "1d357218f6c96f4553cb440a22c1d27493e5bc92e1206af781bb656dbbd8b554",
+      "passages": [],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "version": "interval-3",
+        "issue": "No notes in this interval"
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Isla Ridley"
+    },
+    {
+      "pid": "Patient/622cf39cfccb60377",
+      "dischargeVisit": "Encounter/02e38980c83c1ee00",
+      "returnVisit": "Encounter/6109f87fcfe3f7031",
+      "discharge": "2026-01-29T16:15:00Z",
+      "readmission": "2026-02-13T17:15:00Z",
+      "id": "b61f9a010073943915d53629964f57e52ec547a5ac9cd414ea9e30fa056793ae",
+      "passages": [
+        {
+          "source": "DocumentReference/1625c8f86f10aa972",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-30T18:15:00Z",
+          "text": "Can someone here send my manager a note saying why I was off the rota after I left the hospital?",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "source": "DocumentReference/2c640e424d00e7542",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-02-01T16:15:00Z",
+          "text": "The clinic changed the visit to a phone call because the provider was away, and the patient denied any transportation difficulty with the original booking.",
+          "start": 0,
+          "end": 155
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-super-vl:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Benoit Carlisle"
+    },
+    {
+      "pid": "Patient/6597272e4a1ca80e9",
+      "dischargeVisit": "Encounter/3568065383e78ba87",
+      "returnVisit": "Encounter/a232388a00715830b",
+      "discharge": "2026-01-17T13:00:00Z",
+      "readmission": "2026-02-06T14:00:00Z",
+      "id": "ee439b36115ee484c367f2c1c25158fe175c3c8c018ea65f5cd8f213f134c391",
+      "passages": [
+        {
+          "source": "DocumentReference/4400a34bae9a00548",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-20T13:00:00Z",
+          "text": "The family asked for the next summary in large print. The bus route from my neighborhood was suspended, and I had to give up my follow-up slot even though I felt ready to go.",
+          "start": 0,
+          "end": 174
+        },
+        {
+          "source": "DocumentReference/0db8ea5e01e650abb",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-23T15:00:00Z",
+          "text": "The pharmacist said the liquid prescribed at discharge was on back order and could not be picked up yet.",
+          "start": 0,
+          "end": 104
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "supported",
+        "sources": [
+          1
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "supported",
+      "name": "Odessa Cray"
+    },
+    {
+      "pid": "Patient/68aca3530cbd2bcdc",
+      "dischargeVisit": "Encounter/47f358e37b68d9c30",
+      "returnVisit": "Encounter/960477d18497bd4ad",
+      "discharge": "2026-01-03T09:00:00Z",
+      "readmission": "2026-01-19T10:00:00Z",
+      "id": "7aa481b6ce1c8377b0a88850aebb360925909b2b554ba33672528f970db006ab",
+      "passages": [
+        {
+          "source": "DocumentReference/a6f336769d30867aa",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-01-07T09:00:00Z",
+          "text": "A spare copy of the daily checklist was left at the desk. I had no trouble getting to the follow-up visit after discharge, even with the bridge closed.",
+          "start": 0,
+          "end": 151
+        },
+        {
+          "source": "DocumentReference/208a100fa431e97ec",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-09T11:00:00Z",
+          "text": "The patient asked a cousin to take the children overnight because she could not manage bedtime during recovery.",
+          "start": 0,
+          "end": 111
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Farah Wren"
+    },
+    {
+      "pid": "Patient/7b3f09b616cf7b31a",
+      "dischargeVisit": "Encounter/42f1df0fb74e86694",
+      "returnVisit": "Encounter/b9548e06348368b20",
+      "discharge": "2026-01-11T11:30:00Z",
+      "readmission": "2026-01-29T12:30:00Z",
+      "id": "26ecc7346883a52614cd792f6350b06bda74b8e5aaa95c094c132259bc21d96a",
+      "passages": [
+        {
+          "source": "DocumentReference/bfb1413aff8cb22e7",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-11T11:30:00Z",
+          "text": "I had to cancel my follow-up because I was unwell, not because of a ride issue; the trip was covered.",
+          "start": 0,
+          "end": 101
+        },
+        {
+          "source": "DocumentReference/3f7b7a5ac0ff0e452",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-17T13:30:00Z",
+          "text": "I could not start the newly ordered cream that evening because the drugstore only had an empty shelf where it usually sits.",
+          "start": 0,
+          "end": 123
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Valeria Pike"
+    },
+    {
+      "pid": "Patient/7cc85172405690bc1",
+      "dischargeVisit": "Encounter/cd9d7e9482b993fcb",
+      "returnVisit": "Encounter/a966e0b1cb8a75ee8",
+      "discharge": "2026-01-08T10:45:00Z",
+      "readmission": "2026-01-25T11:45:00Z",
+      "id": "472d59af5c7bbb00f645f7a9fc563150110d33d50d740c52c86d8cfae6a6fc93",
+      "passages": [
+        {
+          "source": "DocumentReference/80bf39bd9f3aba696",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-01-09T12:45:00Z",
+          "text": "My babysitter doubled her hours while I was getting back on my feet after the admission.",
+          "start": 0,
+          "end": 88
+        },
+        {
+          "source": "DocumentReference/c3d12ec4eb4294552",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-11T10:45:00Z",
+          "text": "The case manager's entry for that first review says transportation played no role in moving it.",
+          "start": 0,
+          "end": 95
+        },
+        {
+          "source": "DocumentReference/23aa0433c73711ce5",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-11T14:45:00Z",
+          "text": "My ride fell through, which is why I asked to move the first clinic review after discharge.",
+          "start": 0,
+          "end": 91
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          3,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Joan Vale"
+    },
+    {
+      "pid": "Patient/800b429725e21cb81",
+      "dischargeVisit": "Encounter/ae1a3b066ff5a628e",
+      "returnVisit": "Encounter/4654839a8b23643a6",
+      "discharge": "2026-01-21T14:45:00Z",
+      "readmission": "2026-02-03T15:45:00Z",
+      "id": "53ceb07b5df354a688f4a12ba66277ea253846add2bfe595dbd8437348889a5a",
+      "passages": [
+        {
+          "source": "DocumentReference/69c97235d80c58c8e",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-22T16:45:00Z",
+          "text": "He arranged daytime help for his wife who needs supervision while he regains strength at home.",
+          "start": 0,
+          "end": 94
+        },
+        {
+          "source": "DocumentReference/632e8c6621235af82",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-24T14:45:00Z",
+          "text": "The car service refused the portable oxygen cylinder and we could not bring my mother to her scheduled visit after the hospital stay. She asked the clinic to call after lunch if possible.",
+          "start": 0,
+          "end": 187
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "supported",
+        "sources": [
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-super-vl:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "supported",
+      "name": "Hector Woodruff"
+    },
+    {
+      "pid": "Patient/83ce6b9f99d814449",
+      "dischargeVisit": "Encounter/69d9999b44fea9aa7",
+      "returnVisit": "Encounter/d684c0f40287cdcd2",
+      "discharge": "2026-01-24T14:45:00Z",
+      "readmission": "2026-02-14T15:45:00Z",
+      "id": "8e45fd68782fd5817f3a853283648b30a99e313c7b550ef5fd081542bad41b30",
+      "passages": [],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "version": "interval-3",
+        "issue": "No notes in this interval"
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Willa Kestrel"
+    },
+    {
+      "pid": "Patient/8f8609f8edb8b6ff7",
+      "dischargeVisit": "Encounter/4aea110a8e5c858e9",
+      "returnVisit": "Encounter/9604daa827fbaaf09",
+      "discharge": "2026-01-30T16:15:00Z",
+      "readmission": "2026-02-22T17:15:00Z",
+      "id": "99ad7a7fa6a952f0e766a88fd27dc2ed1b8e759369e2892b6230530a8cf79087",
+      "passages": [
+        {
+          "source": "DocumentReference/07efbf682f1be33b0",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-31T18:15:00Z",
+          "text": "My calendar invitation lists the main hospital for the review while the front desk directed me to the satellite practice.",
+          "start": 0,
+          "end": 121
+        },
+        {
+          "source": "DocumentReference/d165bb59443ae5916",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-02-19T17:15:00Z",
+          "text": "The patient says there was no transportation barrier at the postponed visit and recalls choosing to wait for a familiar clinician.",
+          "start": 0,
+          "end": 130
+        },
+        {
+          "source": "DocumentReference/e6cb151498506c5d5",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-02-22T17:15:00Z",
+          "text": "The son reports that no accessible taxi was available for his parent's discharge appointment, forcing a postponement.",
+          "start": 0,
+          "end": 117
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          3,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Reid Birch"
+    },
+    {
+      "pid": "Patient/946768ddea07bc7cd",
+      "dischargeVisit": "Encounter/da630daa7d677fb2a",
+      "returnVisit": "Encounter/1663f1d4cd503f211",
+      "discharge": "2026-01-19T13:00:00Z",
+      "readmission": "2026-02-08T14:00:00Z",
+      "id": "86cb2cea4d6ace5e6f633094cca68d2822368f19204199ad8abb765dabd9c64a",
+      "passages": [
+        {
+          "source": "DocumentReference/62d7680e0abd96769",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-23T13:00:00Z",
+          "text": "A voicemail from the patient attributes the missed hospital follow-up to a broken-down car.",
+          "start": 0,
+          "end": 91
+        },
+        {
+          "source": "DocumentReference/c01de7b6153f94140",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-23T18:00:00Z",
+          "text": "I called about that same appointment but never said the car kept me away; transportation was fine.",
+          "start": 0,
+          "end": 98
+        },
+        {
+          "source": "DocumentReference/fd15f1a07a3308e68",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-25T15:00:00Z",
+          "text": "After discharge the patient called about short-term care for a parent with memory problems who usually lives under the patient's supervision.",
+          "start": 0,
+          "end": 141
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-super-vl:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Freya Whittaker"
+    },
+    {
+      "pid": "Patient/ab7a3c000b229588a",
+      "dischargeVisit": "Encounter/7268fb70a3172ed3c",
+      "returnVisit": "Encounter/e05c5e93ab31ee150",
+      "discharge": "2026-01-02T16:15:00Z",
+      "readmission": "2026-01-17T17:15:00Z",
+      "id": "fdb631e1b59bf1655a268eee7edfcced375b050c59a4036f8331f30ad375cac6",
+      "passages": [
+        {
+          "source": "DocumentReference/ace8b4010d86f1107",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-06T16:15:00Z",
+          "text": "My car has been in the shop and I got groceries delivered, but we did not discuss my follow-up appointment.",
+          "start": 0,
+          "end": 107
+        },
+        {
+          "source": "DocumentReference/3c4671cbea9e87573",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-07T16:15:00Z",
+          "text": "The prescription was ready when I got there, but I needed a different card to pay for it.",
+          "start": 0,
+          "end": 89
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Gavin Alder"
+    },
+    {
+      "pid": "Patient/ad912f8d8c8ee07e9",
+      "dischargeVisit": "Encounter/135820a80182ba0cf",
+      "returnVisit": "Encounter/b048d8b58f09c8206",
+      "discharge": "2026-01-22T14:45:00Z",
+      "readmission": "2026-02-12T15:45:00Z",
+      "id": "ed59b85c029cf8567c728a24e3953f16ba0fd81abbccc44cbc12e0f936a6db69",
+      "passages": [
+        {
+          "source": "DocumentReference/52274ce10182f965d",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-23T16:45:00Z",
+          "text": "The patient's adult son normally depends on her for meals and bathing, and a respite worker is covering those duties while she recuperates.",
+          "start": 0,
+          "end": 139
+        },
+        {
+          "source": "DocumentReference/59409a0c06b752375",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-24T14:45:00Z",
+          "text": "Despite the concern raised in discharge planning, the patient confirmed there was no difficulty getting to the follow-up office.",
+          "start": 0,
+          "end": 128
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-super-vl:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Zeke Baird"
+    },
+    {
+      "pid": "Patient/bacc499ed543ad3fe",
+      "dischargeVisit": "Encounter/e33e978537138143c",
+      "returnVisit": "Encounter/0ffc777bc95961003",
+      "discharge": "2026-01-16T12:15:00Z",
+      "readmission": "2026-02-04T13:15:00Z",
+      "id": "c56d27eca9f097b9cc69990270cd336b7a5c780392298fbc92286a0c0e95950b",
+      "passages": [
+        {
+          "source": "DocumentReference/456178fdbfb0e406e",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-17T14:15:00Z",
+          "text": "A clinic message lists Friday as the date of the blood pressure recheck that my discharge instructions list for Thursday.",
+          "start": 0,
+          "end": 121
+        },
+        {
+          "source": "DocumentReference/fe9f7f275b7a8e99c",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-19T12:15:00Z",
+          "text": "The home visit was canceled when the nurse called in sick; no other details were entered.",
+          "start": 0,
+          "end": 89
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Otis Calder"
+    },
+    {
+      "pid": "Patient/cefbdc5bc10a55d96",
+      "dischargeVisit": "Encounter/1a3b17759cb54f937",
+      "returnVisit": "Encounter/b13aa5f6951055ffc",
+      "discharge": "2026-01-12T11:30:00Z",
+      "readmission": "2026-01-22T12:30:00Z",
+      "id": "446566075f648339a41cade5c2d5c195ee85dc885ae84643d7ef9aaabf381a27",
+      "passages": [
+        {
+          "source": "DocumentReference/272ac2199fb0b2fc1",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-15T11:30:00Z",
+          "text": "Front desk noted the patient declined the first available follow-up because there was no way to reach the clinic that day.",
+          "start": 0,
+          "end": 122
+        },
+        {
+          "source": "DocumentReference/02e06ae31016a250d",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-15T15:30:00Z",
+          "text": "I could get there just fine and transportation had nothing to do with turning down that first time slot.",
+          "start": 0,
+          "end": 104
+        },
+        {
+          "source": "DocumentReference/daee6fc95359a7e6a",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-18T13:30:00Z",
+          "text": "A form from the employer is waiting at reception for the clinician to certify the period of medical leave.",
+          "start": 0,
+          "end": 106
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-super-vl:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Marin Everly"
+    },
+    {
+      "pid": "Patient/d211eae973befc54a",
+      "dischargeVisit": "Encounter/0e010ae8f9e623f38",
+      "returnVisit": "Encounter/5de6ab0589be05b15",
+      "discharge": "2026-01-09T10:45:00Z",
+      "readmission": "2026-01-18T11:45:00Z",
+      "id": "6cf65a7b8dca101647d183394e62f5f463e1c4bec8cd4caf1aefda0dc71b483e",
+      "passages": [
+        {
+          "source": "DocumentReference/baa6051b7b44fcf5e",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-10T12:45:00Z",
+          "text": "My pharmacist expects the first box of the newly prescribed patches tomorrow because there are none left in store today.",
+          "start": 0,
+          "end": 120
+        },
+        {
+          "source": "DocumentReference/6825700ac97f123c7",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-11T10:45:00Z",
+          "text": "The patient described a brother missing his own clinic follow-up because his train was delayed.",
+          "start": 0,
+          "end": 95
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-super-vl:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Priya Fairbanks"
+    },
+    {
+      "pid": "Patient/d2121b58dc757f71a",
+      "dischargeVisit": "Encounter/38ac690a524fff9a8",
+      "returnVisit": "Encounter/222a56c1aaa6282e4",
+      "discharge": "2026-01-14T12:15:00Z",
+      "readmission": "2026-02-02T13:15:00Z",
+      "id": "784ae5a839350916b46475177183bc7c4414bd37a5e5288e73b309cd5cacdd42",
+      "passages": [
+        {
+          "source": "DocumentReference/d44f1f22a5b814567",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-15T14:15:00Z",
+          "text": "Both local pharmacies had run out of the inhaler on the new prescription, and the patient is waiting for restocking.",
+          "start": 0,
+          "end": 116
+        },
+        {
+          "source": "DocumentReference/7b368fe3ef8b02b44",
+          "version": 0,
+          "title": "Clinic message",
+          "date": "2026-01-16T12:15:00Z",
+          "text": "He missed the post-hospital visit while caring for a sick pet, but he specifically denied any problem finding a ride. The coordinator asked the patient to keep the follow-up card.",
+          "start": 0,
+          "end": 179
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Perry Hollis"
+    },
+    {
+      "pid": "Patient/d4fa2531c4dde3ca0",
+      "dischargeVisit": "Encounter/b1fc7c810a0f4b4be",
+      "returnVisit": "Encounter/c6852b16ad6175afb",
+      "discharge": "2026-01-01T09:00:00Z",
+      "readmission": "2026-01-31T09:00:00Z",
+      "id": "edce92e258909b6538cfa73376c9878fa0a5868ea585c1fd605434f74e66b898",
+      "passages": [
+        {
+          "source": "DocumentReference/a952fbc6776fbfb27",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-03T09:00:00Z",
+          "text": "The patient asked us to confirm which clinic had the discharge paperwork. My brother's van would not start, so I missed the first clinic check after I got home.",
+          "start": 0,
+          "end": 160
+        },
+        {
+          "source": "DocumentReference/9aa27ef1b04a4607c",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-07T11:00:00Z",
+          "text": "My supervisor needs a signed return date from the clinic before I can work another warehouse shift.",
+          "start": 0,
+          "end": 99
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "supported",
+        "sources": [
+          1
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "supported",
+      "name": "Indigo Langford"
+    },
+    {
+      "pid": "Patient/d6a95a567a2d6808c",
+      "dischargeVisit": "Encounter/697784c91aad5c676",
+      "returnVisit": "Encounter/0543fe20d95597a58",
+      "discharge": "2026-01-25T15:30:00Z",
+      "readmission": "2026-02-16T16:30:00Z",
+      "id": "5e7431d638f4de3a974c40b05b72c4d256f52e52791d888e06e12566c4c25b50",
+      "passages": [
+        {
+          "source": "DocumentReference/5ad329a5479f12377",
+          "version": 0,
+          "title": "Care team message",
+          "date": "2026-01-28T15:30:00Z",
+          "text": "The referral number was confirmed by phone. My daughter brought me to the checkup and travel was not a barrier at all.",
+          "start": 0,
+          "end": 118
+        },
+        {
+          "source": "DocumentReference/eaf15ee177220ceae",
+          "version": 0,
+          "title": "Office correspondence",
+          "date": "2026-01-31T17:30:00Z",
+          "text": "Human resources will not approve the patient's sick days until the office supplies a letter confirming the hospital stay.",
+          "start": 0,
+          "end": 121
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Linnea Voss"
+    },
+    {
+      "pid": "Patient/dc9b647a0819bc931",
+      "dischargeVisit": "Encounter/8cc4b8160617e738d",
+      "returnVisit": "Encounter/971e1ebd4f05cecad",
+      "discharge": "2026-01-27T15:30:00Z",
+      "readmission": "2026-02-18T16:30:00Z",
+      "id": "b0c535781141b6fc4c02417ccb486be11a68ea19eb6227a19ea72a068d0df5ac",
+      "passages": [
+        {
+          "source": "DocumentReference/362ed58b831a9bcbe",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-31T15:30:00Z",
+          "text": "I may need a lift for my next appointment if the snow gets worse.",
+          "start": 0,
+          "end": 65
+        },
+        {
+          "source": "DocumentReference/da4460d7ca9bf4f8e",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-02-02T17:30:00Z",
+          "text": "The school where I teach asked me for a doctor's statement to clear me for classroom duty.",
+          "start": 0,
+          "end": 90
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-super-vl:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Norah Grier"
+    },
+    {
+      "pid": "Patient/e3af6a5c071d1e08f",
+      "dischargeVisit": "Encounter/9a5957a435b23eb47",
+      "returnVisit": "Encounter/9d5ce58323cdc8cd0",
+      "discharge": "2026-01-07T10:45:00Z",
+      "readmission": "2026-01-16T11:45:00Z",
+      "id": "f97e1e015574a8c1da942288d54535d2abd11d412a4bca91a2cc2485b9a2f1d3",
+      "passages": [
+        {
+          "source": "DocumentReference/470871a251c3c1406",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-01-08T12:45:00Z",
+          "text": "I was told this was a video appointment but the text reminder tells me to arrive in person.",
+          "start": 0,
+          "end": 91
+        },
+        {
+          "source": "DocumentReference/f44235eb4f4c592d5",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-11T10:45:00Z",
+          "text": "The roadwork made our drive longer, but it did not interfere with my father's follow-up and he checked in on time. He prefers letters in plain language.",
+          "start": 0,
+          "end": 152
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Edgar Fenwick"
+    },
+    {
+      "pid": "Patient/f8053a793c767d3fd",
+      "dischargeVisit": "Encounter/8fc0d4c143ca085b0",
+      "returnVisit": "Encounter/5ed9aa80871352e20",
+      "discharge": "2026-01-13T12:15:00Z",
+      "readmission": "2026-01-24T13:15:00Z",
+      "id": "af52926c450b4d3f4536d75f732a2149c55fd23cdceb5b0e093fd115e8ce60ab",
+      "passages": [
+        {
+          "source": "DocumentReference/17984c7bccca322fa",
+          "version": 0,
+          "title": "Post-hospital contact",
+          "date": "2026-01-14T14:15:00Z",
+          "text": "The pharmacy had no supply of the new tablets, so my first fill had to wait until their shipment came in.",
+          "start": 0,
+          "end": 105
+        },
+        {
+          "source": "DocumentReference/959fc36751d1c6a39",
+          "version": 0,
+          "title": "Transition call",
+          "date": "2026-01-16T12:15:00Z",
+          "text": "The wheelchair van arrived an hour late and the office had already closed check-in for the hospital follow-up. Please leave any updates as a voicemail rather than a text.",
+          "start": 0,
+          "end": 170
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          2
+        ],
+        "model": "openrouter/free",
+        "version": "interval-3",
+        "providers": [
+          "nvidia/nemotron-3.5-lightning:free"
+        ]
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Lev Bracken"
+    }
+  ],
+  "counts": {
+    "pending": 0,
+    "supported": 6,
+    "negative": 10,
+    "conflict": 10,
+    "unknown": 6
+  },
+  "confirmed": {
+    "supported": 0,
+    "negative": 0,
+    "conflict": 0,
+    "unknown": 0
+  },
+  "drafts": {
+    "supported": 6,
+    "negative": 10,
+    "conflict": 10,
+    "unknown": 6
+  },
+  "reviewed": 0,
+  "problems": 2,
+  "noNotes": 2,
+  "excluded": 0,
+  "failures": 0,
+  "promptVersion": "interval-3",
+  "total": 32
+}

@@ -44,7 +44,209 @@
   function searchText(question){
     return infarction.test(question)?question.replace(infarction,'myocardial infarction heart attack'):question;
   }
-  function chartEvidence(state,g,question,register){
+
+  // A ranked source identifies a document, not necessarily the best passage
+  // in it. Revisit the indexed spans on the same version of that document.
+  // Keep source identities separate even for repeated or conflicting notes.
+  const broad=new Set(tokens('notes reports tests testing visit visits results log after before between follow up checkup care each next year days time once twice one two change changed tell remember want need get got give say see someone things actually following mention mentioned information documents summary review patient clinical symptoms treatment'));
+  const words=text=>tokens(text.replace(/\bx[\s-]?ray/gi,'xray')).filter(w=>w.length>1&&!filler.has(w)&&!broad.has(w)&&!(/^\d+$/.test(w)));
+  // A longitudinal question may use different words for an intervention, its
+  // delivery and its outcome. Require shared concepts or a distinctive anchor
+  // in a ranked passage. Temporal proximity alone is insufficient.
+  const course=/\b(?:before|after(?:ward)?s?|later|next|then|since|still|originally|history|follow[- ]?up|changed?|improv\w*|recover\w*|stop\w*|quit|ended?|kept|continu\w*)\b/i;
+  const themes=[
+    /\b(?:medicin\w*|medication\w*|drug\w*|dose\w*|tablet\w*|pill\w*|capsule\w*|prescri\w*|pharmac\w*|dispens\w*|refill\w*|pick[- ]?up|spray\w*|mg)\b/i,
+    /\b(?:therap\w*|rehab\w*|sessions?|exercis\w*|stretch\w*|strengthen\w*|mobility|functional|range of motion)\b/i,
+    /\b(?:device\w*|equipment|machine\w*|fitting\w*|appliance\w*|mask\w*)\b/i,
+    /\b(?:appointment\w*|schedul\w*|cancel\w*|visits?|attend\w*)\b/i
+  ];
+  function relatedNotes(question,ranked,selected,add){
+    if(!course.test(question)||!/\b(?:and|why|how|whether|compare|history|since)\b/i.test(question))return;
+    const narrative=n=>['DocumentReference','Composition','ClinicalImpression'].includes(n.type)&&n.chunks?.length;
+    const anchors=[...selected.keys()].filter(narrative);
+    const anchorText=anchors.slice(0,4).map(n=>n.body.slice(0,1600)).join(' ');
+    const common=/^(?:patient|report\w*|clinic\w*|visit\w*|record\w*|recent\w*|month\w*|week\w*|return\w*|review\w*|continue\w*|because|before|after|state\w*|other|without|still|start\w*|about|their|during|noted|remain\w*|difficulty|routine\w*|available|normal|different|problem\w*)$/;
+    const clues=new Set(words(anchorText).filter(t=>t.length>=6&&!common.test(t)));
+    const related=themes.filter(t=>t.test(question)||t.test(anchorText));
+    let left=3;
+    for(const [n] of [...ranked].slice(0,10)){
+      if(!narrative(n)||selected.has(n))continue;
+      // A family member's experience cannot be the only connection to
+      // the patient's treatment. Keep the full original quote if selected.
+      const family=/\b(?:mother|father|parent|sister|brother|sibling|daughter|son|family|relative)s?\b/i;
+      const text=n.body.slice(0,1600).split(/[.!?\n]/).filter(s=>family.test(question)||!family.test(s)).join(' ');
+      if(!words(text).some(w=>clues.has(w))&&!related.some(t=>t.test(text)))continue;
+      add(n,'Related language in a ranked note');
+      if(!--left)break;
+    }
+  }
+  function procedureContext(g,key,current){
+    const procedure=g.nodes.get(key);
+    if(!current(procedure)||procedure.type!=='Procedure'||procedure.r.status!=='completed')throw Error('context');
+    const visits=new Set(procedure.visits.filter(current));
+    for(const visit of g.visits){
+      const refs=visit.r.reasonReference;
+      if(current(visit)&&Array.isArray(refs)&&refs.some(ref=>ChartGraph.ref(ref,'Procedure')===key))visits.add(visit);
+    }
+    const episode=new Set([procedure]);
+    for(const visit of visits)for(const source of visit.linked){
+      if(current(source)&&source.chunks?.length)episode.add(source);
+    }
+    return episode;
+  }
+  function sourceEvidence(state,g,question,register,current,inPeriod,factTarget,options){
+    const terms=new Set(words(question));
+    if(!terms.size&&!options.episode)return false;
+    const topic=allergy.test(question)?allergy:null;
+    const matches=text=>words(text).some(t=>terms.has(t))||!!topic?.test(text);
+    const allowed=n=>current(n)&&inPeriod(n)&&n.type!=='Patient';
+    const ranked=new Map(),selected=new Map(),derived=new Map();
+    function support(h,record,targets,extra){
+      for(const t of targets){
+        const source=g.nodes.get(t.source);
+        if(!allowed(source)||options.episode&&!options.episode.has(source))continue;
+        if(!derived.has(source))derived.set(source,new Map());
+        const entries=derived.get(source);
+        if(!entries.has(t.index)){
+          entries.set(t.index,{target:t,origin:Views.atlasLabel(record),priority:record.kind==='fact'?-2:-1,extra});
+          // Keep the search explanation separate from answer-model input.
+          (state.atlasRoutes??=new Map()).set(t.index,{text:record.text,bundle:h.bundle});
+        }
+        if(!ranked.has(source))ranked.set(source,h);
+      }
+    }
+    for(const {h,indices} of state.list){
+      const n=g.nodes.get(h.bundle);
+      // The extracted entity or a relationship can be the only occurrence
+      // of the query term. Check the date and ownership of each cited source
+      // individually, including evidence outside the anchor document.
+      const record=g.atlas?.get(h.rid);
+      if(record&&matches(record.text)){
+        support(h,record,indices.map(i=>state.targets[i]),false);
+      }
+      if(!allowed(n)||!indices.some(i=>{
+        const t=state.targets[i],owner=g.nodes.get(t.source);
+        return current(owner)&&t.version===owner.row.current;
+      }))continue;
+      ranked.set(n,h);
+      // The top item in a source bundle may be its original text. Its
+      // extracted facts remain reachable through the source → claim edges.
+      // Only follow an explicit link with matching terms. An unrelated
+      // sentence elsewhere on the same date is insufficient.
+      if(options.expand!==false&&n.derived&&!derived.has(n)){
+        const related=n.derived.filter(r=>matches(r.text));
+        const best=['fact','cell','abstract'].find(k=>related.some(r=>r.kind===k));
+        for(const r of related.filter(r=>r.kind===best)){
+          const targets=r.items.filter(x=>x.text.length<=4096).map(factTarget);
+          support(h,r,targets,true);
+        }
+      }
+    }
+    // Match the title and the source text independently. The title can
+    // identify a test, but a title on its own is never a report finding.
+    const relevant=n=>matches([n.title,n.reason].filter(Boolean).join(' '))||
+      (n.chunks||[]).some(c=>matches(n.body.slice(c.start,c.end)))||
+      n.facts.some(f=>!f.ai&&(matches(f.text)||topic&&f.category==='allergies'));
+    if(options.episode){
+      for(const n of options.episode){
+        if(!allowed(n)||(!ranked.has(n)&&options.expand===false))continue;
+        selected.set(n,n.key===options.anchor?'Selected procedure':'Visit linked to procedure');
+      }
+      if(!selected.size){state.evidence=[];state.notice='No matching records for this procedure.';return true;}
+    }else{
+      for(const n of ranked.keys())if(derived.has(n)||relevant(n))selected.set(n,'Source match');
+      if(!options.pilot&&options.expand!==false&&!topic){
+        relatedNotes(question,ranked,selected,(n,route)=>selected.set(n,route));
+      }
+      if(!selected.size)return false;
+    }
+
+    if(!options.episode&&options.expand!==false){
+      // Expand only explicit clinical relationships. A shared date, an
+      // adjacent visit or an abstract does not establish a common diagnosis.
+      const byId=new Map(g.records.map(r=>[r.id,r.source]));
+      const conditions=new Set(),visits=new Set();
+      const add=(n,route)=>{if(allowed(n)&&!selected.has(n))selected.set(n,route);};
+      for(const n of selected.keys()){
+        if(selected.get(n)==='Related language in a ranked note')continue;
+        if(n.type==='Condition')conditions.add(n);
+        if(n.type==='Encounter')visits.add(n);
+        for(const v of n.visits)if(allowed(v))visits.add(v);
+        for(const id of n.record?.edges.conditions||[]){
+          const condition=byId.get(id);
+          if(current(condition))conditions.add(condition);
+        }
+      }
+      // Follow an explicit note → visit → single diagnosis path. Multiple
+      // diagnoses at the same visit cannot identify the topic of the note.
+      if(!options.pilot)for(const visit of visits){
+        const links=[...new Set(visit.record?.edges.conditions||[])];
+        const condition=links.length===1&&byId.get(links[0]);
+        if(current(condition))conditions.add(condition);
+      }
+      for(const condition of conditions){
+        for(const id of condition.record?.edges.related||[]){
+          const related=byId.get(id);
+          if(!allowed(related))continue;
+          if(related.type==='CarePlan')add(related,'Plan linked to diagnosis');
+          if(related.type==='Encounter'&&related.record.edges.conditions.length===1)visits.add(related);
+        }
+      }
+      for(const visit of visits){
+        for(const n of visit.linked){
+          if(!allowed(n)||!n.chunks?.length)continue;
+          if(relevant(n))add(n,'Matching passage at linked visit');
+          else if(visit.record.edges.conditions?.length===1&&
+            conditions.has(byId.get(visit.record.edges.conditions[0]))&&
+            ['DocumentReference','Composition','ClinicalImpression'].includes(n.type)){
+            add(n,'Note at visit linked to diagnosis');
+          }
+        }
+      }
+    }
+    const rows=[];
+    for(const [n,origin] of selected){
+      // Keep the original offsets and citation IDs. A summary is a retrieval
+      // path, never independent corroboration of the claims in its source.
+      if(derived.has(n)){
+        rows.push(...derived.get(n).values());
+        continue;
+      }
+      const chunks=n.chunks||[],hit=ranked.get(n);
+      const passages=chunks.map(c=>({start:c.start,end:c.end,text:n.body.slice(c.start,c.end)}));
+      const matched=passages.filter(p=>matches(p.text));
+      const first=passages.find(p=>hit?.evidence.some(x=>x.source===n.key&&x.start>=p.start&&x.start<p.end));
+      // Include the adjacent continuation of a short multi-part report. The
+      // section with the plan or result can use different words from the history.
+      const spans=[...new Set([...matched,first,...(passages.length<=3?passages:[])].filter(Boolean))];
+      if(passages.length&&!spans.length)spans.push(passages[0]);
+      for(const p of spans.slice(0,3)){
+        const fields=n.spans.filter(x=>x.start<p.end&&x.end>p.start);
+        const target=register({...p,source:n.key,id:n.key,version:n.row.current,date:n.date,kind:n.kind,
+          paths:fields.map(x=>x.path)},state.scope,g.patient.title);
+        const extra=!hit?.evidence.some(x=>x.source===n.key&&x.start===p.start&&x.end===p.end);
+        rows.push({target,origin,extra,priority:matched.includes(p)?0:1});
+      }
+      if(spans.length)continue;
+      if(n.type==='Encounter'){
+        const text=[n.title,n.reason,n.who,n.state].filter(Boolean).join(' · ');
+        const target=register({source:n.key,id:n.key,version:n.row.current,date:n.date,kind:n.kind,text},state.scope,g.patient.title);
+        rows.push({target,origin,priority:2});
+      }else{
+        for(const f of n.facts){
+          if(f.ai||f.start!=null||!inPeriod(f))continue;
+          rows.push({target:factTarget(f),origin,priority:n.type==='CarePlan'||n.type==='Condition'?1:2});
+        }
+      }
+    }
+    if(!rows.length&&!options.episode)return false;
+    rows.sort((a,b)=>a.priority-b.priority);
+    const chosen=rows.filter(({target:t})=>t.text&&t.text.length<=4096);
+    state.evidence=WikiAnswers.combine([chosen.map(({target,origin,extra})=>({...context(target),origin,extra:!!extra}))]);
+    state.directEvidence=true;
+    return true;
+  }
+  function chartEvidence(state,g,question,register,options){
     const {scope,targets}=state;
     const period=Measurements.period(question);
     const tests=Measurements.identities(question);
@@ -60,6 +262,10 @@
         category:f.category,paths:f.paths,start:f.start,end:f.end,ai:f.ai,model:f.model,focus:f.focus,
         assertion:f.assertion,subject:f.subject},scope,g.patient.title);
     };
+    if(options.anchor!=null){
+      const episode=procedureContext(g,options.anchor,current);
+      return sourceEvidence(state,g,question,register,current,inPeriod,factTarget,{...options,episode});
+    }
     const observation=f=>f.category==='results'&&!f.ai&&f.start==null&&f.source.type==='Observation'&&current(f.source);
     const all=g.buckets.results.filter(observation);
     const dateLabel=period?' for '+period:'';
@@ -70,7 +276,8 @@
     if(samePanel&&tests.length!==1){
       return empty('Name one test from the panel and its date to find the other results linked to that report.');
     }
-    if(tests.length){
+    const prose=/\b(notes?|narratives?|documents?|summar(?:y|ies)|letters?)\b/i.test(question);
+    if(tests.length&&(samePanel||!prose||options.legacy)){
       const matches=tests.map(test=>all.filter(f=>Measurements.matchesTest(test,f.source.r)&&inPeriod(f)));
       const missing=matches.findIndex(items=>!items.length);
       if(missing>=0)return noMatch('a result for '+tests[missing]);
@@ -125,10 +332,13 @@
     // Keep only topic-specific evidence when common words collide, e.g. "heart
     // attack" and "heart rate". Preserve all ranked records for manual checking.
     const matcher=allergy.test(question)?allergy:infarction.test(question)?infarction:stroke.test(question)?stroke:null;
+    if(!options.legacy&&(!matcher||matcher===allergy)&&
+      sourceEvidence(state,g,question,register,current,inPeriod,factTarget,options))return;
     if(matcher){
       const phrase=matcher===allergy?'allergy information':matcher===stroke?'a mention of stroke':'a mention of heart attack or myocardial infarction';
       const matches=x=>matcher.test(x.text)||(matcher===allergy&&x.category==='allergies');
-      const candidates=targets.filter(x=>matches(x)&&inPeriod(x)&&(x.category||x.start!=null)&&current(g.nodes.get(x.source)));
+      const linked=new Set(state.list.filter(({record})=>record&&matches(record)).flatMap(({indices})=>indices));
+      const candidates=targets.filter(x=>(matches(x)||linked.has(x.index))&&inPeriod(x)&&(x.category||x.start!=null)&&current(g.nodes.get(x.source)));
       const found=new Set(candidates.map(x=>x.id));
       for(const f of g.facts){
         if(candidates.length>=20)break;
@@ -143,7 +353,7 @@
     state.evidence=state.evidence.filter(t=>inPeriod(t)&&current(g.nodes.get(t.source)));
     if(!state.evidence.length)noMatch('matching evidence');
   }
-  function build(data,scope,question='',chart=null){
+  function build(data,scope,question='',chart=null,options={}){
     const labels=new Map(),groups=new Map(),targets=[],byKey=new Map();
     const terms=new Set(tokens(question).filter(w=>w.length>1&&!filler.has(w)));
     function register(x,pid,name){
@@ -161,7 +371,9 @@
     for(const h of data.hits){
       if(scope===null?!h.pid:h.pid!==scope)continue;
       const pid=h.pid;
-      const entries=h.evidence.filter(x=>x.text&&x.text.length<2000);
+      const derived=h.rid?.startsWith('ta:');
+      if(derived&&chart&&!ChartGraph.currentAtlasHit(chart,h))continue;
+      const entries=h.evidence.filter(x=>x.text&&(derived?x.text.length<=4096:x.text.length<2000));
       if(!entries.length)continue;
       const indices=[];
       for(const x of entries){
@@ -170,20 +382,21 @@
         const target=register(x,pid,h.name);
         indices.push(target.index);
       }
-      list.push({h,indices});
+      list.push({h,indices,record:derived&&chart?.atlas?.get(h.rid)});
       if(scope==='')continue;
       if(!groups.has(pid))groups.set(pid,new Map());
       const group=groups.get(pid);
+      const matches=text=>tokens(text).some(w=>terms.has(w));
+      const generatedMatch=derived&&matches(h.body);
       for(const i of indices){
         const t=targets[i];
-        if(h.kind==='abstract')continue;
+        if(h.kind==='abstract'&&!derived)continue;
         // Titles alone provide no clinical evidence. Use an original passage
         // when there are no more specific linked entries for that passage.
         const document=h.kind==='chunk'&&t.id===t.source;
         if(document&&(t.start==null||indices.length>1))continue;
         const visit=h.kind==='cell'&&t.id===t.source;
-        const matches=text=>tokens(text).some(w=>terms.has(w));
-        const matched=matches([t.text,t.kind,t.category].filter(Boolean).join(' '));
+        const matched=generatedMatch||matches([t.text,t.kind,t.category].filter(Boolean).join(' '));
         if(visit&&!matched)continue;
         const direct=h.kind==='fact';
         const specific=mention(t)?matches(t.focus):direct&&t.start==null;
@@ -202,11 +415,24 @@
     const combined=WikiAnswers.combine(all);
     const evidence=scope?relevant(combined,question):combined;
     const state={targets,evidence,list,scope,data,labels,directEvidence};
-    if(chart&&scope&&chart.patient?.key===scope)chartEvidence(state,chart,question,register);
+    if(chart&&scope&&chart.patient?.key===scope){
+      chartEvidence(state,chart,question,register,options);
+      const ranked=new Set(state.list.map(({h})=>h.bundle));
+      const selected=new Set(state.evidence.map(t=>t.source));
+      state.retrieval={ranked:ranked.size,selected:selected.size,excerpts:state.evidence.length,
+        outsideRanked:[...selected].filter(k=>!ranked.has(k)).length,
+        linked:state.evidence.filter(t=>t.origin&&t.origin!=='Source match'&&t.origin!=='Related language in a ranked note').length,
+        ...(!options.pilot&&{backfilled:state.evidence.filter(t=>t.origin==='Related language in a ranked note').length}),
+        additionalPassages:state.evidence.filter(t=>t.extra).length};
+    }
     return state;
   }
   function cite(t,label,cl='inline'){
     return button('evidence',label,cl,String(t.index),'title="Open highlighted source"');
+  }
+  function rankingLabel(data){
+    if(!data.reranked)return data.hits.length>1?' · Original order (reranker unavailable)':'';
+    return ' · Reranked on this device with MiniLM'+(data.tiered&&data.hits.length>5?' (first five and remaining sources ranked separately)':'');
   }
   function summary(state){
     if(!state.scope)return '';
@@ -217,17 +443,22 @@
     const preview=(x,i)=>cite(x,entryContent(state.targets[x.index],x.kind,'['+(i+1)+'] '),'entry fact');
     const panel=state.panel;
     const origin=x=>{
-      const hit=positions.get(x.source);
-      if(hit)return 'Rank '+(state.data.reranked?hit.prior+' → ':'')+hit.rank+' · '+hit.route;
+      const hit=positions.get(state.atlasRoutes?.get(x.index)?.bundle||x.source);
+      if(hit)return 'Rank '+(state.data.reranked?hit.prior+' → ':'')+hit.rank+' · '+hit.route+
+        (x.extra?' · Additional passage':'')+(x.origin&&x.origin!=='Source match'?' · '+x.origin:'');
       if(panel&&x===panel.report)return 'Report reference';
       if(panel&&panel.others.includes(x))return 'Linked by report only';
-      return 'Chart lookup';
+      return x.origin||'Chart lookup';
     };
     const trail=`<details class="evidenceTrail"><summary>How the evidence was found</summary>
       <p>${state.data.semantic?'Keyword and BGE semantic search ranked':'Keyword search ranked'} ${positions.size} source record${positions.size===1?'':'s'} from this chart.${state.data.reranked?' MiniLM scored each source together with your question. Ranks show the original position → reranked position.':''}${panel?
       ' The test and date identified one observation. Its panel report explicitly references each other test below. '+panel.linkedOnly+' of '+panel.others.length+' other results came from outside the ranked list.':
       ' The preview keeps evidence matching the requested topic or date. A chart lookup can add exact matches beyond the ranked list.'}</p>
-      <ol class="evidencePrompt">${rows.map(x=>`<li>${cite(x,e(x.text))}<br><small>${e(origin(x))} · ${e(x.source)}</small></li>`).join('')}</ol>
+      <ol class="evidencePrompt">${rows.map(x=>{
+        const route=state.atlasRoutes?.get(x.index);
+        const explanation=route?`<details><summary>Generated search match</summary>${e(route.text)}<p>The answer model receives the quoted source below.</p></details>`:'';
+        return `<li>${explanation}${cite(x,e(x.text))}<br><small>${e(origin(x))} · ${e(x.source)}</small></li>`;
+      }).join('')}</ol>
       </details>`;
     if(panel){
       const {anchor,report,others}=panel;
@@ -248,12 +479,15 @@
   }
   function listHTML(state,filter=''){
     const records=state.list.filter(r=>!filter||r.h.kind===filter);
+    const kinds=state.list.some(r=>r.h.rid?.startsWith('ta:'))?{...names,cell:'Narratives and summaries',abstract:'Abstracts'}:names;
     const html=`<div class="heading"><h2>Retrieved records</h2><select id="record-filter" aria-label="Filter ranked records">
-      <option value="">All types</option>${Object.entries(names).map(([k,n])=>`<option value="${k}" ${filter===k?'selected':''}>${n}</option>`).join('')}</select></div>`+
-      (records.map(({h,indices})=>{
+      <option value="">All types</option>${Object.entries(kinds).map(([k,n])=>`<option value="${k}" ${filter===k?'selected':''}>${n}</option>`).join('')}</select></div>`+
+      (records.map(({h,indices,record})=>{
         const t=state.targets[indices[0]];
-        const title=h.kind==='fact'?(mention(t)?'AI mention':t.start!=null?'Source excerpt':'Structured fact'):names[h.kind];
+        const derived=h.rid?.startsWith('ta:');
+        const title=derived?Views.atlasLabel(record||h):h.kind==='fact'?(mention(t)?'AI mention':t.start!=null?'Source excerpt':'Structured fact'):names[h.kind];
         return `<section class="card match"><div class="heading"><div>${h.pid?button('patient',e(t.name)+' '+icon('arrow',13),'inline',h.pid):'Library'} · ${e(title)}</div>${tag(e((state.data.reranked?'Rank '+h.priorRank+' → '+(state.data.hits.indexOf(h)+1)+' · ':'')+h.via))}</div>
+          ${derived?'<p class="passage">'+e(h.body)+'</p><small>Generated from the original text below. Check the sources.</small>':''}
           ${h.kind==='chunk'&&t.start==null?'<p class="passage">'+e(h.body)+'</p>':''}
           ${indices.map(i=>{
             const x=state.targets[i];return cite(x,entryContent(x,x.kind),'entry fact');
@@ -276,12 +510,30 @@
       <div class="generateLine">${saved?'':'<input type="password" aria-label="OpenRouter API key" placeholder="OpenRouter API key" autocomplete="off" spellcheck="false" required id="answer-key">'}<button class="primary">Generate answer</button></div>
       <div class="error" role="alert"></div></form></div></details>`;
   }
+  // Give an exact, unique sentence its own link inside an already authorized
+  // source span. The ranked row, preview, and all other claims keep their links.
+  function claimTarget(state,number,text){
+    const original=state.evidence[number-1],t=state.targets[original.index];
+    if(!t||t.ai||!Number.isInteger(t.start)||t.end-t.start!==t.text.length||
+      !text||text.length>=t.text.length||!globalThis.Intl?.Segmenter)return original;
+    const at=t.text.indexOf(text);
+    if(at<0||at!==t.text.lastIndexOf(text))return original;
+    const sentences=[...new Intl.Segmenter('en',{granularity:'sentence'}).segment(t.text)];
+    if(!sentences.some(x=>x.index===at)||!sentences.some(x=>x.index+x.segment.trimEnd().length===at+text.length))return original;
+    const start=t.start+at,end=start+text.length;
+    const prior=state.targets.find(x=>x.claimOf===t.index&&x.start===start&&x.end===end);
+    if(prior)return prior;
+    const target={...t,id:t.source,claimOf:t.index,index:state.targets.length,start,end,text};
+    state.targets.push(target);
+    return target;
+  }
   function answer(state,claims){
     return `<div class="answer"><h3>Answer from the selected records</h3>${claims.map(c=>{
       const first=state.evidence[c.sources[0]-1];
-      return `<p>${button('patient',e(first.name),'inline',first.patient)} · ${e(c.text)} ${c.sources.map(i=>cite(state.evidence[i-1],'['+i+']','inline ref')).join(' ')}</p>`;
+        const label=state.scope?(first.date&&c.sources.length===1?e(first.date.slice(0,10))+' · ':''):button('patient',e(first.name),'inline',first.patient)+' · ';
+        return `<p>${label}${e(c.text)} ${c.sources.map(i=>cite(claimTarget(state,i,c.text),'['+i+']','inline ref')).join(' ')}</p>`;
     }).join('')||'<p>There was insufficient evidence in these passages to answer the question.</p>'}
       <small>AI-generated. Verify each statement using its citations. Missing information does not rule out a condition.</small></div>`;
   }
-  globalThis.AskView={build,home,form,answer,listHTML,summary,searchText};
+  globalThis.AskView={build,home,form,answer,listHTML,summary,searchText,rankingLabel};
 })();

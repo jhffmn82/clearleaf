@@ -1,0 +1,5389 @@
+{
+  "byGroup": {
+    "all": {
+      "full": {
+        "queries": 48,
+        "required": 220,
+        "found": 193,
+        "complete": 31,
+        "excerpts": 200,
+        "relevantExcerpts": 148,
+        "requiredSources": 170,
+        "top5Sources": 102,
+        "macroPassageRecall": 0.869444,
+        "macroCases": 48,
+        "passageRecall": 0.877273,
+        "completeRate": 0.645833,
+        "excerptPrecision": 0.74,
+        "sourceRecallAt5": 0.6
+      },
+      "fulltext": {
+        "queries": 48,
+        "required": 220,
+        "found": 165,
+        "complete": 17,
+        "excerpts": 301,
+        "relevantExcerpts": 223,
+        "requiredSources": 170,
+        "top5Sources": 108,
+        "macroPassageRecall": 0.749554,
+        "macroCases": 48,
+        "passageRecall": 0.75,
+        "completeRate": 0.354167,
+        "excerptPrecision": 0.740864,
+        "sourceRecallAt5": 0.635294
+      },
+      "keyword": {
+        "queries": 48,
+        "required": 220,
+        "found": 190,
+        "complete": 29,
+        "excerpts": 189,
+        "relevantExcerpts": 145,
+        "requiredSources": 170,
+        "top5Sources": 108,
+        "macroPassageRecall": 0.856052,
+        "macroCases": 48,
+        "passageRecall": 0.863636,
+        "completeRate": 0.604167,
+        "excerptPrecision": 0.767196,
+        "sourceRecallAt5": 0.635294
+      },
+      "hybrid": {
+        "queries": 48,
+        "required": 220,
+        "found": 193,
+        "complete": 31,
+        "excerpts": 200,
+        "relevantExcerpts": 148,
+        "requiredSources": 170,
+        "top5Sources": 119,
+        "macroPassageRecall": 0.869444,
+        "macroCases": 48,
+        "passageRecall": 0.877273,
+        "completeRate": 0.645833,
+        "excerptPrecision": 0.74,
+        "sourceRecallAt5": 0.7
+      },
+      "noWalk": {
+        "queries": 48,
+        "required": 220,
+        "found": 193,
+        "complete": 31,
+        "excerpts": 200,
+        "relevantExcerpts": 148,
+        "requiredSources": 170,
+        "top5Sources": 102,
+        "macroPassageRecall": 0.869444,
+        "macroCases": 48,
+        "passageRecall": 0.877273,
+        "completeRate": 0.645833,
+        "excerptPrecision": 0.74,
+        "sourceRecallAt5": 0.6
+      },
+      "noRerank": {
+        "queries": 48,
+        "required": 220,
+        "found": 193,
+        "complete": 31,
+        "excerpts": 200,
+        "relevantExcerpts": 148,
+        "requiredSources": 170,
+        "top5Sources": 119,
+        "macroPassageRecall": 0.869444,
+        "macroCases": 48,
+        "passageRecall": 0.877273,
+        "completeRate": 0.645833,
+        "excerptPrecision": 0.74,
+        "sourceRecallAt5": 0.7
+      },
+      "noExpansion": {
+        "queries": 48,
+        "required": 220,
+        "found": 193,
+        "complete": 31,
+        "excerpts": 200,
+        "relevantExcerpts": 148,
+        "requiredSources": 170,
+        "top5Sources": 102,
+        "macroPassageRecall": 0.869444,
+        "macroCases": 48,
+        "passageRecall": 0.877273,
+        "completeRate": 0.645833,
+        "excerptPrecision": 0.74,
+        "sourceRecallAt5": 0.6
+      },
+      "legacy": {
+        "queries": 48,
+        "required": 220,
+        "found": 165,
+        "complete": 17,
+        "excerpts": 291,
+        "relevantExcerpts": 212,
+        "requiredSources": 170,
+        "top5Sources": 102,
+        "macroPassageRecall": 0.755258,
+        "macroCases": 48,
+        "passageRecall": 0.75,
+        "completeRate": 0.354167,
+        "excerptPrecision": 0.728522,
+        "sourceRecallAt5": 0.6
+      }
+    },
+    "infection": {
+      "full": {
+        "queries": 24,
+        "required": 110,
+        "found": 108,
+        "complete": 22,
+        "excerpts": 110,
+        "relevantExcerpts": 86,
+        "requiredSources": 88,
+        "top5Sources": 45,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 24,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.511364
+      },
+      "fulltext": {
+        "queries": 24,
+        "required": 110,
+        "found": 92,
+        "complete": 12,
+        "excerpts": 176,
+        "relevantExcerpts": 127,
+        "requiredSources": 88,
+        "top5Sources": 55,
+        "macroPassageRecall": 0.837996,
+        "macroCases": 24,
+        "passageRecall": 0.836364,
+        "completeRate": 0.5,
+        "excerptPrecision": 0.721591,
+        "sourceRecallAt5": 0.625
+      },
+      "keyword": {
+        "queries": 24,
+        "required": 110,
+        "found": 107,
+        "complete": 21,
+        "excerpts": 102,
+        "relevantExcerpts": 85,
+        "requiredSources": 88,
+        "top5Sources": 55,
+        "macroPassageRecall": 0.977381,
+        "macroCases": 24,
+        "passageRecall": 0.972727,
+        "completeRate": 0.875,
+        "excerptPrecision": 0.833333,
+        "sourceRecallAt5": 0.625
+      },
+      "hybrid": {
+        "queries": 24,
+        "required": 110,
+        "found": 108,
+        "complete": 22,
+        "excerpts": 110,
+        "relevantExcerpts": 86,
+        "requiredSources": 88,
+        "top5Sources": 62,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 24,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.704545
+      },
+      "noWalk": {
+        "queries": 24,
+        "required": 110,
+        "found": 108,
+        "complete": 22,
+        "excerpts": 110,
+        "relevantExcerpts": 86,
+        "requiredSources": 88,
+        "top5Sources": 45,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 24,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.511364
+      },
+      "noRerank": {
+        "queries": 24,
+        "required": 110,
+        "found": 108,
+        "complete": 22,
+        "excerpts": 110,
+        "relevantExcerpts": 86,
+        "requiredSources": 88,
+        "top5Sources": 62,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 24,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.704545
+      },
+      "noExpansion": {
+        "queries": 24,
+        "required": 110,
+        "found": 108,
+        "complete": 22,
+        "excerpts": 110,
+        "relevantExcerpts": 86,
+        "requiredSources": 88,
+        "top5Sources": 45,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 24,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.511364
+      },
+      "legacy": {
+        "queries": 24,
+        "required": 110,
+        "found": 91,
+        "complete": 11,
+        "excerpts": 168,
+        "relevantExcerpts": 119,
+        "requiredSources": 88,
+        "top5Sources": 45,
+        "macroPassageRecall": 0.832044,
+        "macroCases": 24,
+        "passageRecall": 0.827273,
+        "completeRate": 0.458333,
+        "excerptPrecision": 0.708333,
+        "sourceRecallAt5": 0.511364
+      }
+    },
+    "wording1": {
+      "full": {
+        "queries": 24,
+        "required": 110,
+        "found": 98,
+        "complete": 16,
+        "excerpts": 104,
+        "relevantExcerpts": 76,
+        "requiredSources": 85,
+        "top5Sources": 50,
+        "macroPassageRecall": 0.8875,
+        "macroCases": 24,
+        "passageRecall": 0.890909,
+        "completeRate": 0.666667,
+        "excerptPrecision": 0.730769,
+        "sourceRecallAt5": 0.588235
+      },
+      "fulltext": {
+        "queries": 24,
+        "required": 110,
+        "found": 84,
+        "complete": 11,
+        "excerpts": 151,
+        "relevantExcerpts": 111,
+        "requiredSources": 85,
+        "top5Sources": 55,
+        "macroPassageRecall": 0.777579,
+        "macroCases": 24,
+        "passageRecall": 0.763636,
+        "completeRate": 0.458333,
+        "excerptPrecision": 0.735099,
+        "sourceRecallAt5": 0.647059
+      },
+      "keyword": {
+        "queries": 24,
+        "required": 110,
+        "found": 96,
+        "complete": 15,
+        "excerpts": 98,
+        "relevantExcerpts": 74,
+        "requiredSources": 85,
+        "top5Sources": 55,
+        "macroPassageRecall": 0.874603,
+        "macroCases": 24,
+        "passageRecall": 0.872727,
+        "completeRate": 0.625,
+        "excerptPrecision": 0.755102,
+        "sourceRecallAt5": 0.647059
+      },
+      "hybrid": {
+        "queries": 24,
+        "required": 110,
+        "found": 98,
+        "complete": 16,
+        "excerpts": 104,
+        "relevantExcerpts": 76,
+        "requiredSources": 85,
+        "top5Sources": 57,
+        "macroPassageRecall": 0.8875,
+        "macroCases": 24,
+        "passageRecall": 0.890909,
+        "completeRate": 0.666667,
+        "excerptPrecision": 0.730769,
+        "sourceRecallAt5": 0.670588
+      },
+      "noWalk": {
+        "queries": 24,
+        "required": 110,
+        "found": 98,
+        "complete": 16,
+        "excerpts": 104,
+        "relevantExcerpts": 76,
+        "requiredSources": 85,
+        "top5Sources": 50,
+        "macroPassageRecall": 0.8875,
+        "macroCases": 24,
+        "passageRecall": 0.890909,
+        "completeRate": 0.666667,
+        "excerptPrecision": 0.730769,
+        "sourceRecallAt5": 0.588235
+      },
+      "noRerank": {
+        "queries": 24,
+        "required": 110,
+        "found": 98,
+        "complete": 16,
+        "excerpts": 104,
+        "relevantExcerpts": 76,
+        "requiredSources": 85,
+        "top5Sources": 57,
+        "macroPassageRecall": 0.8875,
+        "macroCases": 24,
+        "passageRecall": 0.890909,
+        "completeRate": 0.666667,
+        "excerptPrecision": 0.730769,
+        "sourceRecallAt5": 0.670588
+      },
+      "noExpansion": {
+        "queries": 24,
+        "required": 110,
+        "found": 98,
+        "complete": 16,
+        "excerpts": 104,
+        "relevantExcerpts": 76,
+        "requiredSources": 85,
+        "top5Sources": 50,
+        "macroPassageRecall": 0.8875,
+        "macroCases": 24,
+        "passageRecall": 0.890909,
+        "completeRate": 0.666667,
+        "excerptPrecision": 0.730769,
+        "sourceRecallAt5": 0.588235
+      },
+      "legacy": {
+        "queries": 24,
+        "required": 110,
+        "found": 85,
+        "complete": 11,
+        "excerpts": 148,
+        "relevantExcerpts": 107,
+        "requiredSources": 85,
+        "top5Sources": 50,
+        "macroPassageRecall": 0.783532,
+        "macroCases": 24,
+        "passageRecall": 0.772727,
+        "completeRate": 0.458333,
+        "excerptPrecision": 0.722973,
+        "sourceRecallAt5": 0.588235
+      }
+    },
+    "infection.wording1": {
+      "full": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 23,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.522727
+      },
+      "fulltext": {
+        "queries": 12,
+        "required": 55,
+        "found": 46,
+        "complete": 7,
+        "excerpts": 85,
+        "relevantExcerpts": 62,
+        "requiredSources": 44,
+        "top5Sources": 28,
+        "macroPassageRecall": 0.849603,
+        "macroCases": 12,
+        "passageRecall": 0.836364,
+        "completeRate": 0.583333,
+        "excerptPrecision": 0.729412,
+        "sourceRecallAt5": 0.636364
+      },
+      "keyword": {
+        "queries": 12,
+        "required": 55,
+        "found": 53,
+        "complete": 10,
+        "excerpts": 51,
+        "relevantExcerpts": 42,
+        "requiredSources": 44,
+        "top5Sources": 28,
+        "macroPassageRecall": 0.971429,
+        "macroCases": 12,
+        "passageRecall": 0.963636,
+        "completeRate": 0.833333,
+        "excerptPrecision": 0.823529,
+        "sourceRecallAt5": 0.636364
+      },
+      "hybrid": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 29,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.659091
+      },
+      "noWalk": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 23,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.522727
+      },
+      "noRerank": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 29,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.659091
+      },
+      "noExpansion": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 23,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.522727
+      },
+      "legacy": {
+        "queries": 12,
+        "required": 55,
+        "found": 47,
+        "complete": 7,
+        "excerpts": 83,
+        "relevantExcerpts": 60,
+        "requiredSources": 44,
+        "top5Sources": 23,
+        "macroPassageRecall": 0.861508,
+        "macroCases": 12,
+        "passageRecall": 0.854545,
+        "completeRate": 0.583333,
+        "excerptPrecision": 0.722892,
+        "sourceRecallAt5": 0.522727
+      }
+    },
+    "wording2": {
+      "full": {
+        "queries": 24,
+        "required": 110,
+        "found": 95,
+        "complete": 15,
+        "excerpts": 96,
+        "relevantExcerpts": 72,
+        "requiredSources": 85,
+        "top5Sources": 52,
+        "macroPassageRecall": 0.851389,
+        "macroCases": 24,
+        "passageRecall": 0.863636,
+        "completeRate": 0.625,
+        "excerptPrecision": 0.75,
+        "sourceRecallAt5": 0.611765
+      },
+      "fulltext": {
+        "queries": 24,
+        "required": 110,
+        "found": 81,
+        "complete": 6,
+        "excerpts": 150,
+        "relevantExcerpts": 112,
+        "requiredSources": 85,
+        "top5Sources": 53,
+        "macroPassageRecall": 0.721528,
+        "macroCases": 24,
+        "passageRecall": 0.736364,
+        "completeRate": 0.25,
+        "excerptPrecision": 0.746667,
+        "sourceRecallAt5": 0.623529
+      },
+      "keyword": {
+        "queries": 24,
+        "required": 110,
+        "found": 94,
+        "complete": 14,
+        "excerpts": 91,
+        "relevantExcerpts": 71,
+        "requiredSources": 85,
+        "top5Sources": 53,
+        "macroPassageRecall": 0.8375,
+        "macroCases": 24,
+        "passageRecall": 0.854545,
+        "completeRate": 0.583333,
+        "excerptPrecision": 0.78022,
+        "sourceRecallAt5": 0.623529
+      },
+      "hybrid": {
+        "queries": 24,
+        "required": 110,
+        "found": 95,
+        "complete": 15,
+        "excerpts": 96,
+        "relevantExcerpts": 72,
+        "requiredSources": 85,
+        "top5Sources": 62,
+        "macroPassageRecall": 0.851389,
+        "macroCases": 24,
+        "passageRecall": 0.863636,
+        "completeRate": 0.625,
+        "excerptPrecision": 0.75,
+        "sourceRecallAt5": 0.729412
+      },
+      "noWalk": {
+        "queries": 24,
+        "required": 110,
+        "found": 95,
+        "complete": 15,
+        "excerpts": 96,
+        "relevantExcerpts": 72,
+        "requiredSources": 85,
+        "top5Sources": 52,
+        "macroPassageRecall": 0.851389,
+        "macroCases": 24,
+        "passageRecall": 0.863636,
+        "completeRate": 0.625,
+        "excerptPrecision": 0.75,
+        "sourceRecallAt5": 0.611765
+      },
+      "noRerank": {
+        "queries": 24,
+        "required": 110,
+        "found": 95,
+        "complete": 15,
+        "excerpts": 96,
+        "relevantExcerpts": 72,
+        "requiredSources": 85,
+        "top5Sources": 62,
+        "macroPassageRecall": 0.851389,
+        "macroCases": 24,
+        "passageRecall": 0.863636,
+        "completeRate": 0.625,
+        "excerptPrecision": 0.75,
+        "sourceRecallAt5": 0.729412
+      },
+      "noExpansion": {
+        "queries": 24,
+        "required": 110,
+        "found": 95,
+        "complete": 15,
+        "excerpts": 96,
+        "relevantExcerpts": 72,
+        "requiredSources": 85,
+        "top5Sources": 52,
+        "macroPassageRecall": 0.851389,
+        "macroCases": 24,
+        "passageRecall": 0.863636,
+        "completeRate": 0.625,
+        "excerptPrecision": 0.75,
+        "sourceRecallAt5": 0.611765
+      },
+      "legacy": {
+        "queries": 24,
+        "required": 110,
+        "found": 80,
+        "complete": 6,
+        "excerpts": 143,
+        "relevantExcerpts": 105,
+        "requiredSources": 85,
+        "top5Sources": 52,
+        "macroPassageRecall": 0.726984,
+        "macroCases": 24,
+        "passageRecall": 0.727273,
+        "completeRate": 0.25,
+        "excerptPrecision": 0.734266,
+        "sourceRecallAt5": 0.611765
+      }
+    },
+    "infection.wording2": {
+      "full": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 22,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.5
+      },
+      "fulltext": {
+        "queries": 12,
+        "required": 55,
+        "found": 46,
+        "complete": 5,
+        "excerpts": 91,
+        "relevantExcerpts": 65,
+        "requiredSources": 44,
+        "top5Sources": 27,
+        "macroPassageRecall": 0.826389,
+        "macroCases": 12,
+        "passageRecall": 0.836364,
+        "completeRate": 0.416667,
+        "excerptPrecision": 0.714286,
+        "sourceRecallAt5": 0.613636
+      },
+      "keyword": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 51,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 27,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.843137,
+        "sourceRecallAt5": 0.613636
+      },
+      "hybrid": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 33,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.75
+      },
+      "noWalk": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 22,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.5
+      },
+      "noRerank": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 33,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.75
+      },
+      "noExpansion": {
+        "queries": 12,
+        "required": 55,
+        "found": 54,
+        "complete": 11,
+        "excerpts": 55,
+        "relevantExcerpts": 43,
+        "requiredSources": 44,
+        "top5Sources": 22,
+        "macroPassageRecall": 0.983333,
+        "macroCases": 12,
+        "passageRecall": 0.981818,
+        "completeRate": 0.916667,
+        "excerptPrecision": 0.781818,
+        "sourceRecallAt5": 0.5
+      },
+      "legacy": {
+        "queries": 12,
+        "required": 55,
+        "found": 44,
+        "complete": 4,
+        "excerpts": 85,
+        "relevantExcerpts": 59,
+        "requiredSources": 44,
+        "top5Sources": 22,
+        "macroPassageRecall": 0.802579,
+        "macroCases": 12,
+        "passageRecall": 0.8,
+        "completeRate": 0.333333,
+        "excerptPrecision": 0.694118,
+        "sourceRecallAt5": 0.5
+      }
+    },
+    "patient": {
+      "full": {
+        "queries": 24,
+        "required": 110,
+        "found": 85,
+        "complete": 9,
+        "excerpts": 90,
+        "relevantExcerpts": 62,
+        "requiredSources": 82,
+        "top5Sources": 57,
+        "macroPassageRecall": 0.755556,
+        "macroCases": 24,
+        "passageRecall": 0.772727,
+        "completeRate": 0.375,
+        "excerptPrecision": 0.688889,
+        "sourceRecallAt5": 0.695122
+      },
+      "fulltext": {
+        "queries": 24,
+        "required": 110,
+        "found": 73,
+        "complete": 5,
+        "excerpts": 125,
+        "relevantExcerpts": 96,
+        "requiredSources": 82,
+        "top5Sources": 53,
+        "macroPassageRecall": 0.661111,
+        "macroCases": 24,
+        "passageRecall": 0.663636,
+        "completeRate": 0.208333,
+        "excerptPrecision": 0.768,
+        "sourceRecallAt5": 0.646341
+      },
+      "keyword": {
+        "queries": 24,
+        "required": 110,
+        "found": 83,
+        "complete": 8,
+        "excerpts": 87,
+        "relevantExcerpts": 60,
+        "requiredSources": 82,
+        "top5Sources": 53,
+        "macroPassageRecall": 0.734722,
+        "macroCases": 24,
+        "passageRecall": 0.754545,
+        "completeRate": 0.333333,
+        "excerptPrecision": 0.689655,
+        "sourceRecallAt5": 0.646341
+      },
+      "hybrid": {
+        "queries": 24,
+        "required": 110,
+        "found": 85,
+        "complete": 9,
+        "excerpts": 90,
+        "relevantExcerpts": 62,
+        "requiredSources": 82,
+        "top5Sources": 57,
+        "macroPassageRecall": 0.755556,
+        "macroCases": 24,
+        "passageRecall": 0.772727,
+        "completeRate": 0.375,
+        "excerptPrecision": 0.688889,
+        "sourceRecallAt5": 0.695122
+      },
+      "noWalk": {
+        "queries": 24,
+        "required": 110,
+        "found": 85,
+        "complete": 9,
+        "excerpts": 90,
+        "relevantExcerpts": 62,
+        "requiredSources": 82,
+        "top5Sources": 57,
+        "macroPassageRecall": 0.755556,
+        "macroCases": 24,
+        "passageRecall": 0.772727,
+        "completeRate": 0.375,
+        "excerptPrecision": 0.688889,
+        "sourceRecallAt5": 0.695122
+      },
+      "noRerank": {
+        "queries": 24,
+        "required": 110,
+        "found": 85,
+        "complete": 9,
+        "excerpts": 90,
+        "relevantExcerpts": 62,
+        "requiredSources": 82,
+        "top5Sources": 57,
+        "macroPassageRecall": 0.755556,
+        "macroCases": 24,
+        "passageRecall": 0.772727,
+        "completeRate": 0.375,
+        "excerptPrecision": 0.688889,
+        "sourceRecallAt5": 0.695122
+      },
+      "noExpansion": {
+        "queries": 24,
+        "required": 110,
+        "found": 85,
+        "complete": 9,
+        "excerpts": 90,
+        "relevantExcerpts": 62,
+        "requiredSources": 82,
+        "top5Sources": 57,
+        "macroPassageRecall": 0.755556,
+        "macroCases": 24,
+        "passageRecall": 0.772727,
+        "completeRate": 0.375,
+        "excerptPrecision": 0.688889,
+        "sourceRecallAt5": 0.695122
+      },
+      "legacy": {
+        "queries": 24,
+        "required": 110,
+        "found": 74,
+        "complete": 6,
+        "excerpts": 123,
+        "relevantExcerpts": 93,
+        "requiredSources": 82,
+        "top5Sources": 57,
+        "macroPassageRecall": 0.678472,
+        "macroCases": 24,
+        "passageRecall": 0.672727,
+        "completeRate": 0.25,
+        "excerptPrecision": 0.756098,
+        "sourceRecallAt5": 0.695122
+      }
+    },
+    "patient.wording1": {
+      "full": {
+        "queries": 12,
+        "required": 55,
+        "found": 44,
+        "complete": 5,
+        "excerpts": 49,
+        "relevantExcerpts": 33,
+        "requiredSources": 41,
+        "top5Sources": 27,
+        "macroPassageRecall": 0.791667,
+        "macroCases": 12,
+        "passageRecall": 0.8,
+        "completeRate": 0.416667,
+        "excerptPrecision": 0.673469,
+        "sourceRecallAt5": 0.658537
+      },
+      "fulltext": {
+        "queries": 12,
+        "required": 55,
+        "found": 38,
+        "complete": 4,
+        "excerpts": 66,
+        "relevantExcerpts": 49,
+        "requiredSources": 41,
+        "top5Sources": 27,
+        "macroPassageRecall": 0.705556,
+        "macroCases": 12,
+        "passageRecall": 0.690909,
+        "completeRate": 0.333333,
+        "excerptPrecision": 0.742424,
+        "sourceRecallAt5": 0.658537
+      },
+      "keyword": {
+        "queries": 12,
+        "required": 55,
+        "found": 43,
+        "complete": 5,
+        "excerpts": 47,
+        "relevantExcerpts": 32,
+        "requiredSources": 41,
+        "top5Sources": 27,
+        "macroPassageRecall": 0.777778,
+        "macroCases": 12,
+        "passageRecall": 0.781818,
+        "completeRate": 0.416667,
+        "excerptPrecision": 0.680851,
+        "sourceRecallAt5": 0.658537
+      },
+      "hybrid": {
+        "queries": 12,
+        "required": 55,
+        "found": 44,
+        "complete": 5,
+        "excerpts": 49,
+        "relevantExcerpts": 33,
+        "requiredSources": 41,
+        "top5Sources": 28,
+        "macroPassageRecall": 0.791667,
+        "macroCases": 12,
+        "passageRecall": 0.8,
+        "completeRate": 0.416667,
+        "excerptPrecision": 0.673469,
+        "sourceRecallAt5": 0.682927
+      },
+      "noWalk": {
+        "queries": 12,
+        "required": 55,
+        "found": 44,
+        "complete": 5,
+        "excerpts": 49,
+        "relevantExcerpts": 33,
+        "requiredSources": 41,
+        "top5Sources": 27,
+        "macroPassageRecall": 0.791667,
+        "macroCases": 12,
+        "passageRecall": 0.8,
+        "completeRate": 0.416667,
+        "excerptPrecision": 0.673469,
+        "sourceRecallAt5": 0.658537
+      },
+      "noRerank": {
+        "queries": 12,
+        "required": 55,
+        "found": 44,
+        "complete": 5,
+        "excerpts": 49,
+        "relevantExcerpts": 33,
+        "requiredSources": 41,
+        "top5Sources": 28,
+        "macroPassageRecall": 0.791667,
+        "macroCases": 12,
+        "passageRecall": 0.8,
+        "completeRate": 0.416667,
+        "excerptPrecision": 0.673469,
+        "sourceRecallAt5": 0.682927
+      },
+      "noExpansion": {
+        "queries": 12,
+        "required": 55,
+        "found": 44,
+        "complete": 5,
+        "excerpts": 49,
+        "relevantExcerpts": 33,
+        "requiredSources": 41,
+        "top5Sources": 27,
+        "macroPassageRecall": 0.791667,
+        "macroCases": 12,
+        "passageRecall": 0.8,
+        "completeRate": 0.416667,
+        "excerptPrecision": 0.673469,
+        "sourceRecallAt5": 0.658537
+      },
+      "legacy": {
+        "queries": 12,
+        "required": 55,
+        "found": 38,
+        "complete": 4,
+        "excerpts": 65,
+        "relevantExcerpts": 47,
+        "requiredSources": 41,
+        "top5Sources": 27,
+        "macroPassageRecall": 0.705556,
+        "macroCases": 12,
+        "passageRecall": 0.690909,
+        "completeRate": 0.333333,
+        "excerptPrecision": 0.723077,
+        "sourceRecallAt5": 0.658537
+      }
+    },
+    "patient.wording2": {
+      "full": {
+        "queries": 12,
+        "required": 55,
+        "found": 41,
+        "complete": 4,
+        "excerpts": 41,
+        "relevantExcerpts": 29,
+        "requiredSources": 41,
+        "top5Sources": 30,
+        "macroPassageRecall": 0.719444,
+        "macroCases": 12,
+        "passageRecall": 0.745455,
+        "completeRate": 0.333333,
+        "excerptPrecision": 0.707317,
+        "sourceRecallAt5": 0.731707
+      },
+      "fulltext": {
+        "queries": 12,
+        "required": 55,
+        "found": 35,
+        "complete": 1,
+        "excerpts": 59,
+        "relevantExcerpts": 47,
+        "requiredSources": 41,
+        "top5Sources": 26,
+        "macroPassageRecall": 0.616667,
+        "macroCases": 12,
+        "passageRecall": 0.636364,
+        "completeRate": 0.083333,
+        "excerptPrecision": 0.79661,
+        "sourceRecallAt5": 0.634146
+      },
+      "keyword": {
+        "queries": 12,
+        "required": 55,
+        "found": 40,
+        "complete": 3,
+        "excerpts": 40,
+        "relevantExcerpts": 28,
+        "requiredSources": 41,
+        "top5Sources": 26,
+        "macroPassageRecall": 0.691667,
+        "macroCases": 12,
+        "passageRecall": 0.727273,
+        "completeRate": 0.25,
+        "excerptPrecision": 0.7,
+        "sourceRecallAt5": 0.634146
+      },
+      "hybrid": {
+        "queries": 12,
+        "required": 55,
+        "found": 41,
+        "complete": 4,
+        "excerpts": 41,
+        "relevantExcerpts": 29,
+        "requiredSources": 41,
+        "top5Sources": 29,
+        "macroPassageRecall": 0.719444,
+        "macroCases": 12,
+        "passageRecall": 0.745455,
+        "completeRate": 0.333333,
+        "excerptPrecision": 0.707317,
+        "sourceRecallAt5": 0.707317
+      },
+      "noWalk": {
+        "queries": 12,
+        "required": 55,
+        "found": 41,
+        "complete": 4,
+        "excerpts": 41,
+        "relevantExcerpts": 29,
+        "requiredSources": 41,
+        "top5Sources": 30,
+        "macroPassageRecall": 0.719444,
+        "macroCases": 12,
+        "passageRecall": 0.745455,
+        "completeRate": 0.333333,
+        "excerptPrecision": 0.707317,
+        "sourceRecallAt5": 0.731707
+      },
+      "noRerank": {
+        "queries": 12,
+        "required": 55,
+        "found": 41,
+        "complete": 4,
+        "excerpts": 41,
+        "relevantExcerpts": 29,
+        "requiredSources": 41,
+        "top5Sources": 29,
+        "macroPassageRecall": 0.719444,
+        "macroCases": 12,
+        "passageRecall": 0.745455,
+        "completeRate": 0.333333,
+        "excerptPrecision": 0.707317,
+        "sourceRecallAt5": 0.707317
+      },
+      "noExpansion": {
+        "queries": 12,
+        "required": 55,
+        "found": 41,
+        "complete": 4,
+        "excerpts": 41,
+        "relevantExcerpts": 29,
+        "requiredSources": 41,
+        "top5Sources": 30,
+        "macroPassageRecall": 0.719444,
+        "macroCases": 12,
+        "passageRecall": 0.745455,
+        "completeRate": 0.333333,
+        "excerptPrecision": 0.707317,
+        "sourceRecallAt5": 0.731707
+      },
+      "legacy": {
+        "queries": 12,
+        "required": 55,
+        "found": 36,
+        "complete": 2,
+        "excerpts": 58,
+        "relevantExcerpts": 46,
+        "requiredSources": 41,
+        "top5Sources": 30,
+        "macroPassageRecall": 0.651389,
+        "macroCases": 12,
+        "passageRecall": 0.654545,
+        "completeRate": 0.166667,
+        "excerptPrecision": 0.793103,
+        "sourceRecallAt5": 0.731707
+      }
+    }
+  },
+  "paired": {
+    "fulltext": {
+      "improved": 21,
+      "tied": 26,
+      "declined": 1
+    },
+    "keyword": {
+      "improved": 3,
+      "tied": 45,
+      "declined": 0
+    },
+    "hybrid": {
+      "improved": 0,
+      "tied": 48,
+      "declined": 0
+    },
+    "noWalk": {
+      "improved": 0,
+      "tied": 48,
+      "declined": 0
+    },
+    "noRerank": {
+      "improved": 0,
+      "tied": 48,
+      "declined": 0
+    },
+    "noExpansion": {
+      "improved": 0,
+      "tied": 48,
+      "declined": 0
+    },
+    "legacy": {
+      "improved": 21,
+      "tied": 25,
+      "declined": 2
+    }
+  },
+  "rows": [
+    {
+      "caseId": "bga32icxoi-gm41",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 13,
+          "relevantExcerpts": 9,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 12,
+          "relevantExcerpts": 8,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "bga32icxoi-gm41",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 1
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 10,
+          "relevantExcerpts": 8,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 1
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 1
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 10,
+          "relevantExcerpts": 8,
+          "requiredSources": 4,
+          "top5Sources": 1
+        }
+      }
+    },
+    {
+      "caseId": "o92m84f41d-e68k",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 8,
+          "relevantExcerpts": 7,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 8,
+          "relevantExcerpts": 7,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "o92m84f41d-e68k",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 1
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 8,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 1
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 1
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 8,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 1
+        }
+      }
+    },
+    {
+      "caseId": "dw2b1tdmgr-89bq",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 6,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 6,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "dw2b1tdmgr-89bq",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 4
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 4
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 4
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 4
+        }
+      }
+    },
+    {
+      "caseId": "n6e7wyzsv3-q1hp",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "n6e7wyzsv3-q1hp",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "pkxqcxr9ie-rcjn",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 6,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 6,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "pkxqcxr9ie-rcjn",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 6,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 6,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "rg6ucjf3ga-8t8j",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "rg6ucjf3ga-8t8j",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "xr91hqad3q-p3p8",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "xr91hqad3q-p3p8",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 5,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 5,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "xt1rupv02h-xa1n",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "xt1rupv02h-xa1n",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 5,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 5,
+          "requiredSources": 3,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "0yi59634zx-rcdw",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "0yi59634zx-rcdw",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 10,
+          "relevantExcerpts": 7,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 10,
+          "relevantExcerpts": 7,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "lakxfikfrv-dcc6",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 3,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 3,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 3,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 3,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 3,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 3,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 3,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 3,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "lakxfikfrv-dcc6",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 3,
+          "found": 0,
+          "complete": 0,
+          "excerpts": 0,
+          "relevantExcerpts": 0,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 3,
+          "found": 0,
+          "complete": 0,
+          "excerpts": 0,
+          "relevantExcerpts": 0,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 3,
+          "found": 0,
+          "complete": 0,
+          "excerpts": 0,
+          "relevantExcerpts": 0,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 3,
+          "found": 0,
+          "complete": 0,
+          "excerpts": 0,
+          "relevantExcerpts": 0,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 3,
+          "found": 0,
+          "complete": 0,
+          "excerpts": 0,
+          "relevantExcerpts": 0,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 3,
+          "found": 0,
+          "complete": 0,
+          "excerpts": 0,
+          "relevantExcerpts": 0,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 3,
+          "found": 0,
+          "complete": 0,
+          "excerpts": 0,
+          "relevantExcerpts": 0,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 3,
+          "found": 0,
+          "complete": 0,
+          "excerpts": 0,
+          "relevantExcerpts": 0,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "qc29ubu5o4-0s8j",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "qc29ubu5o4-0s8j",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "zkuocucmqc-8uej",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 9,
+          "relevantExcerpts": 6,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 8,
+          "relevantExcerpts": 5,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "zkuocucmqc-8uej",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 2,
+          "relevantExcerpts": 1,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 1,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "pztu7mr80o-v9i8",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 8,
+          "relevantExcerpts": 7,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 8,
+          "relevantExcerpts": 7,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "pztu7mr80o-v9i8",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "703p7epl23-tkfy",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 6,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 6,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 6,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "703p7epl23-tkfy",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 6,
+          "found": 6,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 6,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "qzmkn80d4b-2a1x",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 1
+        }
+      }
+    },
+    {
+      "caseId": "qzmkn80d4b-2a1x",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "lpq246ugw9-e39x",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 4
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 4
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "lpq246ugw9-e39x",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "m08dbvkxb2-wr2y",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 7,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 7,
+          "found": 6,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 7,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "m08dbvkxb2-wr2y",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 1
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 11,
+          "relevantExcerpts": 9,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 1
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 7,
+          "found": 7,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 1
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 7,
+          "found": 5,
+          "complete": 0,
+          "excerpts": 8,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 1
+        }
+      }
+    },
+    {
+      "caseId": "g3yt4swqna-e05s",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "g3yt4swqna-e05s",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 11,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 11,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "188gnnvztv-2bbq",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 8,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 5,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "188gnnvztv-2bbq",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 8,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 8,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "7y7t347rxg-33ts",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 8,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 9,
+          "relevantExcerpts": 7,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "7y7t347rxg-33ts",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 7,
+          "relevantExcerpts": 7,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 5,
+          "found": 5,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 5,
+          "found": 4,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "pr1kikaa1v-j57v",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 6,
+          "relevantExcerpts": 6,
+          "requiredSources": 4,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "pr1kikaa1v-j57v",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 4,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 4,
+          "top5Sources": 3
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 3,
+          "complete": 0,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 4,
+          "top5Sources": 3
+        }
+      }
+    },
+    {
+      "caseId": "0c9ejeiiu6-2euo",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 9,
+          "relevantExcerpts": 6,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 8,
+          "relevantExcerpts": 5,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "0c9ejeiiu6-2euo",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 8,
+          "relevantExcerpts": 6,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 3,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 4,
+          "found": 4,
+          "complete": 1,
+          "excerpts": 7,
+          "relevantExcerpts": 5,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "zr444j91j1-vdg4",
+      "role": "infection",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 6,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        }
+      }
+    },
+    {
+      "caseId": "zr444j91j1-vdg4",
+      "role": "infection",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 1
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 1
+        }
+      }
+    },
+    {
+      "caseId": "anghblg876-pkvt",
+      "role": "patient",
+      "wording": 1,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    },
+    {
+      "caseId": "anghblg876-pkvt",
+      "role": "patient",
+      "wording": 2,
+      "metrics": {
+        "full": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "fulltext": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "keyword": {
+          "queries": 1,
+          "required": 3,
+          "found": 2,
+          "complete": 0,
+          "excerpts": 3,
+          "relevantExcerpts": 2,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "hybrid": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noWalk": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "noRerank": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 3
+        },
+        "noExpansion": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 4,
+          "relevantExcerpts": 3,
+          "requiredSources": 3,
+          "top5Sources": 2
+        },
+        "legacy": {
+          "queries": 1,
+          "required": 3,
+          "found": 3,
+          "complete": 1,
+          "excerpts": 5,
+          "relevantExcerpts": 4,
+          "requiredSources": 3,
+          "top5Sources": 2
+        }
+      }
+    }
+  ]
+}

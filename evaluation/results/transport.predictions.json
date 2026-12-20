@@ -1,0 +1,1292 @@
+{
+  "month": "2026-01",
+  "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts.",
+  "rows": [
+    {
+      "pid": "Patient/1uf9z8gwk3-0auo",
+      "dischargeVisit": "Encounter/5f4asgivdj-z1j2",
+      "returnVisit": "Encounter/g5rjqjq4m0-alae",
+      "discharge": "2026-01-17T13:00:00Z",
+      "readmission": "2026-01-26T13:00:00Z",
+      "id": "b3f8ec4357ba036970abe6a1455defbccdb5e31c67211ba0a76df641c367b0a3",
+      "passages": [
+        {
+          "source": "DocumentReference/rhidebf607-kuwu",
+          "version": 0,
+          "title": "Patient call",
+          "date": "2026-01-20T13:00:00Z",
+          "text": "Patient denies any trouble with transportation to the post-discharge visit.",
+          "start": 0,
+          "end": 75
+        },
+        {
+          "source": "DocumentReference/60vnhkj8sk-hy5x",
+          "version": 0,
+          "title": "Discharge follow-through",
+          "date": "2026-01-21T13:00:00Z",
+          "text": "Unable to step away from the checkout lane for the appointment, patient asked for a later visit.",
+          "start": 0,
+          "end": 96
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Reese Lynch"
+    },
+    {
+      "pid": "Patient/2oy5gdejjq-j7ww",
+      "dischargeVisit": "Encounter/w4dq2bkpyq-8hmb",
+      "returnVisit": "Encounter/bo5wpbiisb-coge",
+      "discharge": "2026-01-07T13:00:00Z",
+      "readmission": "2026-02-06T13:00:00Z",
+      "id": "6a43df3c65d1823c9778c0b5d444aa95547774a87147d229156b22f88f924263",
+      "passages": [
+        {
+          "source": "DocumentReference/4xjtmtl7c8-2rt2",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-01-10T13:00:00Z",
+          "text": "Patient says getting to the clinic was not a problem for the scheduled follow-up.",
+          "start": 0,
+          "end": 81
+        },
+        {
+          "source": "DocumentReference/y478cqowhd-8zyv",
+          "version": 0,
+          "title": "Transition phone call",
+          "date": "2026-01-11T13:00:00Z",
+          "text": "Patient requested a Saturday office visit to avoid losing an afternoon of wages.",
+          "start": 0,
+          "end": 80
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Wren Taylor"
+    },
+    {
+      "pid": "Patient/3na9nj8mj8-zttk",
+      "dischargeVisit": "Encounter/n4ofvw8139-0ipe",
+      "returnVisit": "Encounter/esvijnq9ep-qoty",
+      "discharge": "2026-01-03T15:00:00Z",
+      "readmission": "2026-01-21T15:00:00Z",
+      "id": "cc5d7da1fa723ffba6d0479d57e71f8b89b1c400549a7a68f9121ebd082af35c",
+      "passages": [
+        {
+          "source": "DocumentReference/xsoq4chuur-hm64",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-01-06T15:00:00Z",
+          "text": "Patient says transportation to the recheck fell through at the last minute.",
+          "start": 0,
+          "end": 75
+        },
+        {
+          "source": "DocumentReference/0ikra62w0c-gg7t",
+          "version": 0,
+          "title": "Transition phone call",
+          "date": "2026-01-07T15:00:00Z",
+          "text": "The patient’s voicemail and printed calendar list different days for the same follow-up.",
+          "start": 0,
+          "end": 88
+        },
+        {
+          "source": "DocumentReference/whh428bkpi-5nsy",
+          "version": 0,
+          "title": "Telephone update",
+          "date": "2026-01-08T15:00:00Z",
+          "text": "Brother disputes that account and says lack of a ride was not a barrier to the recheck.",
+          "start": 0,
+          "end": 87
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Davis Wilder"
+    },
+    {
+      "pid": "Patient/4dk560iswa-fes6",
+      "dischargeVisit": "Encounter/xdktvdcg73-skib",
+      "returnVisit": "Encounter/zffjfre9dn-e30z",
+      "discharge": "2026-01-06T12:00:00Z",
+      "readmission": "2026-01-16T12:00:00Z",
+      "id": "7d88cdb5919d487f8208a6ba40a7ac4b56666c0090de73f94629a7ca2abbf67a",
+      "passages": [
+        {
+          "source": "DocumentReference/bjo09k3gz4-ta5r",
+          "version": 0,
+          "title": "Patient call",
+          "date": "2026-01-07T12:00:00Z",
+          "text": "Pharmacy did not receive the electronic prescription before the return visit.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/2ecbs06kw0-8nbu",
+          "version": 0,
+          "title": "Transition phone call",
+          "date": "2026-01-08T12:00:00Z",
+          "text": "Patient says the shuttle does not serve the new address and no other ride was available for the checkup.",
+          "start": 0,
+          "end": 104
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Vera Valdez"
+    },
+    {
+      "pid": "Patient/6py8crs3h2-stt7",
+      "dischargeVisit": "Encounter/769ech71sv-dc0s",
+      "returnVisit": "Encounter/m2cr1ucfz9-gypz",
+      "discharge": "2026-01-04T15:00:00Z",
+      "readmission": "2026-01-12T15:00:00Z",
+      "id": "821b1e6f3af7c9c7cd24b33cd8a9515a71013983a4ec984e070f4c20e02032ca",
+      "passages": [],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Maris Cole"
+    },
+    {
+      "pid": "Patient/7ns6b6pj92-4q3j",
+      "dischargeVisit": "Encounter/zz7hic832h-ux7r",
+      "returnVisit": "Encounter/bhn8b7g3xi-w51m",
+      "discharge": "2026-01-02T15:00:00Z",
+      "readmission": "2026-01-19T15:00:00Z",
+      "id": "767cb50d1b6d1300a45479173b77525c4f37dc8183b583cae516f4f22f20929f",
+      "passages": [
+        {
+          "source": "DocumentReference/se18r2933b-d3e5",
+          "version": 0,
+          "title": "Nurse callback",
+          "date": "2026-01-05T15:00:00Z",
+          "text": "Patient says a flat tire prevented travel to the return visit.",
+          "start": 0,
+          "end": 62
+        },
+        {
+          "source": "DocumentReference/98yks2n4on-e0c0",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-01-06T15:00:00Z",
+          "text": "Patient postponed a clinic visit to stay with a child whose day care was closed.",
+          "start": 0,
+          "end": 80
+        },
+        {
+          "source": "DocumentReference/ht4beyxrzb-k6ay",
+          "version": 0,
+          "title": "Care coordination",
+          "date": "2026-01-07T15:00:00Z",
+          "text": "Partner reports the tire was repaired in time and denies any transportation problem for that visit.",
+          "start": 0,
+          "end": 99
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          3,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Neal Chen"
+    },
+    {
+      "pid": "Patient/82v5i0og6x-djnb",
+      "dischargeVisit": "Encounter/70kim8bjng-tl61",
+      "returnVisit": "Encounter/wffw34pl5h-o3w9",
+      "discharge": "2026-01-20T14:00:00Z",
+      "readmission": "2026-02-13T14:00:00Z",
+      "id": "8d91ce8a3eb324612d9ce5d3e1d90608bd1d8d871c4819f6658acdaaa415ae0a",
+      "passages": [
+        {
+          "source": "DocumentReference/7l54nritqp-g8bb",
+          "version": 0,
+          "title": "Care coordination",
+          "date": "2026-01-21T14:00:00Z",
+          "text": "Mandatory overtime made the original clinic appointment impossible for this patient.",
+          "start": 0,
+          "end": 84
+        },
+        {
+          "source": "DocumentReference/rw29tzv8vg-sx74",
+          "version": 0,
+          "title": "Transition phone call",
+          "date": "2026-01-22T14:00:00Z",
+          "text": "Spouse states there was a direct bus and travel was not a barrier for that same checkup.",
+          "start": 0,
+          "end": 88
+        },
+        {
+          "source": "DocumentReference/x82au9tdex-f4wt",
+          "version": 0,
+          "title": "Discharge follow-through",
+          "date": "2026-01-24T14:00:00Z",
+          "text": "Patient reports there was no bus to the first checkup.",
+          "start": 0,
+          "end": 54
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Quill Turner"
+    },
+    {
+      "pid": "Patient/al6pcdmndz-qamw",
+      "dischargeVisit": "Encounter/ix08n77517-hhfa",
+      "returnVisit": "Encounter/qkz2ykh9w3-o5cc",
+      "discharge": "2026-01-22T14:00:00Z",
+      "readmission": "2026-01-29T14:00:00Z",
+      "id": "ea4bf880be6cd2c5d6c582cabee331c46dbd1136251bbc1ea79a707563eba836",
+      "passages": [],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Page Soto"
+    },
+    {
+      "pid": "Patient/bm5qnum5yo-84dj",
+      "dischargeVisit": "Encounter/5b7rzaqyzn-3iok",
+      "returnVisit": "Encounter/clnj1opift-4e62",
+      "discharge": "2026-01-04T12:00:00Z",
+      "readmission": "2026-01-25T12:00:00Z",
+      "id": "5da94d3bbec7fe24eaa470e414f80ec80703c4fcce845693ee04936509f4e0d9",
+      "passages": [
+        {
+          "source": "DocumentReference/0cpazurt24-ctch",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-01-05T12:00:00Z",
+          "text": "Patient traded a factory shift to get a checkup during office hours.",
+          "start": 0,
+          "end": 68
+        },
+        {
+          "source": "DocumentReference/twgsqrqmmj-fvg3",
+          "version": 0,
+          "title": "Nurse callback",
+          "date": "2026-01-06T12:00:00Z",
+          "text": "Patient missed the follow-up because the only bus left before sunrise and there was no way to get to the stop.",
+          "start": 0,
+          "end": 110
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Kavi Rowe"
+    },
+    {
+      "pid": "Patient/bvzq2pntgd-765s",
+      "dischargeVisit": "Encounter/25jud7n3rb-oaes",
+      "returnVisit": "Encounter/b4p3tebtad-rywc",
+      "discharge": "2026-01-12T15:00:00Z",
+      "readmission": "2026-01-23T15:00:00Z",
+      "id": "54d2598b738d4634992d8b332694a3dc215a813294041d7b2e9170b190b2f684",
+      "passages": [
+        {
+          "source": "DocumentReference/x0tqedvkw9-ns04",
+          "version": 0,
+          "title": "Transition phone call",
+          "date": "2026-01-15T15:00:00Z",
+          "text": "Patient says the hospital arranged a taxi to get home from the ward.",
+          "start": 0,
+          "end": 68
+        },
+        {
+          "source": "DocumentReference/8w4wx7mqdz-9frn",
+          "version": 0,
+          "title": "Patient call",
+          "date": "2026-01-16T15:00:00Z",
+          "text": "First available clinic time fell in the middle of the patient’s night shift and was declined.",
+          "start": 0,
+          "end": 93
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Oscar Dean"
+    },
+    {
+      "pid": "Patient/bxz21s33h5-ncys",
+      "dischargeVisit": "Encounter/ba8lctbhx9-b16q",
+      "returnVisit": "Encounter/xuy7g9328h-lnfv",
+      "discharge": "2026-01-21T14:00:00Z",
+      "readmission": "2026-02-01T14:00:00Z",
+      "id": "464fadea0a4ed28f697c95d5701e84ab5954401cd7c0934a77e4b20e59b7f628",
+      "passages": [
+        {
+          "source": "DocumentReference/hktkdgeev0-sgtw",
+          "version": 0,
+          "title": "Telephone update",
+          "date": "2026-01-22T14:00:00Z",
+          "text": "Patient called because the appointment slip says east wing and the reminder says west wing.",
+          "start": 0,
+          "end": 91
+        },
+        {
+          "source": "DocumentReference/1w7pd74uin-rcag",
+          "version": 0,
+          "title": "Care coordination",
+          "date": "2026-01-23T14:00:00Z",
+          "text": "A neighbor provided a ride to the pharmacy at the weekend.",
+          "start": 0,
+          "end": 58
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Sidney Paul"
+    },
+    {
+      "pid": "Patient/c8mi869x91-1p85",
+      "dischargeVisit": "Encounter/qgv95zakef-fh60",
+      "returnVisit": "Encounter/luuiq3079r-d2yr",
+      "discharge": "2026-01-05T12:00:00Z",
+      "readmission": "2026-01-30T12:00:00Z",
+      "id": "56b9ddc985065ab9312a836a55d9777926dfa66436ee2f15a2514f35a7365301",
+      "passages": [
+        {
+          "source": "DocumentReference/fnjt5vn7o0-8b3r",
+          "version": 0,
+          "title": "Transition phone call",
+          "date": "2026-01-06T12:00:00Z",
+          "text": "Patient lacks a substitute caregiver for a son who needs continuous supervision during clinic hours.",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "source": "DocumentReference/zcxfcfzebv-dtkf",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-01-07T12:00:00Z",
+          "text": "Patient canceled the return visit when the person due to drive was called into work.",
+          "start": 0,
+          "end": 84
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Ray Blake"
+    },
+    {
+      "pid": "Patient/cvuy4j6a47-mwvl",
+      "dischargeVisit": "Encounter/ucdnxllz4e-nc8m",
+      "returnVisit": "Encounter/wio81g1agn-dow3",
+      "discharge": "2026-01-13T15:00:00Z",
+      "readmission": "2026-01-22T15:00:00Z",
+      "id": "fce4297efafab5f90ed4780ad3b0e604534db2d0bcbaa4a5f6a0704084e1d433",
+      "passages": [
+        {
+          "source": "DocumentReference/v8rgpurg4e-zs9l",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-01-16T15:00:00Z",
+          "text": "Sister says she waited with the car and the missed follow-up was unrelated to transportation.",
+          "start": 0,
+          "end": 93
+        },
+        {
+          "source": "DocumentReference/znk4pwm98g-ipt3",
+          "version": 0,
+          "title": "Discharge follow-through",
+          "date": "2026-01-17T15:00:00Z",
+          "text": "Patient states the reminder text gives a morning time and the printed instructions give an afternoon time for the same checkup.",
+          "start": 0,
+          "end": 127
+        },
+        {
+          "source": "DocumentReference/aelpguakmx-ullb",
+          "version": 0,
+          "title": "Patient call",
+          "date": "2026-01-18T15:00:00Z",
+          "text": "Patient says there was nobody to drive to the follow-up appointment.",
+          "start": 0,
+          "end": 68
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Zoya Meyer"
+    },
+    {
+      "pid": "Patient/cz1s1cb7in-bl4i",
+      "dischargeVisit": "Encounter/6rgwwr4nv7-1r1a",
+      "returnVisit": "Encounter/cr728fyb73-gilf",
+      "discharge": "2026-01-14T15:00:00Z",
+      "readmission": "2026-01-30T15:00:00Z",
+      "id": "ece1b167b2f033a112f66bd3c014b53885dd054bdf5fb17d0a46a2b69b88a35d",
+      "passages": [
+        {
+          "source": "DocumentReference/ecu5si2qy0-gqvk",
+          "version": 0,
+          "title": "Discharge follow-through",
+          "date": "2026-01-17T15:00:00Z",
+          "text": "The return visit was postponed because the patient could not drive and nobody else could take them.",
+          "start": 0,
+          "end": 99
+        },
+        {
+          "source": "DocumentReference/pnu2it2lzv-ot7i",
+          "version": 0,
+          "title": "Care coordination",
+          "date": "2026-01-18T15:00:00Z",
+          "text": "Patient could not collect the new medication before the recheck since the dispensing location closed permanently.",
+          "start": 0,
+          "end": 113
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Kim Fox"
+    },
+    {
+      "pid": "Patient/divd2m6nvf-evnp",
+      "dischargeVisit": "Encounter/hamdw3e79t-zay2",
+      "returnVisit": "Encounter/fp0ewew52w-8byz",
+      "discharge": "2026-01-09T13:00:00Z",
+      "readmission": "2026-01-30T13:00:00Z",
+      "id": "bb6be2a79d57319c8f2de073948ca2c2d9375c397f7e7e0c66be7e6b61caad4a",
+      "passages": [],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Lionel Park"
+    },
+    {
+      "pid": "Patient/evjhaqbqlq-d5gn",
+      "dischargeVisit": "Encounter/1y11m1gkbm-rfpl",
+      "returnVisit": "Encounter/mgkao735zs-8vgc",
+      "discharge": "2026-01-31T14:00:00Z",
+      "readmission": "2026-02-16T14:00:00Z",
+      "id": "710613cfb799e69d1af58c9293f1a439b8727ab41ce961c6475d2bcd16f65d19",
+      "passages": [
+        {
+          "source": "DocumentReference/wsq09t3v1p-0tmw",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-02-01T14:00:00Z",
+          "text": "Patient has two appointment letters listing different clinic buildings for the same visit.",
+          "start": 0,
+          "end": 90
+        },
+        {
+          "source": "DocumentReference/x57jtrw648-dlr7",
+          "version": 0,
+          "title": "Nurse callback",
+          "date": "2026-02-02T14:00:00Z",
+          "text": "Patient says the car was available and travel was not an obstacle to the clinic review.",
+          "start": 0,
+          "end": 87
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Haven Ross"
+    },
+    {
+      "pid": "Patient/fc1pghvf2w-s6ge",
+      "dischargeVisit": "Encounter/7844jmdrqm-imhy",
+      "returnVisit": "Encounter/wlm29xkta5-fqr2",
+      "discharge": "2026-01-08T13:00:00Z",
+      "readmission": "2026-02-04T13:00:00Z",
+      "id": "bbe18062fe2aac08f27b8b71d6c6c9782e95967d6614ffab9f075b0247dfb636",
+      "passages": [
+        {
+          "source": "DocumentReference/npkbxybbow-uat9",
+          "version": 0,
+          "title": "Transition phone call",
+          "date": "2026-01-11T13:00:00Z",
+          "text": "Patient could not reach the follow-up clinic because the car broke down.",
+          "start": 0,
+          "end": 72
+        },
+        {
+          "source": "DocumentReference/x5bb98sb1k-1iii",
+          "version": 0,
+          "title": "Patient call",
+          "date": "2026-01-12T13:00:00Z",
+          "text": "Patient was told two different dates for the first appointment by separate scheduling teams.",
+          "start": 0,
+          "end": 92
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Byron Larson"
+    },
+    {
+      "pid": "Patient/gqjp99zxwx-b51a",
+      "dischargeVisit": "Encounter/1zf85p9zk5-3b0s",
+      "returnVisit": "Encounter/h5p8u2juw9-mr4w",
+      "discharge": "2026-01-29T13:00:00Z",
+      "readmission": "2026-02-11T13:00:00Z",
+      "id": "4d8e8dbdcf31d666e15b2b67af7daaecf4e97d3feba198e6b2fdb56881fb152b",
+      "passages": [
+        {
+          "source": "DocumentReference/i19qk1ig5l-yh07",
+          "version": 0,
+          "title": "Nurse callback",
+          "date": "2026-02-01T13:00:00Z",
+          "text": "Patient reports that a sibling missed a separate appointment when the family car broke down.",
+          "start": 0,
+          "end": 92
+        },
+        {
+          "source": "DocumentReference/zvdythgbuu-bfdi",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-02-02T13:00:00Z",
+          "text": "Patient still lacks the new tablets because the pharmacy is waiting for the insurer to approve them.",
+          "start": 0,
+          "end": 100
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Martin Novak"
+    },
+    {
+      "pid": "Patient/jk2439hqfx-9exv",
+      "dischargeVisit": "Encounter/3194u705ek-4urk",
+      "returnVisit": "Encounter/1jdh89d864-45q2",
+      "discharge": "2026-01-16T12:00:00Z",
+      "readmission": "2026-01-30T12:00:00Z",
+      "id": "a437e1401619ba8fbeb931fa53c3f5661b5dce26d81c96603e00369139dd4037",
+      "passages": [
+        {
+          "source": "DocumentReference/ohcgqn1yz7-oqn0",
+          "version": 0,
+          "title": "Care coordination",
+          "date": "2026-01-17T12:00:00Z",
+          "text": "Patient was sent one link for a virtual review and a second notice requiring attendance in person at the same time.",
+          "start": 0,
+          "end": 115
+        },
+        {
+          "source": "DocumentReference/ttzzc36806-yun9",
+          "version": 0,
+          "title": "Discharge follow-through",
+          "date": "2026-01-18T12:00:00Z",
+          "text": "Patient says the bus connection caused no difficulty getting to the return appointment.",
+          "start": 0,
+          "end": 87
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Rosa Burke"
+    },
+    {
+      "pid": "Patient/jpxotcpw1b-paeu",
+      "dischargeVisit": "Encounter/9hworc872n-wn5z",
+      "returnVisit": "Encounter/8zk2d8qr2h-a85a",
+      "discharge": "2026-01-01T14:00:00Z",
+      "readmission": "2026-01-30T14:00:00Z",
+      "id": "1b8eff5a1223e72fc4e36f24cdc45723f9e5dfb64fbb01a0d4c8f6c848915c62",
+      "passages": [
+        {
+          "source": "DocumentReference/61va2adgt3-d3v5",
+          "version": 0,
+          "title": "Transition phone call",
+          "date": "2026-01-02T14:00:00Z",
+          "text": "Prescription still unfilled as the pharmacist needs clarification from the prescriber.",
+          "start": 0,
+          "end": 86
+        },
+        {
+          "source": "DocumentReference/yvc1g9hlfb-j70d",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-01-03T14:00:00Z",
+          "text": "Patient reports no difficulty arranging a lift to the follow-up clinic.",
+          "start": 0,
+          "end": 71
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Marlow Ellis"
+    },
+    {
+      "pid": "Patient/jtgrw0uykg-jxsv",
+      "dischargeVisit": "Encounter/sqpjbn5fvv-q85p",
+      "returnVisit": "Encounter/z2g5ie9unx-exni",
+      "discharge": "2026-01-15T12:00:00Z",
+      "readmission": "2026-01-28T12:00:00Z",
+      "id": "799e63ecc09277270fd796b3f2c41cb62b0ae9eec90d794f66fe8002f437c5f3",
+      "passages": [
+        {
+          "source": "DocumentReference/y0y42d3jl9-n388",
+          "version": 0,
+          "title": "Discharge follow-through",
+          "date": "2026-01-16T12:00:00Z",
+          "text": "No respite worker was available to stay with the patient’s father during the appointment.",
+          "start": 0,
+          "end": 89
+        },
+        {
+          "source": "DocumentReference/as7ppj267s-ra0y",
+          "version": 0,
+          "title": "Patient call",
+          "date": "2026-01-17T12:00:00Z",
+          "text": "No accessible van was available to take the patient to the clinic review.",
+          "start": 0,
+          "end": 73
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Easton Xu"
+    },
+    {
+      "pid": "Patient/laac3qbbj4-xdj2",
+      "dischargeVisit": "Encounter/kdq3tr308e-qeyr",
+      "returnVisit": "Encounter/2wmzo8yitu-t8cd",
+      "discharge": "2026-01-19T13:00:00Z",
+      "readmission": "2026-02-10T13:00:00Z",
+      "id": "57dae536ebcdac0bf7aa00f64f666c9dc2b52ada54c314b88337bcf24568d75d",
+      "passages": [
+        {
+          "source": "DocumentReference/n64mlsi8qh-8g79",
+          "version": 0,
+          "title": "Care coordination",
+          "date": "2026-01-22T13:00:00Z",
+          "text": "Patient states no wheelchair vehicle was available and the clinic visit had to be rescheduled.",
+          "start": 0,
+          "end": 94
+        },
+        {
+          "source": "DocumentReference/xlglgvzjwv-1tsv",
+          "version": 0,
+          "title": "Telephone update",
+          "date": "2026-01-23T13:00:00Z",
+          "text": "Patient says pickup was refused because the name on the new prescription was misspelled.",
+          "start": 0,
+          "end": 88
+        },
+        {
+          "source": "DocumentReference/yyscfpp8i1-jdwu",
+          "version": 0,
+          "title": "Patient call",
+          "date": "2026-01-24T13:00:00Z",
+          "text": "Parent reports an accessible ride was available and denies that transport contributed to rescheduling.",
+          "start": 0,
+          "end": 102
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Winter Finch"
+    },
+    {
+      "pid": "Patient/mg4giskjv2-9cl7",
+      "dischargeVisit": "Encounter/j20ayxbukn-hj7e",
+      "returnVisit": "Encounter/pepdez4ejt-azhe",
+      "discharge": "2026-01-18T13:00:00Z",
+      "readmission": "2026-02-17T13:00:00Z",
+      "id": "cc5b49f69febc07a523a9422337c9488d9442d432d5d9ea60e97302e06569085",
+      "passages": [
+        {
+          "source": "DocumentReference/jxwzucpkjn-82b9",
+          "version": 0,
+          "title": "Discharge follow-through",
+          "date": "2026-01-21T13:00:00Z",
+          "text": "Patient may need a ride to a future clinic appointment and has not checked yet.",
+          "start": 0,
+          "end": 79
+        },
+        {
+          "source": "DocumentReference/i9pypa9fut-p9e1",
+          "version": 0,
+          "title": "Care coordination",
+          "date": "2026-01-22T13:00:00Z",
+          "text": "Patient was unable to keep a return appointment while caring for a grandchild at home.",
+          "start": 0,
+          "end": 86
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Ariel Crane"
+    },
+    {
+      "pid": "Patient/msh6lwfirs-v4bl",
+      "dischargeVisit": "Encounter/uksok9s6ue-w9gk",
+      "returnVisit": "Encounter/p3yjatdwod-kz93",
+      "discharge": "2026-01-30T14:00:00Z",
+      "readmission": "2026-02-12T14:00:00Z",
+      "id": "ec7e3578d64b897ff96171f3983a1b7e88334274029e3a6947d3836b0ee891e5",
+      "passages": [
+        {
+          "source": "DocumentReference/sz49eh9xv4-jyki",
+          "version": 0,
+          "title": "Nurse callback",
+          "date": "2026-01-31T14:00:00Z",
+          "text": "Patient asked to move the recheck because the employer denied leave.",
+          "start": 0,
+          "end": 68
+        },
+        {
+          "source": "DocumentReference/qzyoi91oq2-40hf",
+          "version": 0,
+          "title": "Telephone update",
+          "date": "2026-02-01T14:00:00Z",
+          "text": "Patient says the follow-up was missed because the van never came.",
+          "start": 0,
+          "end": 65
+        },
+        {
+          "source": "DocumentReference/yr1gdpnrwb-0nz4",
+          "version": 0,
+          "title": "Discharge follow-through",
+          "date": "2026-02-03T14:00:00Z",
+          "text": "Daughter says the van came as arranged and transportation played no part in missing that visit.",
+          "start": 0,
+          "end": 95
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          3,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Claude Oakes"
+    },
+    {
+      "pid": "Patient/q8phdy9rs8-5vzq",
+      "dischargeVisit": "Encounter/8fj54qqhrp-f8a7",
+      "returnVisit": "Encounter/hv7fw80j85-1ie7",
+      "discharge": "2026-01-23T15:00:00Z",
+      "readmission": "2026-02-15T15:00:00Z",
+      "id": "6058f0872e8c6bd5ba7e126a0ce63ae0301e4efd49de7bd03154efc1a7692ddb",
+      "passages": [
+        {
+          "source": "DocumentReference/rvoamh1tm1-1m6c",
+          "version": 0,
+          "title": "Care coordination",
+          "date": "2026-01-26T15:00:00Z",
+          "text": "Patient reports no transportation barriers to attending the follow-up visit.",
+          "start": 0,
+          "end": 76
+        },
+        {
+          "source": "DocumentReference/47uw7t0rrz-6zn0",
+          "version": 0,
+          "title": "Telephone update",
+          "date": "2026-01-27T15:00:00Z",
+          "text": "Patient needed a clinic time between school drop-off and pickup for two young children.",
+          "start": 0,
+          "end": 87
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "River Webb"
+    },
+    {
+      "pid": "Patient/te6zk677ph-kwi5",
+      "dischargeVisit": "Encounter/z0pibifml8-z72c",
+      "returnVisit": "Encounter/fsgwf95uxd-ifzu",
+      "discharge": "2026-01-24T15:00:00Z",
+      "readmission": "2026-02-05T15:00:00Z",
+      "id": "451e2de7b960c3edbd53ed2b813ec30162c06ba7eb6995ab5f5d216e536f81fa",
+      "passages": [
+        {
+          "source": "DocumentReference/l9oz3p3tyr-mmyk",
+          "version": 0,
+          "title": "Telephone update",
+          "date": "2026-01-27T15:00:00Z",
+          "text": "Patient confirms that transportation did not interfere with the first outpatient checkup.",
+          "start": 0,
+          "end": 89
+        },
+        {
+          "source": "DocumentReference/d6zgeo3jqi-56ly",
+          "version": 0,
+          "title": "Nurse callback",
+          "date": "2026-01-28T15:00:00Z",
+          "text": "Patient reports leaving the discharge medication unfilled because of the copayment.",
+          "start": 0,
+          "end": 83
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Devin Delaney"
+    },
+    {
+      "pid": "Patient/tk8vtdwqry-jtip",
+      "dischargeVisit": "Encounter/ot02hgdb3t-idnq",
+      "returnVisit": "Encounter/m9qpg84o8m-znv0",
+      "discharge": "2026-01-27T12:00:00Z",
+      "readmission": "2026-02-07T12:00:00Z",
+      "id": "1e25f575d3b2ba1a223480b6e56bcbdac0aa660a246ff7f78add387b805dfe37",
+      "passages": [],
+      "excluded": 0,
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      },
+      "reviewed": null,
+      "category": "unknown",
+      "name": "Hanna Lee"
+    },
+    {
+      "pid": "Patient/tyagbdnae4-jnnw",
+      "dischargeVisit": "Encounter/y9wafe8ocl-5jg5",
+      "returnVisit": "Encounter/8huewlydlp-nhx9",
+      "discharge": "2026-01-11T14:00:00Z",
+      "readmission": "2026-02-03T14:00:00Z",
+      "id": "818c287821b755cc3364e85d52afc435a9e8f45a9339512d6bd032d9e8d76253",
+      "passages": [
+        {
+          "source": "DocumentReference/3y2pc7pic1-m7es",
+          "version": 0,
+          "title": "Discharge follow-through",
+          "date": "2026-01-12T14:00:00Z",
+          "text": "New prescription unavailable before review because the pharmacy is out of stock.",
+          "start": 0,
+          "end": 80
+        },
+        {
+          "source": "DocumentReference/ejo9vn4gaf-sd8j",
+          "version": 0,
+          "title": "Patient call",
+          "date": "2026-01-13T14:00:00Z",
+          "text": "Patient could not reach the clinic for the first review because the shuttle was canceled.",
+          "start": 0,
+          "end": 89
+        },
+        {
+          "source": "DocumentReference/fzs0ie8sf5-vskl",
+          "version": 0,
+          "title": "Home outreach",
+          "date": "2026-01-15T14:00:00Z",
+          "text": "Caregiver says the shuttle ran on time and denies any travel barrier for the same review.",
+          "start": 0,
+          "end": 89
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Briar Ayala"
+    },
+    {
+      "pid": "Patient/uwxzq8kcsq-p20j",
+      "dischargeVisit": "Encounter/iwzmri0rfx-v38w",
+      "returnVisit": "Encounter/rskdfspwm3-maet",
+      "discharge": "2026-01-10T14:00:00Z",
+      "readmission": "2026-01-18T14:00:00Z",
+      "id": "64dee62eed723ff195337173f7841db631948aef1c5b061f86ad563ed3a9106b",
+      "passages": [
+        {
+          "source": "DocumentReference/ifz2e7hvyw-gr1h",
+          "version": 0,
+          "title": "Patient call",
+          "date": "2026-01-11T14:00:00Z",
+          "text": "Follow-up moved because patient could not leave a dependent spouse alone.",
+          "start": 0,
+          "end": 73
+        },
+        {
+          "source": "DocumentReference/oqmtsroved-ed82",
+          "version": 0,
+          "title": "Transition phone call",
+          "date": "2026-01-12T14:00:00Z",
+          "text": "Patient attributes the missed appointment to an unaffordable cab ride.",
+          "start": 0,
+          "end": 70
+        },
+        {
+          "source": "DocumentReference/v5fwhop1dj-1dv1",
+          "version": 0,
+          "title": "Nurse callback",
+          "date": "2026-01-14T14:00:00Z",
+          "text": "Son states the taxi was prepaid and explicitly denies that transportation prevented attendance.",
+          "start": 0,
+          "end": 95
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          3,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Dana Winters"
+    },
+    {
+      "pid": "Patient/ya4e4dynec-sotk",
+      "dischargeVisit": "Encounter/pyao97vdt1-tfcx",
+      "returnVisit": "Encounter/ru0k1ok4md-v2mz",
+      "discharge": "2026-01-28T13:00:00Z",
+      "readmission": "2026-02-18T13:00:00Z",
+      "id": "79f56fc533e689883cd275d975ff061374a00358bf7792155d7e0a63a36b72fa",
+      "passages": [
+        {
+          "source": "DocumentReference/hne37x4gvg-vunc",
+          "version": 0,
+          "title": "Telephone update",
+          "date": "2026-01-31T13:00:00Z",
+          "text": "Patient explicitly denies that a lack of a ride affected the recheck.",
+          "start": 0,
+          "end": 69
+        },
+        {
+          "source": "DocumentReference/01tj256oiv-lk0a",
+          "version": 0,
+          "title": "Nurse callback",
+          "date": "2026-02-01T13:00:00Z",
+          "text": "The patient’s usual babysitter canceled on the morning of the checkup.",
+          "start": 0,
+          "end": 70
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Jesse Hawkins"
+    },
+    {
+      "pid": "Patient/ylg3yzpu9j-tasa",
+      "dischargeVisit": "Encounter/iphcbnb60n-cg6z",
+      "returnVisit": "Encounter/xbfcttnzib-dbcy",
+      "discharge": "2026-01-25T12:00:00Z",
+      "readmission": "2026-02-09T12:00:00Z",
+      "id": "8f941b402c31769e560ff4faae9d5c2b840e4041e4dbb090ada2b4cf15971ef7",
+      "passages": [
+        {
+          "source": "DocumentReference/fifkyfj8yo-zjf0",
+          "version": 0,
+          "title": "Telephone update",
+          "date": "2026-01-26T12:00:00Z",
+          "text": "Patient said the new job has no paid time off for a follow-up appointment.",
+          "start": 0,
+          "end": 74
+        },
+        {
+          "source": "DocumentReference/bsutxy88v7-zo9f",
+          "version": 0,
+          "title": "Care coordination",
+          "date": "2026-01-27T12:00:00Z",
+          "text": "Patient reports the arranged ride never arrived for the post-discharge appointment.",
+          "start": 0,
+          "end": 83
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "negative",
+      "name": "Kimmy Garner"
+    },
+    {
+      "pid": "Patient/zv54133ocu-158l",
+      "dischargeVisit": "Encounter/ncgqmrhwhd-07rk",
+      "returnVisit": "Encounter/jbqjbw23pe-8uxt",
+      "discharge": "2026-01-26T12:00:00Z",
+      "readmission": "2026-02-08T12:00:00Z",
+      "id": "6e1d0076b2ec3dad7b20e8609132d463fd9020c0b2b76e3eaf5d818d4122f29b",
+      "passages": [
+        {
+          "source": "DocumentReference/d7uiuuzb5h-kig4",
+          "version": 0,
+          "title": "Nurse callback",
+          "date": "2026-01-27T12:00:00Z",
+          "text": "Address in the portal did not match the address on the discharge sheet for the return appointment.",
+          "start": 0,
+          "end": 98
+        },
+        {
+          "source": "DocumentReference/gyv837sdnf-iicx",
+          "version": 0,
+          "title": "Telephone update",
+          "date": "2026-01-28T12:00:00Z",
+          "text": "The taxi fare to the follow-up was more than the patient could pay, so the visit was missed.",
+          "start": 0,
+          "end": 92
+        }
+      ],
+      "excluded": 0,
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "reviewed": null,
+      "category": "conflict",
+      "name": "Harper Clarke"
+    }
+  ],
+  "counts": {
+    "pending": 0,
+    "supported": 0,
+    "negative": 8,
+    "conflict": 20,
+    "unknown": 4
+  },
+  "reviewed": 0,
+  "problems": 4,
+  "total": 32
+}

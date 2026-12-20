@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {runInNewContext}=require('node:vm');
-function setup({saved=false,active=false,eligible=23389,staticMode=false}={}){
+function setup({saved=false,active=false,eligible=23389,staticMode=false,threadatlas=false}={}){
   const calls=[],elements=new Map();
   const get=id=>{
     if(!elements.has(id))elements.set(id,{hidden:false,value:'',focus(){}});
@@ -10,9 +10,9 @@ function setup({saved=false,active=false,eligible=23389,staticMode=false}={}){
   };
   const form={isConnected:true,querySelector:get};
   const env={document:{querySelector:()=>form},setTimeout(){},clearTimeout(){},
-    Views:{e:x=>x},Portal:{staticMode,api:async(route,data={})=>{
+    icon:()=>'',Views:{e:x=>x,button:()=>''},Portal:{staticMode,api:async(route,data={})=>{
       calls.push({route,data:JSON.parse(JSON.stringify(data))});
-      if(route==='extractions')return {eligible,through:25000,counts:{pending:eligible,running:0,complete:2,failed:0},
+      if(route==='extractions')return {eligible,through:25000,threadatlas,counts:{pending:eligible,running:0,complete:2,failed:0},
         items:[{key:'Note/one',title:'one',id:333,state:'pending',chars:25}],next:333,active,keySaved:saved,canSaveKey:true};
       if(route==='save-key')saved=true;
       if(route==='stop-extraction'){active=false;return {stopping:true};}
@@ -52,4 +52,29 @@ test('saving before first upload works and hosted imports never ask for a saved 
   assert.equal(get('#job-run').textContent,'Save key');
   assert.equal(get('#job-run').disabled,false);
   assert.doesNotMatch(setup({staticMode:true}).ui.fields(true),/password|checkbox/);
+});
+test('ThreadAtlas shows current package counts, transfer scope and the actual stop boundary',async()=>{
+  const {ui,get}=setup({saved:true,active:true,threadatlas:true});
+  const status=ui.status({threadatlas:true,atlasPackages:2,modelFacts:4});
+  assert.match(status,/ThreadAtlas extraction/);
+  assert.match(status,/2 current packages · 4 extracted facts/);
+  assert.doesNotMatch(ui.status({modelFacts:1}),/ThreadAtlas|package/);
+  assert.doesNotMatch(setup({staticMode:true}).ui.status({threadatlas:true}),/ThreadAtlas|package/);
+  const dialog=ui.dialog('',false,true);
+  assert.match(dialog,/earlier notes, to OpenRouter and its model providers/);
+  assert.match(dialog,/each unassigned note separately/);
+  assert.doesNotMatch(dialog,/Completed notes are skipped|Stop after this note/);
+  assert.doesNotMatch(ui.dialog('',true,true),/OpenRouter|password|Forget key/);
+  ui.open(()=>{},false,true);await tick();
+  assert.equal(get('#job-stop').textContent,'Stop after this package');
+});
+test('an extraction mode switch closes the old submission path even if the same key is still saved',async()=>{
+  for(const threadatlas of [true,false]){
+    const {ui,get,form,calls}=setup({saved:true,threadatlas});
+    ui.open(()=>{},false,!threadatlas);await tick();
+    assert.equal(get('#job-run').disabled,true);
+    assert.match(get('#job-progress').textContent,/settings changed/);
+    form.onsubmit({preventDefault(){}});await tick();
+    assert.deepEqual(calls.map(r=>r.route),['extractions']);
+  }
 });

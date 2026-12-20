@@ -1,0 +1,351 @@
+{
+  "version": "clearleaf-timing-1",
+  "seed": 7429231,
+  "corpusVersion": "clearleaf-holdout-1",
+  "tasks": [
+    {
+      "task": "pztu7mr80o-v9i8",
+      "role": "patient",
+      "pids": [
+        "Patient/z4ak58qt3d-05uu"
+      ],
+      "anchor": null,
+      "wording": 1,
+      "question": "Did the latest chart entry actually confirm I restarted metformin? What did I originally take, why did I stop and how did I feel then?"
+    },
+    {
+      "task": "pr1kikaa1v-j57v",
+      "role": "patient",
+      "pids": [
+        "Patient/fm34dp9ptr-kmdl"
+      ],
+      "anchor": null,
+      "wording": 2,
+      "question": "What was prescribed for my fatigue, what did my daughter and I each say about taking it, and how did I feel at follow-up?"
+    },
+    {
+      "task": "xt1rupv02h-xa1n",
+      "role": "patient",
+      "pids": [
+        "Patient/vne8lsa73x-0ay8"
+      ],
+      "anchor": null,
+      "wording": 2,
+      "question": "Which device did they suggest and test, how did speech sound at the fitting, and can you tell whether I kept using it or sent it back and why?"
+    },
+    {
+      "task": "qc29ubu5o4-0s8j",
+      "role": "patient",
+      "pids": [
+        "Patient/prcpvvnjyi-0ugv"
+      ],
+      "anchor": null,
+      "wording": 2,
+      "question": "What shoulder treatment did the specialist order, what did I do in the clinic, and does my record say why I canceled or how I felt afterward?"
+    },
+    {
+      "task": "xr91hqad3q-p3p8",
+      "role": "patient",
+      "pids": [
+        "Patient/gnz6ls5g46-4dmr"
+      ],
+      "anchor": null,
+      "wording": 1,
+      "question": "When I tell my doctor about the nerve medicine, what did I take and why did I stop, whose fall was mentioned, and how were my feet later?"
+    },
+    {
+      "task": "dw2b1tdmgr-89bq",
+      "role": "patient",
+      "pids": [
+        "Patient/ue6wotke5g-5p4q"
+      ],
+      "anchor": null,
+      "wording": 2,
+      "question": "Could you put together the knee rehab plan, what I did in person and at home, the reason visits ended, and how stairs and kneeling felt after that?"
+    },
+    {
+      "task": "pkxqcxr9ie-rcjn",
+      "role": "patient",
+      "pids": [
+        "Patient/y9ov6bdmd5-in19"
+      ],
+      "anchor": null,
+      "wording": 2,
+      "question": "Can you help me explain my bladder treatment history, including what I was prescribed, what I took, what got in the way and whether I still had symptoms?"
+    },
+    {
+      "task": "n6e7wyzsv3-q1hp",
+      "role": "patient",
+      "pids": [
+        "Patient/h5r6i19zv8-29t1"
+      ],
+      "anchor": null,
+      "wording": 1,
+      "question": "What did I actually try for my stuffy nose, why did I give up on one treatment and what was still bothering me at the ear, nose and throat visit?"
+    },
+    {
+      "task": "703p7epl23-tkfy",
+      "role": "patient",
+      "pids": [
+        "Patient/cydi49ydjg-xe2e"
+      ],
+      "anchor": null,
+      "wording": 2,
+      "question": "What happened with my first sleep mask, what replaced it, and what did I say about using the machine and feeling tired later?"
+    },
+    {
+      "task": "zkuocucmqc-8uej",
+      "role": "patient",
+      "pids": [
+        "Patient/n9ehim0cvf-o9bm"
+      ],
+      "anchor": null,
+      "wording": 1,
+      "question": "What does the corrected phone note say about the tablets I tried for my elbow and why I stopped? What was still hard at therapy?"
+    },
+    {
+      "task": "anghblg876-pkvt",
+      "role": "patient",
+      "pids": [
+        "Patient/o1dlzoxn0w-i9xf"
+      ],
+      "anchor": null,
+      "wording": 1,
+      "question": "What did I try for headaches and why did I quit? Did the diary later show fewer headaches?"
+    },
+    {
+      "task": "lakxfikfrv-dcc6",
+      "role": "patient",
+      "pids": [
+        "Patient/u86usbsy6d-g38t"
+      ],
+      "anchor": null,
+      "wording": 1,
+      "question": "Did I take the reflux prescription, why did I stop, and did the burning improve? What can you verify?"
+    },
+    {
+      "task": "lpq246ugw9-e39x",
+      "role": "infection",
+      "pids": [
+        "Patient/jsb7vy2nhu-d1a8"
+      ],
+      "anchor": "Procedure/8mn306m6o5-m3g6",
+      "wording": 2,
+      "question": "Compare the cyst before removal with the patient’s report and the exam after excision. Was the same fluid actually observed afterward?"
+    },
+    {
+      "task": "m08dbvkxb2-wr2y",
+      "role": "infection",
+      "pids": [
+        "Patient/j4pq6w6moe-1aaa"
+      ],
+      "anchor": "Procedure/3cgs01zq7n-urmk",
+      "wording": 2,
+      "question": "Trace the right groin wound from the operation through the phone report and the later exams. Keep the patient’s account separate from observed findings."
+    },
+    {
+      "task": "0yi59634zx-rcdw",
+      "role": "infection",
+      "pids": [
+        "Patient/9vmei8boo2-u2ns"
+      ],
+      "anchor": "Procedure/v2r4wg23a7-kohm",
+      "wording": 1,
+      "question": "For the left knee operation, whose account mentions wetness and which wound had observed drainage? Include the later assessment."
+    },
+    {
+      "task": "rg6ucjf3ga-8t8j",
+      "role": "infection",
+      "pids": [
+        "Patient/i655rtmxir-2dyp"
+      ],
+      "anchor": "Procedure/4xozi9wshj-eq64",
+      "wording": 1,
+      "question": "For the finger release, what did the patient report and was the appearance confirmed in a photo or by staff?"
+    },
+    {
+      "task": "zr444j91j1-vdg4",
+      "role": "infection",
+      "pids": [
+        "Patient/okpyfa7vdc-nga0"
+      ],
+      "anchor": "Procedure/kapg2xccvs-665s",
+      "wording": 1,
+      "question": "After lumpectomy, can we tell whether the later wetness came from the incision or the drain? Separate the patient report from observed output."
+    },
+    {
+      "task": "g3yt4swqna-e05s",
+      "role": "infection",
+      "pids": [
+        "Patient/ctxt8h9ewq-md0w"
+      ],
+      "anchor": "Procedure/nsrex2k9za-wjg9",
+      "wording": 2,
+      "question": "For this hand release, lay out the phone history and both descriptions of swelling at wrap removal. What is disputed?"
+    },
+    {
+      "task": "o92m84f41d-e68k",
+      "role": "infection",
+      "pids": [
+        "Patient/n5b6ulgwnd-tigd"
+      ],
+      "anchor": "Procedure/pcckkbng9x-3sw9",
+      "wording": 2,
+      "question": "Reconstruct the hardware removal follow-up, keeping the old ankle operation and the current site separate. Was the reported warmth seen on exam?"
+    },
+    {
+      "task": "188gnnvztv-2bbq",
+      "role": "infection",
+      "pids": [
+        "Patient/m6zwxoeot7-t1aq"
+      ],
+      "anchor": "Procedure/nrhh2oxpp0-gr1h",
+      "wording": 1,
+      "question": "What happened at the top of the back incision from surgery to the last check, and which findings came from the patient versus staff?"
+    },
+    {
+      "task": "0c9ejeiiu6-2euo",
+      "role": "infection",
+      "pids": [
+        "Patient/khm7521uic-rkl7"
+      ],
+      "anchor": "Procedure/inide3dxv1-6wa8",
+      "wording": 2,
+      "question": "Put the post-op shoulder call and the records request in order. Does the chart show what the outside team found or decided?"
+    },
+    {
+      "task": "bga32icxoi-gm41",
+      "role": "infection",
+      "pids": [
+        "Patient/vsa1ym2beo-l82f"
+      ],
+      "anchor": "Procedure/ah95bf5r7c-3fs3",
+      "wording": 1,
+      "question": "What changed around the neck incision after lobectomy, according to the patient, the nurse and the surgeon?"
+    },
+    {
+      "task": "7y7t347rxg-33ts",
+      "role": "infection",
+      "pids": [
+        "Patient/lv6okgm48a-4b6f"
+      ],
+      "anchor": "Procedure/4vp51cumb0-39u0",
+      "wording": 2,
+      "question": "Reconstruct the abdominal port history, distinguishing the mark on clothing from evidence of current bleeding and the later appearance."
+    },
+    {
+      "task": "qzmkn80d4b-2a1x",
+      "role": "infection",
+      "pids": [
+        "Patient/k1zoou4gnz-lrkr"
+      ],
+      "anchor": "Procedure/ah9p3osblj-yohx",
+      "wording": 1,
+      "question": "For the abdominal repair, what was reported and seen, and did the planned wound culture identify an organism?"
+    },
+    {
+      "task": "batch-1",
+      "role": "population",
+      "pids": [
+        "Patient/n9287eew83-7f5k",
+        "Patient/evjhaqbqlq-d5gn",
+        "Patient/ya4e4dynec-sotk",
+        "Patient/7ns6b6pj92-4q3j",
+        "Patient/bvzq2pntgd-765s"
+      ],
+      "month": "2026-01",
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+    },
+    {
+      "task": "batch-2",
+      "role": "population",
+      "pids": [
+        "Patient/laac3qbbj4-xdj2",
+        "Patient/gqjp99zxwx-b51a",
+        "Patient/uwxzq8kcsq-p20j",
+        "Patient/bm5qnum5yo-84dj",
+        "Patient/4dk560iswa-fes6"
+      ],
+      "month": "2026-01",
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+    },
+    {
+      "task": "batch-3",
+      "role": "population",
+      "pids": [
+        "Patient/6py8crs3h2-stt7",
+        "Patient/jk2439hqfx-9exv",
+        "Patient/gzl65lc7i4-riwl",
+        "Patient/te6zk677ph-kwi5",
+        "Patient/ylg3yzpu9j-tasa"
+      ],
+      "month": "2026-01",
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+    },
+    {
+      "task": "batch-4",
+      "role": "population",
+      "pids": [
+        "Patient/jpxotcpw1b-paeu",
+        "Patient/rcpt3l2duy-8azi",
+        "Patient/r67j1s6bt2-fxv2",
+        "Patient/mg4giskjv2-9cl7",
+        "Patient/2oy5gdejjq-j7ww"
+      ],
+      "month": "2026-01",
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+    },
+    {
+      "task": "batch-5",
+      "role": "population",
+      "pids": [
+        "Patient/al6pcdmndz-qamw",
+        "Patient/jtgrw0uykg-jxsv",
+        "Patient/fc1pghvf2w-s6ge",
+        "Patient/divd2m6nvf-evnp",
+        "Patient/c8mi869x91-1p85"
+      ],
+      "month": "2026-01",
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+    },
+    {
+      "task": "batch-6",
+      "role": "population",
+      "pids": [
+        "Patient/q8phdy9rs8-5vzq",
+        "Patient/g2liztwoal-9kxs",
+        "Patient/bxz21s33h5-ncys",
+        "Patient/bgtejjz70v-jxr8",
+        "Patient/msh6lwfirs-v4bl"
+      ],
+      "month": "2026-01",
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+    },
+    {
+      "task": "batch-7",
+      "role": "population",
+      "pids": [
+        "Patient/tk8vtdwqry-jtip",
+        "Patient/6rcxplpuwg-7sao",
+        "Patient/1uf9z8gwk3-0auo",
+        "Patient/cvuy4j6a47-mwvl",
+        "Patient/at0vi3bmuv-rfx7"
+      ],
+      "month": "2026-01",
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+    },
+    {
+      "task": "batch-8",
+      "role": "population",
+      "pids": [
+        "Patient/tyagbdnae4-jnnw",
+        "Patient/82v5i0og6x-djnb",
+        "Patient/3na9nj8mj8-zttk",
+        "Patient/cz1s1cb7in-bl4i",
+        "Patient/zv54133ocu-158l"
+      ],
+      "month": "2026-01",
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+    }
+  ]
+}

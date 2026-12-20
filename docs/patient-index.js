@@ -9,6 +9,7 @@
     const response=await fetch('/api/patient/'+action,{method:'POST',headers,body:JSON.stringify(body),
       cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',signal,
       keepalive:action==='close'});
+    if(response.status===429)throw Error('OpenRouter’s free route is rate limited. Your sources are still available. Try again later.');
     if(!response.ok)throw Error(response.status===401?'expired':'request');
     return response.json();
   }
@@ -16,9 +17,13 @@
     const chosen=new Map();
     for(const h of hits){
       if(h.pid!==chart.patient.key||!chart.nodes.has(h.bundle))throw Error('context');
+      if(h.rid?.startsWith('ta:')&&!ChartGraph.currentAtlasHit(chart,h))continue;
       const evidence=h.evidence.filter(x=>{
         const n=chart.nodes.get(x.source);
-        return n?.owner===h.pid&&n.row.current===x.version;
+        if(n?.owner!==h.pid||n.row.current!==x.version||n.inactive||n.r.status==='cancelled')return false;
+        if(x.start==null&&x.end==null)return true;
+        return Number.isInteger(x.start)&&Number.isInteger(x.end)&&x.start>=0&&x.start<x.end&&
+          x.end<=n.body.length&&n.body.slice(x.start,x.end)===x.text;
       });
       if(!evidence.length)continue;
       if(!chosen.has(h.bundle)){
@@ -56,6 +61,17 @@
     return graph;
   }
   class PatientIndex{
+    // Share the portal's source and version checks with offline evaluation.
+    static shortlist(hits,chart){return limited(hits,chart);}
+    static async rerank(q,hits,signal){
+      if(!globalThis.ChartRanking)return {hits,reranked:false};
+      const order=await ChartRanking.apply(q,hits,signal);
+      if(!order.reranked||Measurements.identities(q).length||/\bpanel\b/i.test(q))return order;
+      // Preserve the first five hybrid candidates for narrative review. The
+      // cross-encoder still orders sources within each of the two tiers.
+      const tier=h=>Number(h.priorRank>5);
+      return {...order,tiered:true,hits:order.hits.slice().sort((a,b)=>tier(a)-tier(b))};
+    }
     #session='';
     #closed=false;
     #version=0;
@@ -128,7 +144,7 @@
       }finally{if(id===this.#version)this.#running=false;}
     }
     controller=new AbortController();
-    async search(q,g,progress,signal){
+    async search(q,g,progress,signal,options){
       if(this.#closed||!this.pid||this.pid!==g.patient?.key)throw Error('context');
       const version=this.#version;
       signal=signal?AbortSignal.any([signal,this.controller.signal]):this.controller.signal;
@@ -145,10 +161,11 @@
       if(this.#closed||version!==this.#version||signal.aborted)throw Error('expired');
       const hits=limited(data.hits,g);
       if(hits.length>1&&globalThis.ChartRanking)progress?.(0,hits.length,'rerank');
-      const order=globalThis.ChartRanking?await ChartRanking.apply(q,hits,signal):{hits,reranked:false};
+      const order=await PatientIndex.rerank(q,hits,signal);
       if(this.#closed||version!==this.#version||signal.aborted)throw Error('expired');
-      const state=AskView.build({...data,...order},this.pid,q,g);
-      if(state.evidence.length>LIMIT||state.evidence.some(x=>x.patient!==this.pid))throw Error('context');
+      const state=AskView.build({...data,...order},this.pid,q,g,options);
+      if(state.evidence.length>LIMIT||state.evidence.some(x=>x.patient!==this.pid||
+        x.alias!=='P1'||g.nodes.get(x.source)?.row.current!==x.version))throw Error('context');
       return state;
     }
     async answer(question,state,key,signal){

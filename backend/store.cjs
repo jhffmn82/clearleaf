@@ -58,19 +58,21 @@ function reference(x) {
     start:x.start,end:x.end,category:x.category,ai:x.ai,paths:x.paths,focus:x.focus,assertion:x.assertion,subject:x.subject,model:x.model,format:x.format};
 }
 class Store{
-  constructor(file,{recover=true}={}){
+  constructor(file,{recover=true,threadatlas=false}={}){
     this.db=new DatabaseSync(file);
     this.db.exec(schema);
     this.cache=new Map();
     this.compact=!!this.stmt("SELECT 1 FROM metadata WHERE key='synthea'").get();
-    this.extraction=new Extraction(this);
-    if(recover)this.extraction.recover();
+    try{
+      this.extraction=new Extraction(this,{threadatlas});
+      if(recover)this.extraction.recover();
+    }catch(error){this.db.close();throw error}
   }
   stmt(sql){
     if(!this.cache.has(sql))this.cache.set(sql,this.db.prepare(sql));
     return this.cache.get(sql);
   }
-  close(){this.extraction.closed=true;this.db.close();}
+  close(){this.extraction.close();this.db.close();}
   transaction(fn){
     this.db.exec('BEGIN IMMEDIATE');
     try{const result=fn();this.db.exec('COMMIT');return result;}
@@ -178,6 +180,7 @@ class Store{
       let built=0;
       const ready=this.stmt(`SELECT d.pid FROM wiki_dirty d WHERE NOT EXISTS
         (SELECT 1 FROM record r JOIN embedding_queue q ON q.record_id=r.id WHERE r.pid=d.pid)
+        ${this.extraction.threadatlas?"AND NOT EXISTS (SELECT 1 FROM extraction e WHERE e.pid=d.pid AND e.active=1 AND e.state<>'complete')":''}
         ORDER BY d.rowid LIMIT ?`).all(limit);
       for(const {pid} of ready){
         const page=this.projection(pid);
@@ -231,7 +234,7 @@ class Store{
         if(link.encounter&&!this.stmt('SELECT 1 FROM resource WHERE key=? AND pid=?').get(link.encounter,link.patient))throw Error('encounter');
         row.link=link.patient?{patient:link.patient,encounter:link.encounter||''}:null;
       }
-      const destinations=new Set();
+      const destinations=new Set(),changedScopes=new Set();
       for(const row of result.rows){
         const r=Ledger.raw(row),before=prev.get(row.key);
         const pid=r.resourceType==='Patient'?row.key:patientRef(r)||(declared(r)?'':before?.pid&&!link?before.pid:row.link?.patient||'');
@@ -241,8 +244,9 @@ class Store{
         pid?touched.add(pid):orphan.add(row.key);
         this.stmt('INSERT INTO resource VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET pid=excluded.pid,snapshot=excluded.snapshot')
           .run(row.key,pid,JSON.stringify(row));
-        this.extraction.stage(row,pid);
+        this.extraction.stage(row,pid,changedScopes);
       }
+      this.extraction.atlas?.invalidate(changedScopes);
       for(const pid of touched)this.index(pid,this.rows(pid));
       for(const key of orphan){
         const found=this.stmt("SELECT snapshot FROM resource WHERE pid='' AND key=?").get(key);
@@ -259,7 +263,9 @@ class Store{
         submitted.get(k).add(ChartGraph.describe(r).body);
       }
       const selected=result.rows.filter(row=>submitted.get(row.key)?.has(ChartGraph.describe(Ledger.raw(row)).body));
-      const jobs=this.extraction.eligible(selected.map(row=>row.key));
+      const jobs=this.extraction.atlas
+        ? this.extraction.atlas.jobs(changedScopes,selected.map(row=>row.key))
+        : this.extraction.eligible(selected.map(row=>row.key));
       return {added,revised,ignored,jobs,patients:[...destinations].filter(Boolean),unassigned:destinations.has('')};
     });
   }

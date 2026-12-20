@@ -1,0 +1,263 @@
+{
+  "cases": [
+    {
+      "caseId": "bga32icxoi-gm41",
+      "pid": "Patient/vsa1ym2beo-l82f",
+      "role": "infection",
+      "anchor": "Procedure/ah95bf5r7c-3fs3",
+      "questions": [
+        "What changed around the neck incision after lobectomy, according to the patient, the nurse and the surgeon?",
+        "Review the neck wound over time. Separate the message about the tape from examination of the skin and incision."
+      ]
+    },
+    {
+      "caseId": "o92m84f41d-e68k",
+      "pid": "Patient/n5b6ulgwnd-tigd",
+      "role": "infection",
+      "anchor": "Procedure/pcckkbng9x-3sw9",
+      "questions": [
+        "Which ankle had the draining stitch and when? For the new operation, what did the patient report and what did the examiner find?",
+        "Reconstruct the hardware removal follow-up, keeping the old ankle operation and the current site separate. Was the reported warmth seen on exam?"
+      ]
+    },
+    {
+      "caseId": "dw2b1tdmgr-89bq",
+      "pid": "Patient/ue6wotke5g-5p4q",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "Before I see sports medicine, what did they send me to therapy for, how much did I actually try, why did I leave and what still hurt afterward?",
+        "Could you put together the knee rehab plan, what I did in person and at home, the reason visits ended, and how stairs and kneeling felt after that?"
+      ]
+    },
+    {
+      "caseId": "n6e7wyzsv3-q1hp",
+      "pid": "Patient/h5r6i19zv8-29t1",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "What did I actually try for my stuffy nose, why did I give up on one treatment and what was still bothering me at the ear, nose and throat visit?",
+        "Which nose treatments were suggested, what did I use or stop and why, and how was I sleeping by my follow-up?"
+      ]
+    },
+    {
+      "caseId": "pkxqcxr9ie-rcjn",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "I’m going back to urology. Which medicines did they give me for urgency, which did I try, why did I stop or skip them and how was I doing afterward?",
+        "Can you help me explain my bladder treatment history, including what I was prescribed, what I took, what got in the way and whether I still had symptoms?"
+      ]
+    },
+    {
+      "caseId": "rg6ucjf3ga-8t8j",
+      "pid": "Patient/i655rtmxir-2dyp",
+      "role": "infection",
+      "anchor": "Procedure/4xozi9wshj-eq64",
+      "questions": [
+        "For the finger release, what did the patient report and was the appearance confirmed in a photo or by staff?",
+        "What happened after the patient described a change in the left finger wound? Include the image request and any independent review."
+      ]
+    },
+    {
+      "caseId": "xr91hqad3q-p3p8",
+      "pid": "Patient/gnz6ls5g46-4dmr",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "When I tell my doctor about the nerve medicine, what did I take and why did I stop, whose fall was mentioned, and how were my feet later?",
+        "Did I or someone in my family have a fall with the medicine for burning feet? What was prescribed, what did I try, why did I quit and what happened next?"
+      ]
+    },
+    {
+      "caseId": "xt1rupv02h-xa1n",
+      "pid": "Patient/vne8lsa73x-0ay8",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "After that hearing aid fitting, did I use it at home and end up returning it? What did I say about hearing better?",
+        "Which device did they suggest and test, how did speech sound at the fitting, and can you tell whether I kept using it or sent it back and why?"
+      ]
+    },
+    {
+      "caseId": "0yi59634zx-rcdw",
+      "pid": "Patient/9vmei8boo2-u2ns",
+      "role": "infection",
+      "anchor": "Procedure/v2r4wg23a7-kohm",
+      "questions": [
+        "For the left knee operation, whose account mentions wetness and which wound had observed drainage? Include the later assessment.",
+        "Separate the knee replacement history from the shin wound. What did the patient report, what did the nurse find and how did the knee look later?"
+      ]
+    },
+    {
+      "caseId": "lakxfikfrv-dcc6",
+      "pid": "Patient/u86usbsy6d-g38t",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "Did I take the reflux prescription, why did I stop, and did the burning improve? What can you verify?",
+        "Does the record show more than a pickup for my stomach medicine, including whether I used it, quit it or felt any better?"
+      ]
+    },
+    {
+      "caseId": "qc29ubu5o4-0s8j",
+      "pid": "Patient/prcpvvnjyi-0ugv",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "I remember going to therapy for my shoulder. What did they have me try, why did the appointments end and how far did I recover?",
+        "What shoulder treatment did the specialist order, what did I do in the clinic, and does my record say why I canceled or how I felt afterward?"
+      ]
+    },
+    {
+      "caseId": "zkuocucmqc-8uej",
+      "pid": "Patient/n9ehim0cvf-o9bm",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "What does the corrected phone note say about the tablets I tried for my elbow and why I stopped? What was still hard at therapy?",
+        "I need to explain my elbow treatment. Which drug was ordered and used, what is the revised reason for stopping it, and how was my grip afterward?"
+      ]
+    },
+    {
+      "caseId": "pztu7mr80o-v9i8",
+      "pid": "Patient/z4ak58qt3d-05uu",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "Did the latest chart entry actually confirm I restarted metformin? What did I originally take, why did I stop and how did I feel then?",
+        "What does the record say about starting and stopping my diabetes medicine, how my stomach felt and whether the later note is new evidence of use?"
+      ]
+    },
+    {
+      "caseId": "703p7epl23-tkfy",
+      "pid": "Patient/cydi49ydjg-xe2e",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "Can you remind me which sleep equipment was ordered, what I used, why I changed masks and how I felt afterward?",
+        "What happened with my first sleep mask, what replaced it, and what did I say about using the machine and feeling tired later?"
+      ]
+    },
+    {
+      "caseId": "qzmkn80d4b-2a1x",
+      "pid": "Patient/k1zoou4gnz-lrkr",
+      "role": "infection",
+      "anchor": "Procedure/ah9p3osblj-yohx",
+      "questions": [
+        "For the abdominal repair, what was reported and seen, and did the planned wound culture identify an organism?",
+        "Trace the midline wound concern after hernia repair from the call to the exam and any swab result. Can you verify collection?"
+      ]
+    },
+    {
+      "caseId": "lpq246ugw9-e39x",
+      "pid": "Patient/jsb7vy2nhu-d1a8",
+      "role": "infection",
+      "anchor": "Procedure/8mn306m6o5-m3g6",
+      "questions": [
+        "When was cloudy fluid documented relative to the scalp procedure? Include the later patient contact and staff exam.",
+        "Compare the cyst before removal with the patient’s report and the exam after excision. Was the same fluid actually observed afterward?"
+      ]
+    },
+    {
+      "caseId": "m08dbvkxb2-wr2y",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "role": "infection",
+      "anchor": "Procedure/3cgs01zq7n-urmk",
+      "questions": [
+        "For the hernia repair, what did the caller describe on the dressing, what did staff actually see, and how did the site look at the last check?",
+        "Trace the right groin wound from the operation through the phone report and the later exams. Keep the patient’s account separate from observed findings."
+      ]
+    },
+    {
+      "caseId": "g3yt4swqna-e05s",
+      "pid": "Patient/ctxt8h9ewq-md0w",
+      "role": "infection",
+      "anchor": "Procedure/nsrex2k9za-wjg9",
+      "questions": [
+        "Do the staff accounts of the right palm at the first dressing removal agree with each other and the patient’s report after surgery?",
+        "For this hand release, lay out the phone history and both descriptions of swelling at wrap removal. What is disputed?"
+      ]
+    },
+    {
+      "caseId": "188gnnvztv-2bbq",
+      "pid": "Patient/m6zwxoeot7-t1aq",
+      "role": "infection",
+      "anchor": "Procedure/nrhh2oxpp0-gr1h",
+      "questions": [
+        "What happened at the top of the back incision from surgery to the last check, and which findings came from the patient versus staff?",
+        "For lumbar decompression, put the patient’s concern about a gap alongside the nursing and surgeon assessments in order."
+      ]
+    },
+    {
+      "caseId": "7y7t347rxg-33ts",
+      "pid": "Patient/lv6okgm48a-4b6f",
+      "role": "infection",
+      "anchor": "Procedure/4vp51cumb0-39u0",
+      "questions": [
+        "After the gallbladder operation, what did the patient report at the navel and what did each exam document through the recheck?",
+        "Reconstruct the abdominal port history, distinguishing the mark on clothing from evidence of current bleeding and the later appearance."
+      ]
+    },
+    {
+      "caseId": "pr1kikaa1v-j57v",
+      "pid": "Patient/fm34dp9ptr-kmdl",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "Before my next visit can you check whether everyone agrees that I tried the iron, why I might have stopped it and whether my energy changed?",
+        "What was prescribed for my fatigue, what did my daughter and I each say about taking it, and how did I feel at follow-up?"
+      ]
+    },
+    {
+      "caseId": "0c9ejeiiu6-2euo",
+      "pid": "Patient/khm7521uic-rkl7",
+      "role": "infection",
+      "anchor": "Procedure/inide3dxv1-6wa8",
+      "questions": [
+        "After the shoulder repair, what brought the patient to outside emergency care and what examination findings can be verified?",
+        "Put the post-op shoulder call and the records request in order. Does the chart show what the outside team found or decided?"
+      ]
+    },
+    {
+      "caseId": "zr444j91j1-vdg4",
+      "pid": "Patient/okpyfa7vdc-nga0",
+      "role": "infection",
+      "anchor": "Procedure/kapg2xccvs-665s",
+      "questions": [
+        "After lumpectomy, can we tell whether the later wetness came from the incision or the drain? Separate the patient report from observed output.",
+        "What did nursing see in the bulb and what did the patient later notice? Can the breast incision be identified as the source?"
+      ]
+    },
+    {
+      "caseId": "anghblg876-pkvt",
+      "pid": "Patient/o1dlzoxn0w-i9xf",
+      "role": "patient",
+      "anchor": null,
+      "questions": [
+        "What did I try for headaches and why did I quit? Did the diary later show fewer headaches?",
+        "Can I tell my new neurologist which treatment I tried, what worried me about it and how often my headaches happened afterward?"
+      ]
+    }
+  ],
+  "similarity": [
+    {
+      "pid": "Patient/bm5qnum5yo-84dj",
+      "question": "I had to change the time of my review because of a work shift. Which other readmitted patients had similar trouble fitting follow-up around employment?"
+    },
+    {
+      "pid": "Patient/7ns6b6pj92-4q3j",
+      "question": "Who else had trouble scheduling the follow-up visit because they needed someone to care for a dependent?"
+    },
+    {
+      "pid": "Patient/evjhaqbqlq-d5gn",
+      "question": "I didn’t know where or when to go because my instructions disagreed. Find patients with conflicting follow-up appointment details."
+    },
+    {
+      "pid": "Patient/gqjp99zxwx-b51a",
+      "question": "Which peers also could not get a new prescription filled before the follow-up visit?"
+    }
+  ],
+  "populationQuestion": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts."
+}

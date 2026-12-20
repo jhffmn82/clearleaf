@@ -86,6 +86,15 @@ main{max-width:1430px;margin:auto;padding:30px var(--pad) 36px;overflow-wrap:any
 .card{border-radius:17px;background:#fff;padding:23px 25px;border:1px solid var(--line);box-shadow:0 2px 4px #12372c03;margin-bottom:21px;min-width:0}
 .heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;min-height:27px}
 .abstract p{font-size:15px;line-height:1.94;color:#344f4a;font-weight:500;margin:0 0 19px}
+.atlas-records{overflow-wrap:anywhere}
+.atlas-records .heading{flex-wrap:wrap}
+.atlas-records>p{font-size:13px;color:var(--muted)}
+.atlas-records>details{margin:0;border-bottom:0;padding:13px 0}
+.atlas-record{padding:15px 0 5px}
+.atlas-record+.atlas-record{border-top:1px solid var(--line);margin-top:10px}
+.atlas-record p{white-space:pre-line;line-height:1.65;margin:4px 0}
+.atlas-record .inline{max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.atlas-record details{margin:4px 0;border:0;padding:0}
 .cite,.quote,.byline{display:inline;line-height:inherit;border-radius:4px}
 .cite:hover,.quote:hover{color:#084e41;background:#eff9f4}
 .cite sup{vertical-align:super;font-size:10.5px;border-radius:5px;padding:1px 5px;background:#dcf2e9;color:#096a50;font-weight:800;margin:0 1px 0 4px;line-height:1}

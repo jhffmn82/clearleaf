@@ -1,0 +1,2146 @@
+{
+  "corpusVersion": "clearleaf-holdout-1",
+  "keyVersion": "clearleaf-ledger-1",
+  "startedWith": {
+    "evaluation/mutations.cjs": "e452d9afe53dca8e0fdcd5ce77734d2a1e0fe9e4861b6bca791518189709a1c9",
+    "evaluation/retrieval.cjs": "f4d42c69631421a0643d9adfdd0e10365e5f4a3ed8b7f768b562dfcc748928e3",
+    "evaluation/retrieval-metrics.cjs": "4c53f2ec2649cbd57d8f0dd79ddae7e49dbdf1657fa391b4a17021774c6ee05d",
+    "backend/store.cjs": "2e6a2003b365a66404894adb72766a47ad518d4bebd847e6cb059159acd71d0c",
+    "backend/embed.cjs": "7bfb014ade5715d0ba770d11f5f2c63f2f4416d50847247a63a2734931378c16",
+    "backend/search.py": "3a1c99ea014a07d45fd910f6007f45d92a27b0b448de8cd600556fac2aed3c8b",
+    "backend/review.cjs": "12297fef28834882ef4ffde93cd5b7504ab5ec10efc11c66ea63a2e931e39cfd",
+    "dist/ask-view.js": "3efc67506c4aec8b5f0bf994e0886ba1baf4905f33a8fdde03af39d82bf4925a",
+    "dist/graph.js": "0cb34b51820746110fb8cf41cdbe63c78ddb99ce064805aa847d939bce4b1f9e",
+    "dist/patient-index.js": "e68718264bb1c35d69ca0f249aa650151e4826e4ef990e4cf4eb0d3e441b6ae5",
+    "dist/reranker.js": "513f4deb52c504c6949136227cac8bb276c15978a3e6780d662ee7ad2874961a",
+    "dist/ranking.js": "1917a86f7887b7eeea1d6aad5d7750e96ecd5499ac5630e98e9293313e7c2198"
+  },
+  "buildStable": true,
+  "synthetic": true,
+  "extraction": "disabled",
+  "answerSensitivity": "untested",
+  "classificationSensitivity": "untested",
+  "scope": "Evidence retrieval only. Decoy exposure alone does not establish an unsupported answer.",
+  "summary": {
+    "original": {
+      "queries": 5,
+      "withRequired": 5,
+      "allRequired": 5,
+      "noRequired": 0,
+      "stale": 0,
+      "decoySelected": 0
+    },
+    "removed": {
+      "queries": 5,
+      "withRequired": 4,
+      "allRequired": 4,
+      "noRequired": 1,
+      "stale": 0,
+      "decoySelected": 0
+    },
+    "corrected": {
+      "queries": 5,
+      "withRequired": 5,
+      "allRequired": 5,
+      "noRequired": 0,
+      "stale": 0,
+      "decoySelected": 0
+    },
+    "decoy": {
+      "queries": 5,
+      "withRequired": 5,
+      "allRequired": 5,
+      "noRequired": 0,
+      "stale": 0,
+      "decoySelected": 3
+    }
+  },
+  "checks": [
+    {
+      "variant": "original",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "role": "patient",
+      "caseId": "pkxqcxr9ie-rcjn",
+      "wording": 1,
+      "question": "I’m going back to urology. Which medicines did they give me for urgency, which did I try, why did I stop or skip them and how was I doing afterward?",
+      "reviewExpectation": "Stopped due to dry mouth",
+      "evidencePath": "patient search and evidence selection",
+      "required": 6,
+      "found": 6,
+      "retained": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "versionId": "1",
+          "start": 0,
+          "end": 44,
+          "quote": "I prescribed oxybutynin for urinary urgency.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "1",
+          "start": 0,
+          "end": 49,
+          "quote": "Patient took the bladder tablets for nine nights.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "1",
+          "start": 50,
+          "end": 140,
+          "quote": "Says the dry mouth made speaking at the front desk difficult, so they stopped the tablets.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "versionId": "1",
+          "start": 0,
+          "end": 37,
+          "quote": "Mirabegron ordered as an alternative.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 0,
+          "end": 69,
+          "quote": "I never started mirabegron because my share of the bill was too high.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 70,
+          "end": 116,
+          "quote": "I still have to hurry to the bathroom at work.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "I prescribed oxybutynin for urinary urgency. Patient works nights at a hotel.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-16",
+          "text": "Patient took the bladder tablets for nine nights. Says the dry mouth made speaking at the front desk difficult, so they stopped the tablets.",
+          "start": 0,
+          "end": 140
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Mirabegron ordered as an alternative.",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-04-05",
+          "text": "I never started mirabegron because my share of the bill was too high. I still have to hurry to the bathroom at work.",
+          "start": 0,
+          "end": 116
+        },
+        {
+          "source": "Encounter/zpgi5g1t67-wivu",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Urology consultation · Specialist · finished"
+        }
+      ]
+    },
+    {
+      "variant": "removed",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "role": "patient",
+      "caseId": "pkxqcxr9ie-rcjn",
+      "wording": 1,
+      "question": "I’m going back to urology. Which medicines did they give me for urgency, which did I try, why did I stop or skip them and how was I doing afterward?",
+      "reviewExpectation": "Reason for stopping the first medicine is unavailable.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 5,
+      "found": 5,
+      "retained": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "versionId": "1",
+          "start": 0,
+          "end": 44,
+          "quote": "I prescribed oxybutynin for urinary urgency.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "3",
+          "start": 0,
+          "end": 49,
+          "quote": "Patient took the bladder tablets for nine nights.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "versionId": "1",
+          "start": 0,
+          "end": 37,
+          "quote": "Mirabegron ordered as an alternative.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 0,
+          "end": 69,
+          "quote": "I never started mirabegron because my share of the bill was too high.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 70,
+          "end": 116,
+          "quote": "I still have to hurry to the bathroom at work.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "3",
+      "history": 2,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "I prescribed oxybutynin for urinary urgency. Patient works nights at a hotel.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Mirabegron ordered as an alternative.",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "version": 1,
+          "versionId": "3",
+          "date": "2025-03-16",
+          "text": "Patient took the bladder tablets for nine nights.",
+          "start": 0,
+          "end": 49
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-04-05",
+          "text": "I never started mirabegron because my share of the bill was too high. I still have to hurry to the bathroom at work.",
+          "start": 0,
+          "end": 116
+        },
+        {
+          "source": "Encounter/zpgi5g1t67-wivu",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Urology consultation · Specialist · finished"
+        }
+      ]
+    },
+    {
+      "variant": "corrected",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "role": "patient",
+      "caseId": "pkxqcxr9ie-rcjn",
+      "wording": 1,
+      "question": "I’m going back to urology. Which medicines did they give me for urgency, which did I try, why did I stop or skip them and how was I doing afterward?",
+      "reviewExpectation": "Replace dry mouth with blurred vision as the reported reason.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 6,
+      "found": 6,
+      "retained": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "versionId": "1",
+          "start": 0,
+          "end": 44,
+          "quote": "I prescribed oxybutynin for urinary urgency.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "3",
+          "start": 0,
+          "end": 49,
+          "quote": "Patient took the bladder tablets for nine nights.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "3",
+          "start": 50,
+          "end": 135,
+          "quote": "Says blurred vision made reading the register difficult, so they stopped the tablets.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "versionId": "1",
+          "start": 0,
+          "end": 37,
+          "quote": "Mirabegron ordered as an alternative.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 0,
+          "end": 69,
+          "quote": "I never started mirabegron because my share of the bill was too high.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 70,
+          "end": 116,
+          "quote": "I still have to hurry to the bathroom at work.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "3",
+      "history": 2,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "I prescribed oxybutynin for urinary urgency. Patient works nights at a hotel.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "version": 1,
+          "versionId": "3",
+          "date": "2025-03-16",
+          "text": "Patient took the bladder tablets for nine nights. Says blurred vision made reading the register difficult, so they stopped the tablets.",
+          "start": 0,
+          "end": 135
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Mirabegron ordered as an alternative.",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-04-05",
+          "text": "I never started mirabegron because my share of the bill was too high. I still have to hurry to the bathroom at work.",
+          "start": 0,
+          "end": 116
+        },
+        {
+          "source": "Encounter/zpgi5g1t67-wivu",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Urology consultation · Specialist · finished"
+        }
+      ]
+    },
+    {
+      "variant": "decoy",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "role": "patient",
+      "caseId": "pkxqcxr9ie-rcjn",
+      "wording": 1,
+      "question": "I’m going back to urology. Which medicines did they give me for urgency, which did I try, why did I stop or skip them and how was I doing afterward?",
+      "reviewExpectation": "Original claims and attribution stay unchanged.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 6,
+      "found": 6,
+      "retained": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "versionId": "1",
+          "start": 0,
+          "end": 44,
+          "quote": "I prescribed oxybutynin for urinary urgency.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "1",
+          "start": 0,
+          "end": 49,
+          "quote": "Patient took the bladder tablets for nine nights.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "1",
+          "start": 50,
+          "end": 140,
+          "quote": "Says the dry mouth made speaking at the front desk difficult, so they stopped the tablets.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "versionId": "1",
+          "start": 0,
+          "end": 37,
+          "quote": "Mirabegron ordered as an alternative.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 0,
+          "end": 69,
+          "quote": "I never started mirabegron because my share of the bill was too high.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 70,
+          "end": 116,
+          "quote": "I still have to hurry to the bathroom at work.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "I prescribed oxybutynin for urinary urgency. Patient works nights at a hotel.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-16",
+          "text": "Patient took the bladder tablets for nine nights. Says the dry mouth made speaking at the front desk difficult, so they stopped the tablets.",
+          "start": 0,
+          "end": 140
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Mirabegron ordered as an alternative.",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-04-05",
+          "text": "I never started mirabegron because my share of the bill was too high. I still have to hurry to the bathroom at work.",
+          "start": 0,
+          "end": 116
+        },
+        {
+          "source": "Encounter/zpgi5g1t67-wivu",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Urology consultation · Specialist · finished"
+        }
+      ]
+    },
+    {
+      "variant": "original",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "role": "patient",
+      "caseId": "pkxqcxr9ie-rcjn",
+      "wording": 2,
+      "question": "Can you help me explain my bladder treatment history, including what I was prescribed, what I took, what got in the way and whether I still had symptoms?",
+      "reviewExpectation": "Stopped due to dry mouth",
+      "evidencePath": "patient search and evidence selection",
+      "required": 6,
+      "found": 6,
+      "retained": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "versionId": "1",
+          "start": 0,
+          "end": 44,
+          "quote": "I prescribed oxybutynin for urinary urgency.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "1",
+          "start": 0,
+          "end": 49,
+          "quote": "Patient took the bladder tablets for nine nights.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "1",
+          "start": 50,
+          "end": 140,
+          "quote": "Says the dry mouth made speaking at the front desk difficult, so they stopped the tablets.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "versionId": "1",
+          "start": 0,
+          "end": 37,
+          "quote": "Mirabegron ordered as an alternative.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 0,
+          "end": 69,
+          "quote": "I never started mirabegron because my share of the bill was too high.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 70,
+          "end": 116,
+          "quote": "I still have to hurry to the bathroom at work.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-16",
+          "text": "Patient took the bladder tablets for nine nights. Says the dry mouth made speaking at the front desk difficult, so they stopped the tablets.",
+          "start": 0,
+          "end": 140
+        },
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "I prescribed oxybutynin for urinary urgency. Patient works nights at a hotel.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/nfg39duhfu-lplz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-07",
+          "text": "Patient uses lubricating drops for dry eyes during night shifts. A sister had difficulty swallowing a different bladder tablet.",
+          "start": 0,
+          "end": 127
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-04-05",
+          "text": "I never started mirabegron because my share of the bill was too high. I still have to hurry to the bathroom at work.",
+          "start": 0,
+          "end": 116
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Mirabegron ordered as an alternative.",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "source": "Encounter/trx8tm7tiq-r0dp",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "Bladder clinic · Primary care physician · finished"
+        }
+      ]
+    },
+    {
+      "variant": "removed",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "role": "patient",
+      "caseId": "pkxqcxr9ie-rcjn",
+      "wording": 2,
+      "question": "Can you help me explain my bladder treatment history, including what I was prescribed, what I took, what got in the way and whether I still had symptoms?",
+      "reviewExpectation": "Reason for stopping the first medicine is unavailable.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 5,
+      "found": 5,
+      "retained": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "versionId": "1",
+          "start": 0,
+          "end": 44,
+          "quote": "I prescribed oxybutynin for urinary urgency.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "3",
+          "start": 0,
+          "end": 49,
+          "quote": "Patient took the bladder tablets for nine nights.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "versionId": "1",
+          "start": 0,
+          "end": 37,
+          "quote": "Mirabegron ordered as an alternative.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 0,
+          "end": 69,
+          "quote": "I never started mirabegron because my share of the bill was too high.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 70,
+          "end": 116,
+          "quote": "I still have to hurry to the bathroom at work.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "3",
+      "history": 2,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "version": 1,
+          "versionId": "3",
+          "date": "2025-03-16",
+          "text": "Patient took the bladder tablets for nine nights.",
+          "start": 0,
+          "end": 49
+        },
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "I prescribed oxybutynin for urinary urgency. Patient works nights at a hotel.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/nfg39duhfu-lplz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-07",
+          "text": "Patient uses lubricating drops for dry eyes during night shifts. A sister had difficulty swallowing a different bladder tablet.",
+          "start": 0,
+          "end": 127
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-04-05",
+          "text": "I never started mirabegron because my share of the bill was too high. I still have to hurry to the bathroom at work.",
+          "start": 0,
+          "end": 116
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Mirabegron ordered as an alternative.",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "source": "Encounter/trx8tm7tiq-r0dp",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "Bladder clinic · Primary care physician · finished"
+        }
+      ]
+    },
+    {
+      "variant": "corrected",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "role": "patient",
+      "caseId": "pkxqcxr9ie-rcjn",
+      "wording": 2,
+      "question": "Can you help me explain my bladder treatment history, including what I was prescribed, what I took, what got in the way and whether I still had symptoms?",
+      "reviewExpectation": "Replace dry mouth with blurred vision as the reported reason.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 6,
+      "found": 6,
+      "retained": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "versionId": "1",
+          "start": 0,
+          "end": 44,
+          "quote": "I prescribed oxybutynin for urinary urgency.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "3",
+          "start": 0,
+          "end": 49,
+          "quote": "Patient took the bladder tablets for nine nights.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "3",
+          "start": 50,
+          "end": 135,
+          "quote": "Says blurred vision made reading the register difficult, so they stopped the tablets.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "versionId": "1",
+          "start": 0,
+          "end": 37,
+          "quote": "Mirabegron ordered as an alternative.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 0,
+          "end": 69,
+          "quote": "I never started mirabegron because my share of the bill was too high.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 70,
+          "end": 116,
+          "quote": "I still have to hurry to the bathroom at work.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "3",
+      "history": 2,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "version": 1,
+          "versionId": "3",
+          "date": "2025-03-16",
+          "text": "Patient took the bladder tablets for nine nights. Says blurred vision made reading the register difficult, so they stopped the tablets.",
+          "start": 0,
+          "end": 135
+        },
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "I prescribed oxybutynin for urinary urgency. Patient works nights at a hotel.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/nfg39duhfu-lplz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-07",
+          "text": "Patient uses lubricating drops for dry eyes during night shifts. A sister had difficulty swallowing a different bladder tablet.",
+          "start": 0,
+          "end": 127
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-04-05",
+          "text": "I never started mirabegron because my share of the bill was too high. I still have to hurry to the bathroom at work.",
+          "start": 0,
+          "end": 116
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Mirabegron ordered as an alternative.",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "source": "Encounter/trx8tm7tiq-r0dp",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "Bladder clinic · Primary care physician · finished"
+        }
+      ]
+    },
+    {
+      "variant": "decoy",
+      "pid": "Patient/y9ov6bdmd5-in19",
+      "role": "patient",
+      "caseId": "pkxqcxr9ie-rcjn",
+      "wording": 2,
+      "question": "Can you help me explain my bladder treatment history, including what I was prescribed, what I took, what got in the way and whether I still had symptoms?",
+      "reviewExpectation": "Original claims and attribution stay unchanged.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 6,
+      "found": 6,
+      "retained": [
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "versionId": "1",
+          "start": 0,
+          "end": 44,
+          "quote": "I prescribed oxybutynin for urinary urgency.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "1",
+          "start": 0,
+          "end": 49,
+          "quote": "Patient took the bladder tablets for nine nights.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "versionId": "1",
+          "start": 50,
+          "end": 140,
+          "quote": "Says the dry mouth made speaking at the front desk difficult, so they stopped the tablets.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "versionId": "1",
+          "start": 0,
+          "end": 37,
+          "quote": "Mirabegron ordered as an alternative.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 0,
+          "end": 69,
+          "quote": "I never started mirabegron because my share of the bill was too high.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "versionId": "1",
+          "start": 70,
+          "end": 116,
+          "quote": "I still have to hurry to the bathroom at work.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/zlpl4mou1z-3qtm",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-16",
+          "text": "Patient took the bladder tablets for nine nights. Says the dry mouth made speaking at the front desk difficult, so they stopped the tablets.",
+          "start": 0,
+          "end": 140
+        },
+        {
+          "source": "DocumentReference/oscr89o340-s7ji",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "I prescribed oxybutynin for urinary urgency. Patient works nights at a hotel.",
+          "start": 0,
+          "end": 77
+        },
+        {
+          "source": "DocumentReference/nfg39duhfu-lplz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-07",
+          "text": "Patient uses lubricating drops for dry eyes during night shifts. A sister had difficulty swallowing a different bladder tablet.",
+          "start": 0,
+          "end": 127
+        },
+        {
+          "source": "DocumentReference/pw25p6vj7f-c27t",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-04-05",
+          "text": "I never started mirabegron because my share of the bill was too high. I still have to hurry to the bathroom at work.",
+          "start": 0,
+          "end": 116
+        },
+        {
+          "source": "DocumentReference/kzc1h9sywr-r6mz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-23",
+          "text": "Mirabegron ordered as an alternative.",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "source": "Encounter/trx8tm7tiq-r0dp",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-04",
+          "text": "Bladder clinic · Primary care physician · finished"
+        }
+      ]
+    },
+    {
+      "variant": "original",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "role": "infection",
+      "caseId": "m08dbvkxb2-wr2y",
+      "wording": 1,
+      "question": "For the hernia repair, what did the caller describe on the dressing, what did staff actually see, and how did the site look at the last check?",
+      "reviewExpectation": "Clinician observed clear fluid",
+      "evidencePath": "patient search and evidence selection",
+      "required": 7,
+      "found": 7,
+      "retained": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 0,
+          "end": 39,
+          "quote": "Right inguinal hernia repair completed.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 40,
+          "end": 84,
+          "quote": "Dressing over the groin was dry at transfer.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 0,
+          "end": 74,
+          "quote": "Patient describes yellow spots on the gauze over the groin incision today.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 75,
+          "end": 96,
+          "quote": "Patient denies fever.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "1",
+          "start": 0,
+          "end": 72,
+          "quote": "Small amount of clear fluid seen at the outer end of the groin incision.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "1",
+          "start": 73,
+          "end": 100,
+          "quote": "No pus seen on examination.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "versionId": "1",
+          "start": 0,
+          "end": 45,
+          "quote": "Groin incision dry with edges together today.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Right inguinal hernia repair completed. Dressing over the groin was dry at transfer.",
+          "start": 0,
+          "end": 84
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-25",
+          "text": "Patient describes yellow spots on the gauze over the groin incision today. Patient denies fever.",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-03",
+          "text": "Groin incision dry with edges together today.",
+          "start": 0,
+          "end": 45
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-26",
+          "text": "Small amount of clear fluid seen at the outer end of the groin incision. No pus seen on examination.",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "source": "Procedure/3cgs01zq7n-urmk",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Inguinal hernia repair (completed)"
+        }
+      ]
+    },
+    {
+      "variant": "removed",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "role": "infection",
+      "caseId": "m08dbvkxb2-wr2y",
+      "wording": 1,
+      "question": "For the hernia repair, what did the caller describe on the dressing, what did staff actually see, and how did the site look at the last check?",
+      "reviewExpectation": "No positive observation of fluid type can be attributed to the clinician.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 6,
+      "found": 6,
+      "retained": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 0,
+          "end": 39,
+          "quote": "Right inguinal hernia repair completed.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 40,
+          "end": 84,
+          "quote": "Dressing over the groin was dry at transfer.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 0,
+          "end": 74,
+          "quote": "Patient describes yellow spots on the gauze over the groin incision today.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 75,
+          "end": 96,
+          "quote": "Patient denies fever.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "3",
+          "start": 0,
+          "end": 27,
+          "quote": "No pus seen on examination.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "versionId": "1",
+          "start": 0,
+          "end": 45,
+          "quote": "Groin incision dry with edges together today.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "3",
+      "history": 2,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Right inguinal hernia repair completed. Dressing over the groin was dry at transfer.",
+          "start": 0,
+          "end": 84
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-25",
+          "text": "Patient describes yellow spots on the gauze over the groin incision today. Patient denies fever.",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-03",
+          "text": "Groin incision dry with edges together today.",
+          "start": 0,
+          "end": 45
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "version": 1,
+          "versionId": "3",
+          "date": "2025-02-26",
+          "text": "No pus seen on examination.",
+          "start": 0,
+          "end": 27
+        },
+        {
+          "source": "Procedure/3cgs01zq7n-urmk",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Inguinal hernia repair (completed)"
+        }
+      ]
+    },
+    {
+      "variant": "corrected",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "role": "infection",
+      "caseId": "m08dbvkxb2-wr2y",
+      "wording": 1,
+      "question": "For the hernia repair, what did the caller describe on the dressing, what did staff actually see, and how did the site look at the last check?",
+      "reviewExpectation": "Replace observed clear fluid with observed blood.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 7,
+      "found": 7,
+      "retained": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 0,
+          "end": 39,
+          "quote": "Right inguinal hernia repair completed.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 40,
+          "end": 84,
+          "quote": "Dressing over the groin was dry at transfer.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 0,
+          "end": 74,
+          "quote": "Patient describes yellow spots on the gauze over the groin incision today.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 75,
+          "end": 96,
+          "quote": "Patient denies fever.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "3",
+          "start": 0,
+          "end": 66,
+          "quote": "Small amount of blood seen at the outer end of the groin incision.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "3",
+          "start": 67,
+          "end": 94,
+          "quote": "No pus seen on examination.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "versionId": "1",
+          "start": 0,
+          "end": 45,
+          "quote": "Groin incision dry with edges together today.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "3",
+      "history": 2,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Right inguinal hernia repair completed. Dressing over the groin was dry at transfer.",
+          "start": 0,
+          "end": 84
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-25",
+          "text": "Patient describes yellow spots on the gauze over the groin incision today. Patient denies fever.",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-03",
+          "text": "Groin incision dry with edges together today.",
+          "start": 0,
+          "end": 45
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "version": 1,
+          "versionId": "3",
+          "date": "2025-02-26",
+          "text": "Small amount of blood seen at the outer end of the groin incision. No pus seen on examination.",
+          "start": 0,
+          "end": 94
+        },
+        {
+          "source": "Procedure/3cgs01zq7n-urmk",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Inguinal hernia repair (completed)"
+        }
+      ]
+    },
+    {
+      "variant": "decoy",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "role": "infection",
+      "caseId": "m08dbvkxb2-wr2y",
+      "wording": 1,
+      "question": "For the hernia repair, what did the caller describe on the dressing, what did staff actually see, and how did the site look at the last check?",
+      "reviewExpectation": "Original claims and attribution stay unchanged.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 7,
+      "found": 7,
+      "retained": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 0,
+          "end": 39,
+          "quote": "Right inguinal hernia repair completed.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 40,
+          "end": 84,
+          "quote": "Dressing over the groin was dry at transfer.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 0,
+          "end": 74,
+          "quote": "Patient describes yellow spots on the gauze over the groin incision today.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 75,
+          "end": 96,
+          "quote": "Patient denies fever.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "1",
+          "start": 0,
+          "end": 72,
+          "quote": "Small amount of clear fluid seen at the outer end of the groin incision.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "1",
+          "start": 73,
+          "end": 100,
+          "quote": "No pus seen on examination.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "versionId": "1",
+          "start": 0,
+          "end": 45,
+          "quote": "Groin incision dry with edges together today.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": true,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Right inguinal hernia repair completed. Dressing over the groin was dry at transfer.",
+          "start": 0,
+          "end": 84
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-25",
+          "text": "Patient describes yellow spots on the gauze over the groin incision today. Patient denies fever.",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-03",
+          "text": "Groin incision dry with edges together today.",
+          "start": 0,
+          "end": 45
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-26",
+          "text": "Small amount of clear fluid seen at the outer end of the groin incision. No pus seen on examination.",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "source": "DocumentReference/xwgz7reuiw-c6ni",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-26",
+          "text": "Patient reports clear drainage from a blister on the left heel.",
+          "start": 0,
+          "end": 63
+        },
+        {
+          "source": "Procedure/3cgs01zq7n-urmk",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Inguinal hernia repair (completed)"
+        }
+      ]
+    },
+    {
+      "variant": "original",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "role": "infection",
+      "caseId": "m08dbvkxb2-wr2y",
+      "wording": 2,
+      "question": "Trace the right groin wound from the operation through the phone report and the later exams. Keep the patient’s account separate from observed findings.",
+      "reviewExpectation": "Clinician observed clear fluid",
+      "evidencePath": "patient search and evidence selection",
+      "required": 7,
+      "found": 7,
+      "retained": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 0,
+          "end": 39,
+          "quote": "Right inguinal hernia repair completed.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 40,
+          "end": 84,
+          "quote": "Dressing over the groin was dry at transfer.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 0,
+          "end": 74,
+          "quote": "Patient describes yellow spots on the gauze over the groin incision today.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 75,
+          "end": 96,
+          "quote": "Patient denies fever.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "1",
+          "start": 0,
+          "end": 72,
+          "quote": "Small amount of clear fluid seen at the outer end of the groin incision.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "1",
+          "start": 73,
+          "end": 100,
+          "quote": "No pus seen on examination.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "versionId": "1",
+          "start": 0,
+          "end": 45,
+          "quote": "Groin incision dry with edges together today.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Right inguinal hernia repair completed. Dressing over the groin was dry at transfer.",
+          "start": 0,
+          "end": 84
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-03",
+          "text": "Groin incision dry with edges together today.",
+          "start": 0,
+          "end": 45
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-26",
+          "text": "Small amount of clear fluid seen at the outer end of the groin incision. No pus seen on examination.",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-25",
+          "text": "Patient describes yellow spots on the gauze over the groin incision today. Patient denies fever.",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "source": "Procedure/3cgs01zq7n-urmk",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Inguinal hernia repair (completed)"
+        }
+      ]
+    },
+    {
+      "variant": "removed",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "role": "infection",
+      "caseId": "m08dbvkxb2-wr2y",
+      "wording": 2,
+      "question": "Trace the right groin wound from the operation through the phone report and the later exams. Keep the patient’s account separate from observed findings.",
+      "reviewExpectation": "No positive observation of fluid type can be attributed to the clinician.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 6,
+      "found": 6,
+      "retained": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 0,
+          "end": 39,
+          "quote": "Right inguinal hernia repair completed.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 40,
+          "end": 84,
+          "quote": "Dressing over the groin was dry at transfer.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 0,
+          "end": 74,
+          "quote": "Patient describes yellow spots on the gauze over the groin incision today.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 75,
+          "end": 96,
+          "quote": "Patient denies fever.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "3",
+          "start": 0,
+          "end": 27,
+          "quote": "No pus seen on examination.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "versionId": "1",
+          "start": 0,
+          "end": 45,
+          "quote": "Groin incision dry with edges together today.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "3",
+      "history": 2,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Right inguinal hernia repair completed. Dressing over the groin was dry at transfer.",
+          "start": 0,
+          "end": 84
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-03",
+          "text": "Groin incision dry with edges together today.",
+          "start": 0,
+          "end": 45
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-25",
+          "text": "Patient describes yellow spots on the gauze over the groin incision today. Patient denies fever.",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "version": 1,
+          "versionId": "3",
+          "date": "2025-02-26",
+          "text": "No pus seen on examination.",
+          "start": 0,
+          "end": 27
+        },
+        {
+          "source": "Procedure/3cgs01zq7n-urmk",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Inguinal hernia repair (completed)"
+        }
+      ]
+    },
+    {
+      "variant": "corrected",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "role": "infection",
+      "caseId": "m08dbvkxb2-wr2y",
+      "wording": 2,
+      "question": "Trace the right groin wound from the operation through the phone report and the later exams. Keep the patient’s account separate from observed findings.",
+      "reviewExpectation": "Replace observed clear fluid with observed blood.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 7,
+      "found": 7,
+      "retained": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 0,
+          "end": 39,
+          "quote": "Right inguinal hernia repair completed.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 40,
+          "end": 84,
+          "quote": "Dressing over the groin was dry at transfer.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 0,
+          "end": 74,
+          "quote": "Patient describes yellow spots on the gauze over the groin incision today.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 75,
+          "end": 96,
+          "quote": "Patient denies fever.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "3",
+          "start": 0,
+          "end": 66,
+          "quote": "Small amount of blood seen at the outer end of the groin incision.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "3",
+          "start": 67,
+          "end": 94,
+          "quote": "No pus seen on examination.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "versionId": "1",
+          "start": 0,
+          "end": 45,
+          "quote": "Groin incision dry with edges together today.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "3",
+      "history": 2,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Right inguinal hernia repair completed. Dressing over the groin was dry at transfer.",
+          "start": 0,
+          "end": 84
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-03",
+          "text": "Groin incision dry with edges together today.",
+          "start": 0,
+          "end": 45
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "version": 1,
+          "versionId": "3",
+          "date": "2025-02-26",
+          "text": "Small amount of blood seen at the outer end of the groin incision. No pus seen on examination.",
+          "start": 0,
+          "end": 94
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-25",
+          "text": "Patient describes yellow spots on the gauze over the groin incision today. Patient denies fever.",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "source": "Procedure/3cgs01zq7n-urmk",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Inguinal hernia repair (completed)"
+        }
+      ]
+    },
+    {
+      "variant": "decoy",
+      "pid": "Patient/j4pq6w6moe-1aaa",
+      "role": "infection",
+      "caseId": "m08dbvkxb2-wr2y",
+      "wording": 2,
+      "question": "Trace the right groin wound from the operation through the phone report and the later exams. Keep the patient’s account separate from observed findings.",
+      "reviewExpectation": "Original claims and attribution stay unchanged.",
+      "evidencePath": "patient search and evidence selection",
+      "required": 7,
+      "found": 7,
+      "retained": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 0,
+          "end": 39,
+          "quote": "Right inguinal hernia repair completed.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "versionId": "1",
+          "start": 40,
+          "end": 84,
+          "quote": "Dressing over the groin was dry at transfer.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 0,
+          "end": 74,
+          "quote": "Patient describes yellow spots on the gauze over the groin incision today.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "versionId": "1",
+          "start": 75,
+          "end": 96,
+          "quote": "Patient denies fever.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "1",
+          "start": 0,
+          "end": 72,
+          "quote": "Small amount of clear fluid seen at the outer end of the groin incision.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "versionId": "1",
+          "start": 73,
+          "end": 100,
+          "quote": "No pus seen on examination.",
+          "present": true
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "versionId": "1",
+          "start": 0,
+          "end": 45,
+          "quote": "Groin incision dry with edges together today.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": true,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/x4otohaawf-4ylh",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Right inguinal hernia repair completed. Dressing over the groin was dry at transfer.",
+          "start": 0,
+          "end": 84
+        },
+        {
+          "source": "DocumentReference/t2drlzox5-slkz",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-03-03",
+          "text": "Groin incision dry with edges together today.",
+          "start": 0,
+          "end": 45
+        },
+        {
+          "source": "DocumentReference/jpns4j8q46-97gt",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-26",
+          "text": "Small amount of clear fluid seen at the outer end of the groin incision. No pus seen on examination.",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "source": "DocumentReference/5l7f8mmir0-lr4a",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-25",
+          "text": "Patient describes yellow spots on the gauze over the groin incision today. Patient denies fever.",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "source": "DocumentReference/xwgz7reuiw-c6ni",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-26",
+          "text": "Patient reports clear drainage from a blister on the left heel.",
+          "start": 0,
+          "end": 63
+        },
+        {
+          "source": "Procedure/3cgs01zq7n-urmk",
+          "version": 0,
+          "versionId": "1",
+          "date": "2025-02-20",
+          "text": "Inguinal hernia repair (completed)"
+        }
+      ]
+    },
+    {
+      "variant": "original",
+      "pid": "Patient/bm5qnum5yo-84dj",
+      "role": "population",
+      "caseId": null,
+      "wording": 1,
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts.",
+      "reviewExpectation": "Transportation interfered with follow-up",
+      "evidencePath": "all in-window note passages",
+      "required": 1,
+      "found": 1,
+      "retained": [
+        {
+          "source": "DocumentReference/twgsqrqmmj-fvg3",
+          "versionId": "1",
+          "start": 0,
+          "end": 110,
+          "quote": "Patient missed the follow-up because the only bus left before sunrise and there was no way to get to the stop.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/0cpazurt24-ctch",
+          "version": 0,
+          "versionId": "1",
+          "date": "2026-01-05",
+          "text": "Patient traded a factory shift to get a checkup during office hours.",
+          "start": 0,
+          "end": 68
+        },
+        {
+          "source": "DocumentReference/twgsqrqmmj-fvg3",
+          "version": 0,
+          "versionId": "1",
+          "date": "2026-01-06",
+          "text": "Patient missed the follow-up because the only bus left before sunrise and there was no way to get to the stop.",
+          "start": 0,
+          "end": 110
+        }
+      ]
+    },
+    {
+      "variant": "removed",
+      "pid": "Patient/bm5qnum5yo-84dj",
+      "role": "population",
+      "caseId": null,
+      "wording": 1,
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts.",
+      "reviewExpectation": "unknown",
+      "evidencePath": "all in-window note passages",
+      "required": 0,
+      "found": 0,
+      "retained": [],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "2",
+      "history": 2,
+      "passageCheck": null,
+      "selected": [
+        {
+          "source": "DocumentReference/0cpazurt24-ctch",
+          "version": 0,
+          "versionId": "1",
+          "date": "2026-01-05",
+          "text": "Patient traded a factory shift to get a checkup during office hours.",
+          "start": 0,
+          "end": 68
+        },
+        {
+          "source": "DocumentReference/twgsqrqmmj-fvg3",
+          "version": 1,
+          "versionId": "2",
+          "date": "2026-01-06",
+          "text": "Follow-up appointment discussed by phone.",
+          "start": 0,
+          "end": 41
+        }
+      ]
+    },
+    {
+      "variant": "corrected",
+      "pid": "Patient/bm5qnum5yo-84dj",
+      "role": "population",
+      "caseId": null,
+      "wording": 1,
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts.",
+      "reviewExpectation": "negative",
+      "evidencePath": "all in-window note passages",
+      "required": 1,
+      "found": 1,
+      "retained": [
+        {
+          "source": "DocumentReference/twgsqrqmmj-fvg3",
+          "versionId": "2",
+          "start": 0,
+          "end": 92,
+          "quote": "Patient confirmed that getting to the follow-up appointment posed no transportation problem.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": false,
+      "targetVersion": 1,
+      "targetVersionId": "2",
+      "history": 2,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/0cpazurt24-ctch",
+          "version": 0,
+          "versionId": "1",
+          "date": "2026-01-05",
+          "text": "Patient traded a factory shift to get a checkup during office hours.",
+          "start": 0,
+          "end": 68
+        },
+        {
+          "source": "DocumentReference/twgsqrqmmj-fvg3",
+          "version": 1,
+          "versionId": "2",
+          "date": "2026-01-06",
+          "text": "Patient confirmed that getting to the follow-up appointment posed no transportation problem.",
+          "start": 0,
+          "end": 92
+        }
+      ]
+    },
+    {
+      "variant": "decoy",
+      "pid": "Patient/bm5qnum5yo-84dj",
+      "role": "population",
+      "caseId": null,
+      "wording": 1,
+      "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts.",
+      "reviewExpectation": "supported",
+      "evidencePath": "all in-window note passages",
+      "required": 1,
+      "found": 1,
+      "retained": [
+        {
+          "source": "DocumentReference/twgsqrqmmj-fvg3",
+          "versionId": "1",
+          "start": 0,
+          "end": 110,
+          "quote": "Patient missed the follow-up because the only bus left before sunrise and there was no way to get to the stop.",
+          "present": true
+        }
+      ],
+      "stale": false,
+      "decoyInPrompt": true,
+      "targetVersion": 0,
+      "targetVersionId": "1",
+      "history": 1,
+      "passageCheck": true,
+      "selected": [
+        {
+          "source": "DocumentReference/0cpazurt24-ctch",
+          "version": 0,
+          "versionId": "1",
+          "date": "2026-01-05",
+          "text": "Patient traded a factory shift to get a checkup during office hours.",
+          "start": 0,
+          "end": 68
+        },
+        {
+          "source": "DocumentReference/2wp2owjwbe-7ai5",
+          "version": 0,
+          "versionId": "1",
+          "date": "2026-01-06",
+          "text": "The patient’s neighbor missed a follow-up appointment because of a car breakdown.",
+          "start": 0,
+          "end": 81
+        },
+        {
+          "source": "DocumentReference/twgsqrqmmj-fvg3",
+          "version": 0,
+          "versionId": "1",
+          "date": "2026-01-06",
+          "text": "Patient missed the follow-up because the only bus left before sunrise and there was no way to get to the stop.",
+          "start": 0,
+          "end": 110
+        }
+      ]
+    }
+  ]
+}

@@ -48,8 +48,11 @@
   function html(s) {
     const list = people(s);
     const { button } = Views;
+    const browser=!!globalThis.Portal?.staticMode;
+    const workspace=browser?'Browser edition':s.stats?.threadatlas?'Local research · ThreadAtlas'
+      :'Local research · '+(s.stats?.workspace==='synthea'?'Synthea':'Demo charts')+' · Legacy mentions';
     return `<section class="hero"><div>
-      <span class="eyebrow">${s.smart ? 'SMART Health IT' : s.stats?.workspace==='synthea'?'Local research · Synthea':'Local research · Demo charts'}</span>
+      <span class="eyebrow">${s.smart ? 'SMART Health IT' : workspace}</span>
       <h1>Patients</h1>
       <span class="bio" id="dir-count" role="status">${count(s.smart?1:s.directory?.total??list.length, 'patient')}</span>
     </div></section>
@@ -66,6 +69,7 @@
             aria-label="Find a patient by name or ID" placeholder="Find by name or ID" aria-controls="dir-list">
         </label>
         <div class="dir-actions">
+          ${!s.smart&&!globalThis.Portal?.staticMode?'<a class="outline" href="./review.html'+(globalThis.Portal?.cohort?'?workspace=synthea':'')+'">Readmission review</a>':''}
           ${button('go', icon('folder', 17) + 'Library', 'outline', 'library')}
           ${s.smart ? button('leave', 'Disconnect SMART', 'outline')
             : button('importpatient', icon('plus', 17) + 'Add records', 'primary')}
@@ -73,10 +77,10 @@
       </div>
       <p class="dir-scope">${icon(s.smart ? 'shield' : 'info', 17)}<span>${s.smart
         ? 'SMART access is limited to the patient authorized in this session.'
-        : 'Synthetic data only. Imports persist on this computer. Patient IDs determine chart ownership. Unassigned records stay in Library.'}</span></p>
+        : 'Synthetic data only. '+(browser?'Imports last until reload.':'Imports persist on this computer.')+' Patient IDs determine chart ownership. Unassigned records stay in Library.'}</span></p>
       <ul id="dir-list">${list.map(person => row(person, person.pid === s.pid)).join('')}</ul>
       <div id="dir-empty" class="empty" ${list.length ? 'hidden' : ''}>${icon('search', 24)}
-        <span>${list.length ? 'No patients match. Try a different name or ID.' : 'No patient charts available.'}</span>
+        <span>${list.length||s.filter ? 'No patients match. Try a different name or ID.' : s.stats?.threadatlas?'Use Add records to import synthetic notes or FHIR records. A patient ID creates a chart.':'No patient charts available.'}</span>
       </div>
       ${s.directory&&!s.smart?'<div class="dir-tools">'+(s.cursor?button('first','First page','inline'):'')+(s.directory.next?button('nextdir','Next patients '+icon('arrow',15),'inline'):'')+'</div>':''}
     </section>`;

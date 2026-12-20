@@ -7,14 +7,30 @@ require('../dist/about.js');
 const definitions = html => [...html.matchAll(/<pre><code>([\s\S]+?)<\/code><\/pre>/g)]
   .map(([,text]) => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&'));
 
-test('About exposes four fixed diagrams without chart or session data', () => {
+test('About exposes five fixed diagrams without chart or session data', () => {
   const sample = About.html();
   const smart = About.html({smart:true,query:'PrivateQuestion',pid:'HiddenId',apiKey:'SecretKey'});
   assert.match(sample, /id="about-metrics"/);
   assert.match(smart, /one authorized patient/);
   assert.doesNotMatch(smart, /PrivateQuestion|HiddenId|SecretKey/);
-  assert.equal(definitions(sample).length, 4);
+  assert.equal(definitions(sample).length, 5);
   assert.deepEqual(definitions(sample), definitions(smart));
+});
+
+test('About separates the authored histories, local readmission review and older panel study', () => {
+  const html=About.html({hosted:true});
+  assert.match(html,/href="\.\/stories\.html"/);
+  assert.match(html,/href="\.\/stories\.html#infection"/);
+  assert.match(html,/127\.0\.0\.1:4177\/review\.html/);
+  assert.match(html,/Earlier panel demonstration/);
+  const [,history,atlas,ask,population]=definitions(html);
+  assert.match(atlas,/Quoted facts/);
+  assert.match(atlas,/Recheck or drop/);
+  assert.match(atlas,/SQLite \+ BGE/);
+  assert.match(history,/Reported use/);
+  assert.match(ask,/Original passages/);
+  assert.match(population,/Return within 30 days/);
+  assert.match(population,/No usable notes/);
 });
 
 test('bundled Mermaid generates accessible SVG locally in both orientations', async () => {

@@ -160,7 +160,7 @@
 
   // No partial results escape a failed run. An explicit skip is permitted,
   // but a missing ordinal, forged quote or failed request rejects the run.
-  async function processNote(text, day, apiKey, signal) {
+  async function processNote(text, day, apiKey, signal, onRequest) {
     const parts = spans(text, day);
     if (!parts.length) return { entries: [], models: [], requests: 0 };
     const all = [], models = new Set(), provenance = new Map();
@@ -169,6 +169,7 @@
       const key = credential(text, apiKey);
       for (const batch of batches(text, parts)) {
         requests++;
+        onRequest?.(requests);
         const result = await request(text, batch, key, true, signal);
         models.add(result.model);
         for (const entry of result.entries) { all.push(entry); provenance.set(JSON.stringify(entry), result.model); }
@@ -180,5 +181,5 @@
     return {entries,models:[...models],requests,attribution:entries.map(e=>provenance.get(JSON.stringify(e)))};
   }
 
-  globalThis.ReadNote = Object.freeze({ extract, validate, process: processNote });
+  globalThis.ReadNote = Object.freeze({ extract, validate, process: processNote, prompt: 'openrouter-mentions-1' });
 })();

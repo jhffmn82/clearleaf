@@ -1,0 +1,153 @@
+{
+  "corpusVersion": "clearleaf-holdout-1",
+  "keyVersion": "clearleaf-ledger-1",
+  "status": "Author freeze. Independent reviewer sign-off pending.",
+  "origin": "Independently authored synthetic FHIR R4 test records. No patient exports or generated answers in chart payloads.",
+  "digestMethod": "SHA-256 of UTF-8 JSON.stringify(JSON.parse(file)), preserving object key order.",
+  "readOnlyInputs": [
+    "charts.json",
+    "population.json",
+    "inputs.json"
+  ],
+  "scoringOnly": [
+    "gold.json"
+  ],
+  "challengeInputs": [
+    "updates.json"
+  ],
+  "scope": {
+    "unit": "distinct patient",
+    "index": "Earliest finished IMP discharge in January 2026 UTC",
+    "indexStart": "2026-01-01T00:00:00Z",
+    "indexEndExclusive": "2026-02-01T00:00:00Z",
+    "return": "First different finished IMP admission strictly after discharge, at most 720 hours later",
+    "evidence": "DocumentReference.date in [index discharge, return admission]",
+    "similarity": "Same eligible patients except the index patient"
+  },
+  "counts": {
+    "cases": 24,
+    "questions": 48,
+    "population": 40,
+    "eligible": 32,
+    "controls": 8,
+    "referenceFacts": 206,
+    "similaritySeeds": 4,
+    "peersPerSeed": 6
+  },
+  "splits": {
+    "development": {
+      "patients": 2,
+      "resources": 16,
+      "documents": 6,
+      "patientIds": [
+        "Patient/7h1v9gmrpn-wcjt",
+        "Patient/pzfs5amc4v-7w81"
+      ]
+    },
+    "demonstration": {
+      "patients": 12,
+      "resources": 172,
+      "documents": 35,
+      "patientIds": [
+        "Patient/cldemo-incision",
+        "Patient/cldemo-review-0",
+        "Patient/cldemo-review-1",
+        "Patient/cldemo-review-2",
+        "Patient/cldemo-review-3",
+        "Patient/cldemo-review-4",
+        "Patient/cldemo-review-5",
+        "Patient/cldemo-review-6",
+        "Patient/cldemo-review-7",
+        "Patient/cldemo-treatment",
+        "Patient/eli",
+        "Patient/maya"
+      ]
+    },
+    "longitudinal": {
+      "patients": 24,
+      "resources": 221,
+      "documents": 88,
+      "patientIds": [
+        "Patient/9vmei8boo2-u2ns",
+        "Patient/ctxt8h9ewq-md0w",
+        "Patient/cydi49ydjg-xe2e",
+        "Patient/fm34dp9ptr-kmdl",
+        "Patient/gnz6ls5g46-4dmr",
+        "Patient/h5r6i19zv8-29t1",
+        "Patient/i655rtmxir-2dyp",
+        "Patient/j4pq6w6moe-1aaa",
+        "Patient/jsb7vy2nhu-d1a8",
+        "Patient/k1zoou4gnz-lrkr",
+        "Patient/khm7521uic-rkl7",
+        "Patient/lv6okgm48a-4b6f",
+        "Patient/m6zwxoeot7-t1aq",
+        "Patient/n5b6ulgwnd-tigd",
+        "Patient/n9ehim0cvf-o9bm",
+        "Patient/o1dlzoxn0w-i9xf",
+        "Patient/okpyfa7vdc-nga0",
+        "Patient/prcpvvnjyi-0ugv",
+        "Patient/u86usbsy6d-g38t",
+        "Patient/ue6wotke5g-5p4q",
+        "Patient/vne8lsa73x-0ay8",
+        "Patient/vsa1ym2beo-l82f",
+        "Patient/y9ov6bdmd5-in19",
+        "Patient/z4ak58qt3d-05uu"
+      ]
+    },
+    "population": {
+      "patients": 40,
+      "resources": 295,
+      "documents": 82,
+      "patientIds": [
+        "Patient/1uf9z8gwk3-0auo",
+        "Patient/2oy5gdejjq-j7ww",
+        "Patient/3na9nj8mj8-zttk",
+        "Patient/4dk560iswa-fes6",
+        "Patient/6py8crs3h2-stt7",
+        "Patient/6rcxplpuwg-7sao",
+        "Patient/7ns6b6pj92-4q3j",
+        "Patient/82v5i0og6x-djnb",
+        "Patient/al6pcdmndz-qamw",
+        "Patient/at0vi3bmuv-rfx7",
+        "Patient/bgtejjz70v-jxr8",
+        "Patient/bm5qnum5yo-84dj",
+        "Patient/bvzq2pntgd-765s",
+        "Patient/bxz21s33h5-ncys",
+        "Patient/c8mi869x91-1p85",
+        "Patient/cvuy4j6a47-mwvl",
+        "Patient/cz1s1cb7in-bl4i",
+        "Patient/divd2m6nvf-evnp",
+        "Patient/evjhaqbqlq-d5gn",
+        "Patient/fc1pghvf2w-s6ge",
+        "Patient/g2liztwoal-9kxs",
+        "Patient/gqjp99zxwx-b51a",
+        "Patient/gzl65lc7i4-riwl",
+        "Patient/jk2439hqfx-9exv",
+        "Patient/jpxotcpw1b-paeu",
+        "Patient/jtgrw0uykg-jxsv",
+        "Patient/laac3qbbj4-xdj2",
+        "Patient/mg4giskjv2-9cl7",
+        "Patient/msh6lwfirs-v4bl",
+        "Patient/n9287eew83-7f5k",
+        "Patient/q8phdy9rs8-5vzq",
+        "Patient/r67j1s6bt2-fxv2",
+        "Patient/rcpt3l2duy-8azi",
+        "Patient/te6zk677ph-kwi5",
+        "Patient/tk8vtdwqry-jtip",
+        "Patient/tyagbdnae4-jnnw",
+        "Patient/uwxzq8kcsq-p20j",
+        "Patient/ya4e4dynec-sotk",
+        "Patient/ylg3yzpu9j-tasa",
+        "Patient/zv54133ocu-158l"
+      ]
+    }
+  },
+  "sha256": {
+    "charts.json": "80fdfbdbd2c5a75ad6c8460d958e894b4d44d304472b15073f5d35c7c81b4542",
+    "population.json": "06165f36c8527af64b5bce579fa647c1afd5edcef252d4dc878dc77dda71b99c",
+    "development.json": "c800b4fcfe4f924c231e35837814f2a24d8efdd78f449b719cf5c402dc3095f2",
+    "updates.json": "1faf0f421f9abf8647500f8687ac6e55ad9d1d53d62534d7e5ed3d9c83fcfc22",
+    "inputs.json": "635b5a22f22b0855418499ce3bfc3c541ec923ce45644f5b7b5cfd0d41259353",
+    "gold.json": "56e78ab37d79ff3b90481bd00d0b5adc39cea6514482f78a247f723f4da4b292"
+  }
+}

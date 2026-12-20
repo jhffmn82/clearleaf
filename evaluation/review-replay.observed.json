@@ -1,0 +1,1017 @@
+{
+  "purpose": "Workflow test only. Original draft predictions are archived. Every model label and manual decision on the added patient is scripted test data.",
+  "archive": {
+    "file": "review-drafts.json",
+    "source": "transport.predictions.json",
+    "sourceSha256": "04ffaef0007ae2e8f73a9ee43e22d00393908ac2c5995658c633ecd37f21f9a5"
+  },
+  "month": "2026-01",
+  "question": "Among patients readmitted within 30 days after discharge, did a transportation problem interfere with getting to an outpatient follow-up for that discharge? Review both supporting and opposing accounts.",
+  "ledger": "Each stage retains the original 32 rows unchanged. Append changed when present. Counts prefer manual over provisional decisions. Drafts and confirmed are separate and can overlap.",
+  "original": [
+    {
+      "pid": "Patient/1uf9z8gwk3-0auo",
+      "id": "b3f8ec4357ba036970abe6a1455defbccdb5e31c67211ba0a76df641c367b0a3",
+      "dischargeVisit": "Encounter/5f4asgivdj-z1j2",
+      "returnVisit": "Encounter/g5rjqjq4m0-alae",
+      "discharge": "2026-01-17T13:00:00Z",
+      "readmission": "2026-01-26T13:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/2oy5gdejjq-j7ww",
+      "id": "6a43df3c65d1823c9778c0b5d444aa95547774a87147d229156b22f88f924263",
+      "dischargeVisit": "Encounter/w4dq2bkpyq-8hmb",
+      "returnVisit": "Encounter/bo5wpbiisb-coge",
+      "discharge": "2026-01-07T13:00:00Z",
+      "readmission": "2026-02-06T13:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/3na9nj8mj8-zttk",
+      "id": "cc5d7da1fa723ffba6d0479d57e71f8b89b1c400549a7a68f9121ebd082af35c",
+      "dischargeVisit": "Encounter/n4ofvw8139-0ipe",
+      "returnVisit": "Encounter/esvijnq9ep-qoty",
+      "discharge": "2026-01-03T15:00:00Z",
+      "readmission": "2026-01-21T15:00:00Z",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "negative"
+    },
+    {
+      "pid": "Patient/4dk560iswa-fes6",
+      "id": "7d88cdb5919d487f8208a6ba40a7ac4b56666c0090de73f94629a7ca2abbf67a",
+      "dischargeVisit": "Encounter/xdktvdcg73-skib",
+      "returnVisit": "Encounter/zffjfre9dn-e30z",
+      "discharge": "2026-01-06T12:00:00Z",
+      "readmission": "2026-01-16T12:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/6py8crs3h2-stt7",
+      "id": "821b1e6f3af7c9c7cd24b33cd8a9515a71013983a4ec984e070f4c20e02032ca",
+      "dischargeVisit": "Encounter/769ech71sv-dc0s",
+      "returnVisit": "Encounter/m2cr1ucfz9-gypz",
+      "discharge": "2026-01-04T15:00:00Z",
+      "readmission": "2026-01-12T15:00:00Z",
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      },
+      "category": "unknown"
+    },
+    {
+      "pid": "Patient/7ns6b6pj92-4q3j",
+      "id": "767cb50d1b6d1300a45479173b77525c4f37dc8183b583cae516f4f22f20929f",
+      "dischargeVisit": "Encounter/zz7hic832h-ux7r",
+      "returnVisit": "Encounter/bhn8b7g3xi-w51m",
+      "discharge": "2026-01-02T15:00:00Z",
+      "readmission": "2026-01-19T15:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          3,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/82v5i0og6x-djnb",
+      "id": "8d91ce8a3eb324612d9ce5d3e1d90608bd1d8d871c4819f6658acdaaa415ae0a",
+      "dischargeVisit": "Encounter/70kim8bjng-tl61",
+      "returnVisit": "Encounter/wffw34pl5h-o3w9",
+      "discharge": "2026-01-20T14:00:00Z",
+      "readmission": "2026-02-13T14:00:00Z",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "negative"
+    },
+    {
+      "pid": "Patient/al6pcdmndz-qamw",
+      "id": "ea4bf880be6cd2c5d6c582cabee331c46dbd1136251bbc1ea79a707563eba836",
+      "dischargeVisit": "Encounter/ix08n77517-hhfa",
+      "returnVisit": "Encounter/qkz2ykh9w3-o5cc",
+      "discharge": "2026-01-22T14:00:00Z",
+      "readmission": "2026-01-29T14:00:00Z",
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      },
+      "category": "unknown"
+    },
+    {
+      "pid": "Patient/bm5qnum5yo-84dj",
+      "id": "5da94d3bbec7fe24eaa470e414f80ec80703c4fcce845693ee04936509f4e0d9",
+      "dischargeVisit": "Encounter/5b7rzaqyzn-3iok",
+      "returnVisit": "Encounter/clnj1opift-4e62",
+      "discharge": "2026-01-04T12:00:00Z",
+      "readmission": "2026-01-25T12:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/bvzq2pntgd-765s",
+      "id": "54d2598b738d4634992d8b332694a3dc215a813294041d7b2e9170b190b2f684",
+      "dischargeVisit": "Encounter/25jud7n3rb-oaes",
+      "returnVisit": "Encounter/b4p3tebtad-rywc",
+      "discharge": "2026-01-12T15:00:00Z",
+      "readmission": "2026-01-23T15:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/bxz21s33h5-ncys",
+      "id": "464fadea0a4ed28f697c95d5701e84ab5954401cd7c0934a77e4b20e59b7f628",
+      "dischargeVisit": "Encounter/ba8lctbhx9-b16q",
+      "returnVisit": "Encounter/xuy7g9328h-lnfv",
+      "discharge": "2026-01-21T14:00:00Z",
+      "readmission": "2026-02-01T14:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/c8mi869x91-1p85",
+      "id": "56b9ddc985065ab9312a836a55d9777926dfa66436ee2f15a2514f35a7365301",
+      "dischargeVisit": "Encounter/qgv95zakef-fh60",
+      "returnVisit": "Encounter/luuiq3079r-d2yr",
+      "discharge": "2026-01-05T12:00:00Z",
+      "readmission": "2026-01-30T12:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/cvuy4j6a47-mwvl",
+      "id": "fce4297efafab5f90ed4780ad3b0e604534db2d0bcbaa4a5f6a0704084e1d433",
+      "dischargeVisit": "Encounter/ucdnxllz4e-nc8m",
+      "returnVisit": "Encounter/wio81g1agn-dow3",
+      "discharge": "2026-01-13T15:00:00Z",
+      "readmission": "2026-01-22T15:00:00Z",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "negative"
+    },
+    {
+      "pid": "Patient/cz1s1cb7in-bl4i",
+      "id": "ece1b167b2f033a112f66bd3c014b53885dd054bdf5fb17d0a46a2b69b88a35d",
+      "dischargeVisit": "Encounter/6rgwwr4nv7-1r1a",
+      "returnVisit": "Encounter/cr728fyb73-gilf",
+      "discharge": "2026-01-14T15:00:00Z",
+      "readmission": "2026-01-30T15:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/divd2m6nvf-evnp",
+      "id": "bb6be2a79d57319c8f2de073948ca2c2d9375c397f7e7e0c66be7e6b61caad4a",
+      "dischargeVisit": "Encounter/hamdw3e79t-zay2",
+      "returnVisit": "Encounter/fp0ewew52w-8byz",
+      "discharge": "2026-01-09T13:00:00Z",
+      "readmission": "2026-01-30T13:00:00Z",
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      },
+      "category": "unknown"
+    },
+    {
+      "pid": "Patient/evjhaqbqlq-d5gn",
+      "id": "710613cfb799e69d1af58c9293f1a439b8727ab41ce961c6475d2bcd16f65d19",
+      "dischargeVisit": "Encounter/1y11m1gkbm-rfpl",
+      "returnVisit": "Encounter/mgkao735zs-8vgc",
+      "discharge": "2026-01-31T14:00:00Z",
+      "readmission": "2026-02-16T14:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/fc1pghvf2w-s6ge",
+      "id": "bbe18062fe2aac08f27b8b71d6c6c9782e95967d6614ffab9f075b0247dfb636",
+      "dischargeVisit": "Encounter/7844jmdrqm-imhy",
+      "returnVisit": "Encounter/wlm29xkta5-fqr2",
+      "discharge": "2026-01-08T13:00:00Z",
+      "readmission": "2026-02-04T13:00:00Z",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "negative"
+    },
+    {
+      "pid": "Patient/gqjp99zxwx-b51a",
+      "id": "4d8e8dbdcf31d666e15b2b67af7daaecf4e97d3feba198e6b2fdb56881fb152b",
+      "dischargeVisit": "Encounter/1zf85p9zk5-3b0s",
+      "returnVisit": "Encounter/h5p8u2juw9-mr4w",
+      "discharge": "2026-01-29T13:00:00Z",
+      "readmission": "2026-02-11T13:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/jk2439hqfx-9exv",
+      "id": "a437e1401619ba8fbeb931fa53c3f5661b5dce26d81c96603e00369139dd4037",
+      "dischargeVisit": "Encounter/3194u705ek-4urk",
+      "returnVisit": "Encounter/1jdh89d864-45q2",
+      "discharge": "2026-01-16T12:00:00Z",
+      "readmission": "2026-01-30T12:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/jpxotcpw1b-paeu",
+      "id": "1b8eff5a1223e72fc4e36f24cdc45723f9e5dfb64fbb01a0d4c8f6c848915c62",
+      "dischargeVisit": "Encounter/9hworc872n-wn5z",
+      "returnVisit": "Encounter/8zk2d8qr2h-a85a",
+      "discharge": "2026-01-01T14:00:00Z",
+      "readmission": "2026-01-30T14:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/jtgrw0uykg-jxsv",
+      "id": "799e63ecc09277270fd796b3f2c41cb62b0ae9eec90d794f66fe8002f437c5f3",
+      "dischargeVisit": "Encounter/sqpjbn5fvv-q85p",
+      "returnVisit": "Encounter/z2g5ie9unx-exni",
+      "discharge": "2026-01-15T12:00:00Z",
+      "readmission": "2026-01-28T12:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/laac3qbbj4-xdj2",
+      "id": "57dae536ebcdac0bf7aa00f64f666c9dc2b52ada54c314b88337bcf24568d75d",
+      "dischargeVisit": "Encounter/kdq3tr308e-qeyr",
+      "returnVisit": "Encounter/2wmzo8yitu-t8cd",
+      "discharge": "2026-01-19T13:00:00Z",
+      "readmission": "2026-02-10T13:00:00Z",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "negative"
+    },
+    {
+      "pid": "Patient/mg4giskjv2-9cl7",
+      "id": "cc5b49f69febc07a523a9422337c9488d9442d432d5d9ea60e97302e06569085",
+      "dischargeVisit": "Encounter/j20ayxbukn-hj7e",
+      "returnVisit": "Encounter/pepdez4ejt-azhe",
+      "discharge": "2026-01-18T13:00:00Z",
+      "readmission": "2026-02-17T13:00:00Z",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "negative"
+    },
+    {
+      "pid": "Patient/msh6lwfirs-v4bl",
+      "id": "ec7e3578d64b897ff96171f3983a1b7e88334274029e3a6947d3836b0ee891e5",
+      "dischargeVisit": "Encounter/uksok9s6ue-w9gk",
+      "returnVisit": "Encounter/p3yjatdwod-kz93",
+      "discharge": "2026-01-30T14:00:00Z",
+      "readmission": "2026-02-12T14:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          3,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/q8phdy9rs8-5vzq",
+      "id": "6058f0872e8c6bd5ba7e126a0ce63ae0301e4efd49de7bd03154efc1a7692ddb",
+      "dischargeVisit": "Encounter/8fj54qqhrp-f8a7",
+      "returnVisit": "Encounter/hv7fw80j85-1ie7",
+      "discharge": "2026-01-23T15:00:00Z",
+      "readmission": "2026-02-15T15:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/te6zk677ph-kwi5",
+      "id": "451e2de7b960c3edbd53ed2b813ec30162c06ba7eb6995ab5f5d216e536f81fa",
+      "dischargeVisit": "Encounter/z0pibifml8-z72c",
+      "returnVisit": "Encounter/fsgwf95uxd-ifzu",
+      "discharge": "2026-01-24T15:00:00Z",
+      "readmission": "2026-02-05T15:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/tk8vtdwqry-jtip",
+      "id": "1e25f575d3b2ba1a223480b6e56bcbdac0aa660a246ff7f78add387b805dfe37",
+      "dischargeVisit": "Encounter/ot02hgdb3t-idnq",
+      "returnVisit": "Encounter/m9qpg84o8m-znv0",
+      "discharge": "2026-01-27T12:00:00Z",
+      "readmission": "2026-02-07T12:00:00Z",
+      "automatic": {
+        "category": "unknown",
+        "sources": [],
+        "model": "unavailable",
+        "issue": "No notes in this interval"
+      },
+      "category": "unknown"
+    },
+    {
+      "pid": "Patient/tyagbdnae4-jnnw",
+      "id": "818c287821b755cc3364e85d52afc435a9e8f45a9339512d6bd032d9e8d76253",
+      "dischargeVisit": "Encounter/y9wafe8ocl-5jg5",
+      "returnVisit": "Encounter/8huewlydlp-nhx9",
+      "discharge": "2026-01-11T14:00:00Z",
+      "readmission": "2026-02-03T14:00:00Z",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2,
+          3
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "negative"
+    },
+    {
+      "pid": "Patient/uwxzq8kcsq-p20j",
+      "id": "64dee62eed723ff195337173f7841db631948aef1c5b061f86ad563ed3a9106b",
+      "dischargeVisit": "Encounter/iwzmri0rfx-v38w",
+      "returnVisit": "Encounter/rskdfspwm3-maet",
+      "discharge": "2026-01-10T14:00:00Z",
+      "readmission": "2026-01-18T14:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          1,
+          3,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/ya4e4dynec-sotk",
+      "id": "79f56fc533e689883cd275d975ff061374a00358bf7792155d7e0a63a36b72fa",
+      "dischargeVisit": "Encounter/pyao97vdt1-tfcx",
+      "returnVisit": "Encounter/ru0k1ok4md-v2mz",
+      "discharge": "2026-01-28T13:00:00Z",
+      "readmission": "2026-02-18T13:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    },
+    {
+      "pid": "Patient/ylg3yzpu9j-tasa",
+      "id": "8f941b402c31769e560ff4faae9d5c2b840e4041e4dbb090ada2b4cf15971ef7",
+      "dischargeVisit": "Encounter/iphcbnb60n-cg6z",
+      "returnVisit": "Encounter/xbfcttnzib-dbcy",
+      "discharge": "2026-01-25T12:00:00Z",
+      "readmission": "2026-02-09T12:00:00Z",
+      "automatic": {
+        "category": "negative",
+        "sources": [
+          1,
+          2
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "negative"
+    },
+    {
+      "pid": "Patient/zv54133ocu-158l",
+      "id": "6e1d0076b2ec3dad7b20e8609132d463fd9020c0b2b76e3eaf5d818d4122f29b",
+      "dischargeVisit": "Encounter/ncgqmrhwhd-07rk",
+      "returnVisit": "Encounter/jbqjbw23pe-8uxt",
+      "discharge": "2026-01-26T12:00:00Z",
+      "readmission": "2026-02-08T12:00:00Z",
+      "automatic": {
+        "category": "conflict",
+        "sources": [
+          2,
+          1
+        ],
+        "model": "qwen2.5-0.5b-instruct"
+      },
+      "category": "conflict"
+    }
+  ],
+  "staleApprovalRejected": true,
+  "stages": [
+    {
+      "stage": "archived",
+      "total": 32,
+      "counts": {
+        "pending": 0,
+        "supported": 0,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "drafts": {
+        "supported": 0,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "confirmed": {
+        "supported": 0,
+        "negative": 0,
+        "conflict": 0,
+        "unknown": 0
+      },
+      "reviewed": 0,
+      "noNotes": 4,
+      "failures": 0,
+      "excluded": 0,
+      "problems": 4,
+      "changed": null
+    },
+    {
+      "stage": "added",
+      "ingest": {
+        "added": 5,
+        "revised": 0,
+        "ignored": 0
+      },
+      "total": 33,
+      "counts": {
+        "pending": 1,
+        "supported": 0,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "drafts": {
+        "supported": 0,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "confirmed": {
+        "supported": 0,
+        "negative": 0,
+        "conflict": 0,
+        "unknown": 0
+      },
+      "reviewed": 0,
+      "noNotes": 4,
+      "failures": 0,
+      "excluded": 0,
+      "problems": 4,
+      "changed": {
+        "pid": "Patient/i8ctpw6lec-hqfb",
+        "dischargeVisit": "Encounter/3f0r193s4q-38xg",
+        "returnVisit": "Encounter/fh70kfl2fb-xk4l",
+        "discharge": "2026-01-16T12:00:00Z",
+        "readmission": "2026-01-29T12:00:00Z",
+        "id": "97227a181234ccf91eb89c1f3b8dc87aa25a89de106461edb68800b80a40bc11",
+        "passages": [
+          {
+            "source": "DocumentReference/vgovpgelja-4h56",
+            "version": 0,
+            "title": "Telephone check",
+            "date": "2026-01-18T12:00:00Z",
+            "text": "Patient postponed the follow-up visit when the arranged ride did not arrive.",
+            "start": 0,
+            "end": 76
+          }
+        ],
+        "excluded": 0,
+        "automatic": null,
+        "reviewed": null,
+        "category": "pending",
+        "name": "August Knox"
+      }
+    },
+    {
+      "stage": "draft",
+      "total": 33,
+      "counts": {
+        "pending": 0,
+        "supported": 1,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "drafts": {
+        "supported": 1,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "confirmed": {
+        "supported": 0,
+        "negative": 0,
+        "conflict": 0,
+        "unknown": 0
+      },
+      "reviewed": 0,
+      "noNotes": 4,
+      "failures": 0,
+      "excluded": 0,
+      "problems": 4,
+      "changed": {
+        "pid": "Patient/i8ctpw6lec-hqfb",
+        "dischargeVisit": "Encounter/3f0r193s4q-38xg",
+        "returnVisit": "Encounter/fh70kfl2fb-xk4l",
+        "discharge": "2026-01-16T12:00:00Z",
+        "readmission": "2026-01-29T12:00:00Z",
+        "id": "97227a181234ccf91eb89c1f3b8dc87aa25a89de106461edb68800b80a40bc11",
+        "passages": [
+          {
+            "source": "DocumentReference/vgovpgelja-4h56",
+            "version": 0,
+            "title": "Telephone check",
+            "date": "2026-01-18T12:00:00Z",
+            "text": "Patient postponed the follow-up visit when the arranged ride did not arrive.",
+            "start": 0,
+            "end": 76
+          }
+        ],
+        "excluded": 0,
+        "automatic": {
+          "category": "supported",
+          "sources": [
+            1
+          ],
+          "model": "scripted-test-data",
+          "version": "interval-3"
+        },
+        "reviewed": null,
+        "category": "supported",
+        "name": "August Knox"
+      }
+    },
+    {
+      "stage": "approved",
+      "total": 33,
+      "counts": {
+        "pending": 0,
+        "supported": 1,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "drafts": {
+        "supported": 1,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "confirmed": {
+        "supported": 1,
+        "negative": 0,
+        "conflict": 0,
+        "unknown": 0
+      },
+      "reviewed": 1,
+      "noNotes": 4,
+      "failures": 0,
+      "excluded": 0,
+      "problems": 4,
+      "changed": {
+        "pid": "Patient/i8ctpw6lec-hqfb",
+        "dischargeVisit": "Encounter/3f0r193s4q-38xg",
+        "returnVisit": "Encounter/fh70kfl2fb-xk4l",
+        "discharge": "2026-01-16T12:00:00Z",
+        "readmission": "2026-01-29T12:00:00Z",
+        "id": "97227a181234ccf91eb89c1f3b8dc87aa25a89de106461edb68800b80a40bc11",
+        "passages": [
+          {
+            "source": "DocumentReference/vgovpgelja-4h56",
+            "version": 0,
+            "title": "Telephone check",
+            "date": "2026-01-18T12:00:00Z",
+            "text": "Patient postponed the follow-up visit when the arranged ride did not arrive.",
+            "start": 0,
+            "end": 76
+          }
+        ],
+        "excluded": 0,
+        "automatic": {
+          "category": "supported",
+          "sources": [
+            1
+          ],
+          "model": "scripted-test-data",
+          "version": "interval-3"
+        },
+        "reviewed": {
+          "category": "supported",
+          "sources": [
+            1
+          ],
+          "reason": "Scripted test approval. The ride did not arrive."
+        },
+        "category": "supported",
+        "name": "August Knox"
+      }
+    },
+    {
+      "stage": "duplicate",
+      "ingest": {
+        "added": 0,
+        "revised": 0,
+        "ignored": 1
+      },
+      "total": 33,
+      "counts": {
+        "pending": 0,
+        "supported": 1,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "drafts": {
+        "supported": 1,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "confirmed": {
+        "supported": 1,
+        "negative": 0,
+        "conflict": 0,
+        "unknown": 0
+      },
+      "reviewed": 1,
+      "noNotes": 4,
+      "failures": 0,
+      "excluded": 0,
+      "problems": 4,
+      "changed": {
+        "pid": "Patient/i8ctpw6lec-hqfb",
+        "dischargeVisit": "Encounter/3f0r193s4q-38xg",
+        "returnVisit": "Encounter/fh70kfl2fb-xk4l",
+        "discharge": "2026-01-16T12:00:00Z",
+        "readmission": "2026-01-29T12:00:00Z",
+        "id": "97227a181234ccf91eb89c1f3b8dc87aa25a89de106461edb68800b80a40bc11",
+        "passages": [
+          {
+            "source": "DocumentReference/vgovpgelja-4h56",
+            "version": 0,
+            "title": "Telephone check",
+            "date": "2026-01-18T12:00:00Z",
+            "text": "Patient postponed the follow-up visit when the arranged ride did not arrive.",
+            "start": 0,
+            "end": 76
+          }
+        ],
+        "excluded": 0,
+        "automatic": {
+          "category": "supported",
+          "sources": [
+            1
+          ],
+          "model": "scripted-test-data",
+          "version": "interval-3"
+        },
+        "reviewed": {
+          "category": "supported",
+          "sources": [
+            1
+          ],
+          "reason": "Scripted test approval. The ride did not arrive."
+        },
+        "category": "supported",
+        "name": "August Knox"
+      }
+    },
+    {
+      "stage": "corrected",
+      "ingest": {
+        "added": 0,
+        "revised": 1,
+        "ignored": 0
+      },
+      "total": 33,
+      "counts": {
+        "pending": 1,
+        "supported": 0,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "drafts": {
+        "supported": 0,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "confirmed": {
+        "supported": 0,
+        "negative": 0,
+        "conflict": 0,
+        "unknown": 0
+      },
+      "reviewed": 0,
+      "noNotes": 4,
+      "failures": 0,
+      "excluded": 0,
+      "problems": 4,
+      "changed": {
+        "pid": "Patient/i8ctpw6lec-hqfb",
+        "dischargeVisit": "Encounter/3f0r193s4q-38xg",
+        "returnVisit": "Encounter/fh70kfl2fb-xk4l",
+        "discharge": "2026-01-16T12:00:00Z",
+        "readmission": "2026-01-29T12:00:00Z",
+        "id": "862b38fd61316f5f478deda9d81a51636b5b35cdbbaab8dfc6fc082bb18722fc",
+        "passages": [
+          {
+            "source": "DocumentReference/vgovpgelja-4h56",
+            "version": 1,
+            "title": "Telephone check",
+            "date": "2026-01-18T12:00:00Z",
+            "text": "Patient clarified that the ride came as expected and transportation was not a problem for the follow-up.",
+            "start": 0,
+            "end": 104
+          }
+        ],
+        "excluded": 0,
+        "automatic": null,
+        "reviewed": null,
+        "category": "pending",
+        "name": "August Knox"
+      }
+    },
+    {
+      "stage": "correctedDraft",
+      "total": 33,
+      "counts": {
+        "pending": 0,
+        "supported": 0,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 5
+      },
+      "drafts": {
+        "supported": 0,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 5
+      },
+      "confirmed": {
+        "supported": 0,
+        "negative": 0,
+        "conflict": 0,
+        "unknown": 0
+      },
+      "reviewed": 0,
+      "noNotes": 4,
+      "failures": 0,
+      "excluded": 0,
+      "problems": 4,
+      "changed": {
+        "pid": "Patient/i8ctpw6lec-hqfb",
+        "dischargeVisit": "Encounter/3f0r193s4q-38xg",
+        "returnVisit": "Encounter/fh70kfl2fb-xk4l",
+        "discharge": "2026-01-16T12:00:00Z",
+        "readmission": "2026-01-29T12:00:00Z",
+        "id": "862b38fd61316f5f478deda9d81a51636b5b35cdbbaab8dfc6fc082bb18722fc",
+        "passages": [
+          {
+            "source": "DocumentReference/vgovpgelja-4h56",
+            "version": 1,
+            "title": "Telephone check",
+            "date": "2026-01-18T12:00:00Z",
+            "text": "Patient clarified that the ride came as expected and transportation was not a problem for the follow-up.",
+            "start": 0,
+            "end": 104
+          }
+        ],
+        "excluded": 0,
+        "automatic": {
+          "category": "unknown",
+          "sources": [],
+          "model": "scripted-test-data",
+          "version": "interval-3"
+        },
+        "reviewed": null,
+        "category": "unknown",
+        "name": "August Knox"
+      }
+    },
+    {
+      "stage": "correctedOverride",
+      "total": 33,
+      "counts": {
+        "pending": 0,
+        "supported": 0,
+        "negative": 9,
+        "conflict": 20,
+        "unknown": 4
+      },
+      "drafts": {
+        "supported": 0,
+        "negative": 8,
+        "conflict": 20,
+        "unknown": 5
+      },
+      "confirmed": {
+        "supported": 0,
+        "negative": 1,
+        "conflict": 0,
+        "unknown": 0
+      },
+      "reviewed": 1,
+      "noNotes": 4,
+      "failures": 0,
+      "excluded": 0,
+      "problems": 4,
+      "changed": {
+        "pid": "Patient/i8ctpw6lec-hqfb",
+        "dischargeVisit": "Encounter/3f0r193s4q-38xg",
+        "returnVisit": "Encounter/fh70kfl2fb-xk4l",
+        "discharge": "2026-01-16T12:00:00Z",
+        "readmission": "2026-01-29T12:00:00Z",
+        "id": "862b38fd61316f5f478deda9d81a51636b5b35cdbbaab8dfc6fc082bb18722fc",
+        "passages": [
+          {
+            "source": "DocumentReference/vgovpgelja-4h56",
+            "version": 1,
+            "title": "Telephone check",
+            "date": "2026-01-18T12:00:00Z",
+            "text": "Patient clarified that the ride came as expected and transportation was not a problem for the follow-up.",
+            "start": 0,
+            "end": 104
+          }
+        ],
+        "excluded": 0,
+        "automatic": {
+          "category": "unknown",
+          "sources": [],
+          "model": "scripted-test-data",
+          "version": "interval-3"
+        },
+        "reviewed": {
+          "category": "negative",
+          "sources": [
+            1
+          ],
+          "reason": "Scripted test override. The corrected note explicitly denies a transportation problem."
+        },
+        "category": "negative",
+        "name": "August Knox"
+      }
+    }
+  ]
+}

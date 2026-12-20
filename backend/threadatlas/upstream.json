@@ -1,0 +1,69 @@
+{
+  "repository": "https://github.com/jhffmn82/threadatlas",
+  "commit": "df55caf07f798ef731ea8ca0684b37293ef99708",
+  "notebook": "development_code/threadatlas-document-ingestor.ipynb",
+  "blob": "50fc7b4b1216d3c10725861e49e384d21284ef03",
+  "convention": "Zero-based notebook cell index, Python code point start, exclusive end. Each span copied verbatim, joined with three line breaks. The host header is separate.",
+  "spans": [
+    [
+      3,
+      0,
+      293
+    ],
+    [
+      3,
+      655,
+      848
+    ],
+    [
+      5,
+      77,
+      185
+    ],
+    [
+      5,
+      1750,
+      4953
+    ],
+    [
+      5,
+      7951,
+      9310
+    ],
+    [
+      9,
+      0,
+      9252
+    ],
+    [
+      11,
+      0,
+      18309
+    ],
+    [
+      13,
+      0,
+      12816
+    ],
+    [
+      15,
+      408,
+      19986
+    ],
+    [
+      17,
+      0,
+      19807
+    ],
+    [
+      19,
+      0,
+      16692
+    ],
+    [
+      21,
+      0,
+      10261
+    ]
+  ]
+}

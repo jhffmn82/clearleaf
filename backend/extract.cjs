@@ -1,5 +1,6 @@
 'use strict';
 const {createHash}=require('node:crypto');
+const {AtlasJobs}=require('./atlas-jobs.cjs');
 require('../dist/read-note.js');
 const schema=`
 CREATE TABLE IF NOT EXISTS extraction(
@@ -13,25 +14,48 @@ CREATE INDEX IF NOT EXISTS jobs_current ON extraction(active,id);
 CREATE INDEX IF NOT EXISTS jobs_patient ON extraction(pid,active);
 CREATE UNIQUE INDEX IF NOT EXISTS jobs_one_version ON extraction(key) WHERE active=1;
 CREATE INDEX IF NOT EXISTS jobs_status ON extraction(active,state,count);
+CREATE TABLE IF NOT EXISTS extraction_attempt(
+ job INTEGER NOT NULL REFERENCES extraction(id) ON DELETE CASCADE,attempt INTEGER NOT NULL,
+ prompt TEXT NOT NULL,state TEXT NOT NULL,requests INTEGER NOT NULL DEFAULT 0,
+ error TEXT NOT NULL DEFAULT '',models TEXT NOT NULL DEFAULT '[]',count INTEGER NOT NULL DEFAULT 0,
+ started TEXT NOT NULL,finished TEXT,
+ PRIMARY KEY(job,attempt));
 `;
 const digest=(raw,body)=>createHash('sha256').update(JSON.stringify([raw,body])).digest('hex');
 const stamp="datetime('now')";
 class Extraction {
   #queue=new Map();
   #imports=[];
-  constructor(store){
+  constructor(store,{threadatlas=false}={}){
     this.store=store;
     this.active=false;
     this.stopping=false;
     this.closed=false;
+    this.lastError='';
+    this.threadatlas=threadatlas;
+    // One extraction method per file. Never present legacy mention jobs
+    // as completed document packages or open an Atlas file as a legacy one.
+    const engine=this.query("SELECT value FROM metadata WHERE key='extraction-engine'").get()?.value;
+    if(engine&&(engine!=='threadatlas'||!threadatlas)||
+        !engine&&threadatlas&&this.query('SELECT 1 FROM resource LIMIT 1').get()){
+      throw Error('Extraction mode mismatch. Use a separate database for --threadatlas.');
+    }
     store.db.exec(schema);
+    if(threadatlas){
+      this.atlas=new AtlasJobs(this,digest);
+      this.query("INSERT OR IGNORE INTO metadata VALUES('extraction-engine','threadatlas')").run();
+    }
   }
+  close(){this.closed=true;this.atlas?.close();}
+  package(pid,key){return this.atlas?.package(pid,key)||null;}
   query(sql){return this.store.stmt(sql);}
   // Called inside the ingest transaction. A changed version always gets
   // its own job. Even identical wording is never copied to a new source.
-  stage(row,pid){
+  stage(row,pid,changedScopes){
     const raw=Ledger.raw(row),n=ChartGraph.describe(raw);
-    const d=n.excerpts.length?digest(raw,n.body):'';
+    const eligible=this.threadatlas?n.ranges.length&&!['cancelled','canceled','revoked'].includes(raw.status):n.excerpts.length;
+    const d=eligible?digest(raw,n.body):'';
+    this.atlas?.changed(row,pid,d,changedScopes);
     this.query('UPDATE extraction SET active=0 WHERE active=1 AND key=? AND (version<>? OR digest<>?)')
       .run(row.key,row.current,d);
     if(!d)return;
@@ -44,8 +68,15 @@ class Extraction {
     store.transaction(()=>{
       const migrated=this.query("SELECT 1 FROM metadata WHERE key='prose-v1'").get();
       const dirty=migrated?this.query("SELECT DISTINCT pid FROM extraction WHERE active=1 AND state='running'").all():this.query('SELECT DISTINCT pid FROM resource').all();
-      this.query(`UPDATE extraction SET state='failed',error='Interrupted. Retry to resume.'
-        WHERE state='running' OR (state='failed' AND error='Interrupted. Select this record to retry.')`).run();
+      // An interrupted provider request is counted once, but a partial reply
+      // can never enter the graph. Previous stores may have no attempt rows.
+      this.query(`UPDATE extraction SET state=CASE active WHEN 1 THEN 'failed' ELSE 'superseded' END,
+        requests=requests+coalesce((SELECT a.requests FROM extraction_attempt a
+          WHERE a.job=extraction.id AND a.attempt=extraction.attempts AND a.state='running'),0),
+        error='Interrupted. Retry to resume.',updated=${stamp} WHERE state='running'`).run();
+      this.query(`UPDATE extraction_attempt SET state='interrupted',error='Interrupted. Retry to resume.',
+        finished=${stamp} WHERE state='running'`).run();
+      this.query("UPDATE extraction SET error='Interrupted. Retry to resume.' WHERE state='failed' AND error='Interrupted. Select this record to retry.'").run();
       for(const {pid} of dirty){
         const rows=store.rows(pid);
         if(!migrated)for(const row of rows)this.stage(row,pid);
@@ -55,18 +86,22 @@ class Extraction {
     });
   }
   attach(rows){
+    if(this.threadatlas)return this.atlas.attach(rows);
     return rows.map(row=>{
-      const job=this.query('SELECT state,count,models,entries FROM extraction WHERE key=? AND active=1 AND version=?').get(row.key,row.current);
+      const job=this.query('SELECT state,count,models,entries,attempts,requests,error FROM extraction WHERE key=? AND active=1 AND version=?').get(row.key,row.current);
       return job?{...row,extraction:{...job,entries:JSON.parse(job.entries),models:JSON.parse(job.models)}}:row;
     });
   }
   stats(){
     const counts={pending:0,failed:0,complete:0,running:0};
-    let modelFacts=0;
-    for(const r of this.query('SELECT state,count(*) AS n,sum(count) AS mentions FROM extraction WHERE active=1 GROUP BY state').all()){
-      counts[r.state]=r.n;modelFacts+=r.mentions;
+    let modelFacts=0,zeroFacts=0;
+    for(const r of this.query('SELECT state,count(*) AS n,sum(count) AS mentions,sum(count=0) AS empty FROM extraction WHERE active=1 GROUP BY state').all()){
+      counts[r.state]=r.n;
+      if(r.state==='complete'){modelFacts=r.mentions;zeroFacts=r.empty;}
     }
-    return {extractions:counts,modelFacts};
+    return {extractions:counts,modelFacts,extractionOutcomes:{withFacts:counts.complete-zeroFacts,zeroFacts},
+      ...(this.atlas?this.atlas.stats():{}),
+      ...(this.lastError?{extractionError:this.lastError}:{})};
   }
   list(after=0,kind=''){
     const items=this.query(`SELECT id,key,pid,title,date,state,models,count,requests,error,chars,attempts,updated,version,digest
@@ -84,7 +119,9 @@ class Extraction {
       through=Math.max(through,group.through);
     }
     const kinds=groups.map(({kind,n})=>({kind,n}));
-    return {items,kinds,counts:this.stats().extractions,next:more?items.at(-1).id:0,
+    const {extractions,extractionOutcomes,extractionError,...extra}=this.stats();
+    return {items,kinds,counts:extractions,extractionOutcomes,extractionError,next:more?items.at(-1).id:0,
+      ...(this.threadatlas?extra:{}),
       active:this.active,stopping:this.stopping,eligible,through};
   }
   eligible(keys){
@@ -112,7 +149,7 @@ class Extraction {
     if(this.closed||this.stopping||!ids?.length)return {accepted:0};
     this.checkStart(key,true);
     const jobs=this.selected(ids);
-    return jobs.length?this.#launch(jobs,key):{accepted:0};
+    return jobs.length?this.#launch(jobs,key,false):{accepted:0};
   }
   startAll({kind='',through,expected,key}){
     this.checkStart(key);
@@ -126,8 +163,9 @@ class Extraction {
     if(jobs.length!==expected)throw Error('stale');
     return this.#launch(jobs,key);
   }
-  #launch(jobs,key){
+  #launch(jobs,key,explicit=true){
     if(!jobs.length)throw Error('stale');
+    if(this.threadatlas)return this.atlas.launch(jobs,key.trim(),explicit);
     // Keep attempted IDs until the run ends so reimports cannot retry a
     // failure mid-run or transfer it twice.
     const credential=key.trim();
@@ -137,7 +175,10 @@ class Extraction {
     }
     if(!this.active){
       this.active=true;
-      this.done=this.run(jobs).catch(()=>{}).finally(()=>{
+      this.lastError='';
+      this.done=this.run(jobs).catch(()=>{
+        this.lastError='Queue interrupted. Check storage, reopen the database and retry outstanding sources.';
+      }).finally(()=>{
         this.#queue.clear();
         this.#imports.length=0;
         this.active=false;
@@ -170,34 +211,58 @@ class Extraction {
       if(!job)continue;
       const row=JSON.parse(job.snapshot),raw=Ledger.raw(row),n=ChartGraph.describe(raw);
       if(row.current!==job.version||digest(raw,n.body)!==job.digest)continue;
-      const locked=this.query(`UPDATE extraction SET state='running',attempts=attempts+1,error='',updated=${stamp}
-        WHERE id=? AND active=1 AND state IN ('pending','failed')`).run(id);
-      if(!locked.changes)continue;
+      const local=this.localModel?require('./local-model.cjs'):null;
+      const attempt=this.store.transaction(()=>{
+        const locked=this.query(`UPDATE extraction SET state='running',attempts=attempts+1,error='',updated=${stamp}
+          WHERE id=? AND active=1 AND state IN ('pending','failed') RETURNING attempts`).get(id);
+        if(!locked)return;
+        this.query(`INSERT INTO extraction_attempt(job,attempt,prompt,state,started)
+          VALUES(?,?,?,'running',${stamp})`).run(id,locked.attempts,local?local.prompts.extraction:ReadNote.prompt);
+        return locked.attempts;
+      });
+      if(!attempt)continue;
+      // Keep a sanitized row per attempt so retries preserve failure history.
+      // Omit note text, prompt contents and raw provider errors.
+      const progress=count=>{
+        if(this.closed)throw Error('closed');
+        this.query("UPDATE extraction_attempt SET requests=? WHERE job=? AND attempt=? AND state='running'").run(count,id,attempt);
+      };
+      const finish=(state,requests,error='',models=[],count=0)=>{
+        this.query(`UPDATE extraction_attempt SET state=?,requests=?,error=?,models=?,count=?,finished=${stamp}
+          WHERE job=? AND attempt=?`).run(state,requests,error,JSON.stringify(models),count,id,attempt);
+      };
       let requests=0;
       try{
-        const out=this.localModel?await require('./local-model.cjs').extract(n.body,n.date):await ReadNote.process(n.body,n.date,key);
+        const out=local?await local.extract(n.body,n.date,progress):await ReadNote.process(n.body,n.date,key,undefined,progress);
         if(this.closed)return;
         requests=out.requests;
         const valid=ReadNote.validate(n.body,n.date,out.entries);
-        if(!requests||!out.models.length||valid.length!==out.entries.length)throw Error('validation');
+        if(!requests||!out.models.length||valid.length!==out.entries.length)throw Object.assign(Error('validation'),{code:'validation'});
         const entries=valid.map((x,i)=>({...x,model:out.attribution?.[i]||out.models.join(', ')}));
         this.store.transaction(()=>{
           // Discard any late response if the source changed in flight.
           const current=this.query('SELECT pid,key FROM extraction WHERE active=1 AND id=? AND digest=?').get(id,job.digest);
-          if(!current){this.query("UPDATE extraction SET state='superseded' WHERE id=?").run(id);return;}
+          if(!current){
+            this.query("UPDATE extraction SET state='superseded',requests=requests+? WHERE id=?").run(requests,id);
+            finish('superseded',requests,'',out.models);
+            return;
+          }
           this.query(`UPDATE extraction SET state='complete',models=?,entries=?,count=?,requests=requests+?,updated=${stamp} WHERE id=?`)
             .run(JSON.stringify(out.models),JSON.stringify(entries),entries.length,requests,id);
+          finish('complete',requests,'',out.models,entries.length);
           this.reindex(current);
         });
       }catch(err){
         if(this.closed)return;
         const status=Number(err.status);
-        const reason=status===429?'Rate limited. Retry later.':status===401||status===403?'Key rejected. Check the OpenRouter key.':
+        const reason=status===429?'Rate limited. Retry later.':status===401||status===403?(local?'Local model rejected the request.':'Key rejected. Check the OpenRouter key.'):
           ({network:'Connection failed or timed out.',credentials:'Check the key and source text.',provider:'Provider unavailable.',validation:'Reply failed source or format checks.'}[err.code]||'Extraction failed.');
         this.store.transaction(()=>{
-          this.query(`UPDATE extraction SET state='failed',requests=requests+?,error=?,updated=${stamp} WHERE id=?`)
-            .run(err.requests||requests,reason,id);
           const current=this.query('SELECT pid,key FROM extraction WHERE active=1 AND id=?').get(id);
+          const state=current?'failed':'superseded';
+          this.query(`UPDATE extraction SET state=?,requests=requests+?,error=?,updated=${stamp} WHERE id=?`)
+            .run(state,err.requests||requests,reason,id);
+          finish(state,err.requests||requests,reason);
           if(current)this.reindex(current);
         });
         if([401,403,402,429].includes(status)||err.code==='network'||err.code==='credentials')return;

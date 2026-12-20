@@ -1,0 +1,658 @@
+{
+  "candidate": "23b1bbcd8668",
+  "base": "b54e668",
+  "purpose": "Synthetic engineering evaluation only. Release held.",
+  "environment": "Windows, Node v24.24.0, Python 3.12.14, SQLite, local BGE small and MiniLM, CPU Qwen2.5 0.5B Instruct Q4_K_M, llama.cpp b13435, temperature 0. Mixed concurrent CPU workloads.",
+  "fixture": "clearleaf-holdout-1",
+  "key": "clearleaf-ledger-1",
+  "replication": "clearleaf-replication-1",
+  "review": "AI-assisted fixture-author review. Human sign-off pending.",
+  "cost": "No paid model fallback. Local CPU inference and OpenRouter free routes. No invoice, energy cost or independent billed cost measurement. ElevenLabs narration outside evaluation.",
+  "imports": [
+    {
+      "started": "2026-12-20T02:15:29.677Z",
+      "seed": 42,
+      "documents": 221,
+      "charts": 24,
+      "local": true,
+      "prompts": {
+        "extraction": "local-mentions-5",
+        "patient": "local-history-3"
+      },
+      "added": 221,
+      "revised": 0,
+      "ignored": 0,
+      "queued": 88,
+      "stats": {
+        "patients": 24,
+        "library": 0,
+        "fact": 150,
+        "cell": 88,
+        "chunk": 88,
+        "abstract": 24,
+        "extractions": {
+          "pending": 0,
+          "failed": 0,
+          "complete": 88,
+          "running": 0
+        },
+        "modelFacts": 129,
+        "extractionOutcomes": {
+          "withFacts": 88,
+          "zeroFacts": 0
+        },
+        "pending": 0,
+        "unpublished": 0
+      },
+      "coverage": [
+        {
+          "kind": "abstract",
+          "total": 24,
+          "embedded": 24,
+          "lexical": 24
+        },
+        {
+          "kind": "cell",
+          "total": 88,
+          "embedded": 88,
+          "lexical": 88
+        },
+        {
+          "kind": "chunk",
+          "total": 88,
+          "embedded": 88,
+          "lexical": 88
+        },
+        {
+          "kind": "fact",
+          "total": 150,
+          "embedded": 150,
+          "lexical": 150
+        }
+      ],
+      "calls": [
+        {
+          "state": "complete",
+          "documents": 88,
+          "requests": 88,
+          "empty": 0
+        }
+      ],
+      "errors": [],
+      "indexSeconds": 706.631,
+      "bytes": 3637248
+    },
+    {
+      "started": "2026-12-20T02:27:16.708Z",
+      "seed": 87,
+      "documents": 295,
+      "charts": 40,
+      "local": true,
+      "prompts": {
+        "extraction": "local-mentions-5",
+        "patient": "local-history-4"
+      },
+      "added": 295,
+      "revised": 0,
+      "ignored": 0,
+      "queued": 82,
+      "stats": {
+        "patients": 40,
+        "library": 0,
+        "fact": 82,
+        "cell": 173,
+        "chunk": 82,
+        "abstract": 40,
+        "extractions": {
+          "pending": 0,
+          "failed": 0,
+          "complete": 82,
+          "running": 0
+        },
+        "modelFacts": 82,
+        "extractionOutcomes": {
+          "withFacts": 82,
+          "zeroFacts": 0
+        },
+        "pending": 0,
+        "unpublished": 0
+      },
+      "coverage": [
+        {
+          "kind": "abstract",
+          "total": 40,
+          "embedded": 40,
+          "lexical": 40
+        },
+        {
+          "kind": "cell",
+          "total": 173,
+          "embedded": 173,
+          "lexical": 173
+        },
+        {
+          "kind": "chunk",
+          "total": 82,
+          "embedded": 82,
+          "lexical": 82
+        },
+        {
+          "kind": "fact",
+          "total": 82,
+          "embedded": 82,
+          "lexical": 82
+        }
+      ],
+      "calls": [
+        {
+          "state": "complete",
+          "documents": 82,
+          "requests": 82,
+          "empty": 0
+        }
+      ],
+      "errors": [],
+      "indexSeconds": 1198.496,
+      "bytes": 3895296
+    }
+  ],
+  "extraction": {
+    "jobs": {
+      "pending": 0,
+      "running": 0,
+      "failed": 0,
+      "withFacts": 170,
+      "zeroFacts": 0
+    },
+    "missingSources": [],
+    "missingPatients": [],
+    "all": {
+      "reference": 206,
+      "extracted": 211,
+      "exactSourceSpans": 206,
+      "qualifiedSpans": 82,
+      "diagnostics": {
+        "withoutExactSpan": 0,
+        "extraPhrasesOnExactSpans": 5,
+        "splitAcrossPhrases": 0,
+        "mismatched": {
+          "subject": 17,
+          "assertion": 120,
+          "date": 0
+        }
+      },
+      "upperBound": {
+        "truePositives": 82,
+        "falsePositives": 129,
+        "falseNegatives": 124,
+        "precision": 0.3886255924170616,
+        "recall": 0.39805825242718446
+      },
+      "adjudicated": null,
+      "status": "below target even before event review"
+    },
+    "byRole": {
+      "patient": {
+        "reference": 67,
+        "extracted": 71,
+        "exactSourceSpans": 67,
+        "qualifiedSpans": 26,
+        "diagnostics": {
+          "withoutExactSpan": 0,
+          "extraPhrasesOnExactSpans": 4,
+          "splitAcrossPhrases": 0,
+          "mismatched": {
+            "subject": 7,
+            "assertion": 41,
+            "date": 0
+          }
+        },
+        "upperBound": {
+          "truePositives": 26,
+          "falsePositives": 45,
+          "falseNegatives": 41,
+          "precision": 0.36619718309859156,
+          "recall": 0.3880597014925373
+        },
+        "adjudicated": null,
+        "status": "below target even before event review"
+      },
+      "infection": {
+        "reference": 57,
+        "extracted": 58,
+        "exactSourceSpans": 57,
+        "qualifiedSpans": 17,
+        "diagnostics": {
+          "withoutExactSpan": 0,
+          "extraPhrasesOnExactSpans": 1,
+          "splitAcrossPhrases": 0,
+          "mismatched": {
+            "subject": 6,
+            "assertion": 37,
+            "date": 0
+          }
+        },
+        "upperBound": {
+          "truePositives": 17,
+          "falsePositives": 41,
+          "falseNegatives": 40,
+          "precision": 0.29310344827586204,
+          "recall": 0.2982456140350877
+        },
+        "adjudicated": null,
+        "status": "below target even before event review"
+      },
+      "population": {
+        "reference": 82,
+        "extracted": 82,
+        "exactSourceSpans": 82,
+        "qualifiedSpans": 39,
+        "diagnostics": {
+          "withoutExactSpan": 0,
+          "extraPhrasesOnExactSpans": 0,
+          "splitAcrossPhrases": 0,
+          "mismatched": {
+            "subject": 4,
+            "assertion": 42,
+            "date": 0
+          }
+        },
+        "upperBound": {
+          "truePositives": 39,
+          "falsePositives": 43,
+          "falseNegatives": 43,
+          "precision": 0.47560975609756095,
+          "recall": 0.47560975609756095
+        },
+        "adjudicated": null,
+        "status": "below target even before event review"
+      }
+    }
+  },
+  "generation": {
+    "all": {
+      "wordings": 48,
+      "status": {
+        "rejected": 22,
+        "draft": 25,
+        "no evidence": 1
+      },
+      "claims": 100,
+      "modelCalls": 47,
+      "draftsWithoutDates": 25,
+      "unsupportedCitations": 1,
+      "missingEssentialContent": 37,
+      "draftsWithAllEssentialContent": 11,
+      "fullWordings": 0,
+      "completedPairs": 24,
+      "passingPairs": 0,
+      "failingCases": 24,
+      "insufficientPairs": 8,
+      "passingInsufficientPairs": 0,
+      "answerableOrConflictPairs": 16,
+      "passingAnswerableOrConflictPairs": 0,
+      "withoutDisputedFixture": 23,
+      "passingWithoutDisputedFixture": 0
+    },
+    "patient": {
+      "wordings": 24,
+      "status": {
+        "draft": 14,
+        "rejected": 9,
+        "no evidence": 1
+      },
+      "claims": 52,
+      "modelCalls": 23,
+      "draftsWithoutDates": 14,
+      "unsupportedCitations": 0,
+      "missingEssentialContent": 20,
+      "draftsWithAllEssentialContent": 4,
+      "fullWordings": 0,
+      "completedPairs": 12,
+      "passingPairs": 0,
+      "failingCases": 12,
+      "insufficientPairs": 4,
+      "passingInsufficientPairs": 0,
+      "answerableOrConflictPairs": 8,
+      "passingAnswerableOrConflictPairs": 0,
+      "withoutDisputedFixture": 12,
+      "passingWithoutDisputedFixture": 0
+    },
+    "infection": {
+      "wordings": 24,
+      "status": {
+        "rejected": 13,
+        "draft": 11
+      },
+      "claims": 48,
+      "modelCalls": 24,
+      "draftsWithoutDates": 11,
+      "unsupportedCitations": 1,
+      "missingEssentialContent": 17,
+      "draftsWithAllEssentialContent": 7,
+      "fullWordings": 0,
+      "completedPairs": 12,
+      "passingPairs": 0,
+      "failingCases": 12,
+      "insufficientPairs": 4,
+      "passingInsufficientPairs": 0,
+      "answerableOrConflictPairs": 8,
+      "passingAnswerableOrConflictPairs": 0,
+      "withoutDisputedFixture": 11,
+      "passingWithoutDisputedFixture": 0
+    }
+  },
+  "generationLatencyMs": {
+    "calls": 47,
+    "median": 16004,
+    "p95": 48816,
+    "maximum": 55373
+  },
+  "original": {
+    "queries": 48,
+    "required": 220,
+    "found": 193,
+    "complete": 31,
+    "excerpts": 200,
+    "relevantExcerpts": 148,
+    "requiredSources": 170,
+    "top5Sources": 102,
+    "macroPassageRecall": 0.869444,
+    "macroCases": 48,
+    "passageRecall": 0.877273,
+    "completeRate": 0.645833,
+    "excerptPrecision": 0.74,
+    "sourceRecallAt5": 0.6
+  },
+  "development": {
+    "queries": 48,
+    "required": 220,
+    "found": 216,
+    "complete": 44,
+    "excerpts": 220,
+    "relevantExcerpts": 166,
+    "requiredSources": 170,
+    "top5Sources": 119,
+    "macroPassageRecall": 0.979514,
+    "macroCases": 48,
+    "passageRecall": 0.981818,
+    "completeRate": 0.916667,
+    "excerptPrecision": 0.754545,
+    "sourceRecallAt5": 0.7
+  },
+  "initialCohort": {
+    "eligible": 32,
+    "expected": 32,
+    "exact": true,
+    "correct": 7,
+    "matrix": {
+      "supported": {
+        "supported": 0,
+        "negative": 2,
+        "conflict": 6,
+        "unknown": 0
+      },
+      "negative": {
+        "supported": 0,
+        "negative": 0,
+        "conflict": 8,
+        "unknown": 0
+      },
+      "conflict": {
+        "supported": 0,
+        "negative": 5,
+        "conflict": 3,
+        "unknown": 0
+      },
+      "unknown": {
+        "supported": 0,
+        "negative": 1,
+        "conflict": 3,
+        "unknown": 4
+      }
+    },
+    "counts": {
+      "pending": 0,
+      "supported": 0,
+      "negative": 8,
+      "conflict": 20,
+      "unknown": 4
+    },
+    "issues": 4,
+    "peerHits": [
+      4,
+      3,
+      2,
+      4
+    ],
+    "peers": 13
+  },
+  "replicationCohort": {
+    "eligible": 32,
+    "expected": 32,
+    "exact": true,
+    "correct": 26,
+    "matrix": {
+      "conflict": {
+        "supported": 0,
+        "negative": 0,
+        "conflict": 8,
+        "unknown": 0
+      },
+      "negative": {
+        "supported": 0,
+        "negative": 7,
+        "conflict": 1,
+        "unknown": 0
+      },
+      "unknown": {
+        "supported": 0,
+        "negative": 2,
+        "conflict": 1,
+        "unknown": 5
+      },
+      "supported": {
+        "supported": 6,
+        "negative": 1,
+        "conflict": 0,
+        "unknown": 1
+      }
+    },
+    "counts": {
+      "pending": 0,
+      "supported": 6,
+      "negative": 10,
+      "conflict": 10,
+      "unknown": 6
+    },
+    "issues": 2,
+    "peerHits": [
+      3,
+      5,
+      1,
+      5
+    ],
+    "peers": 14,
+    "denseHits": [
+      2,
+      5,
+      1,
+      5
+    ],
+    "processed": 32
+  },
+  "replicationInterruptions": {
+    "first_trial": {
+      "rows": 13,
+      "processing_errors": 9
+    },
+    "free_request_revision": {
+      "eligible": 32,
+      "expected": 32,
+      "exact": true,
+      "correct": 13,
+      "matrix": {
+        "conflict": {
+          "supported": 0,
+          "negative": 0,
+          "conflict": 5,
+          "unknown": 0,
+          "pending": 3
+        },
+        "negative": {
+          "supported": 0,
+          "negative": 3,
+          "conflict": 0,
+          "unknown": 1,
+          "pending": 4
+        },
+        "unknown": {
+          "supported": 0,
+          "negative": 1,
+          "conflict": 1,
+          "unknown": 1,
+          "pending": 5
+        },
+        "supported": {
+          "supported": 4,
+          "negative": 0,
+          "conflict": 0,
+          "unknown": 2,
+          "pending": 2
+        }
+      },
+      "counts": {
+        "pending": 14,
+        "supported": 4,
+        "negative": 4,
+        "conflict": 6,
+        "unknown": 4
+      },
+      "issues": 4,
+      "peerHits": [
+        3,
+        5,
+        1,
+        5
+      ],
+      "peers": 14,
+      "denseHits": [
+        2,
+        5,
+        1,
+        5
+      ],
+      "processed": 18
+    },
+    "requestsBeforeResume": 17,
+    "requestsAfterResume": 15
+  },
+  "independentTimingTrials": 0,
+  "artifacts": {
+    "dist/about.css": "e2657e0b58f3af422caa84dd6ea17f5526bf3f8ae01f1a399c00e986f4006e2b",
+    "dist/about.js": "c906162c769ec1919cd1f7efd085408ededc9fa26be7c3aae1d8682ebb4e300c",
+    "dist/answers.js": "bc08cda485cda948a2a9b57744546d7c15f80c5b216fcd0f86d506d5a3342833",
+    "dist/app.js": "8f10452c77a6e8935c7b6b59591cd373e4f677850e66fed0fd3ce536e93b4f01",
+    "dist/ask-view.js": "3efc67506c4aec8b5f0bf994e0886ba1baf4905f33a8fdde03af39d82bf4925a",
+    "dist/cohort-counts.js": "e177bebbe12b345761f5f31624ceb4e057bbc5a2703bfa0cbc5d3aa2306a6a48",
+    "dist/directory.css": "549c44cbff58703a02905ece74b49b716e278dd5f5cd81a1a7dc705d46f9288c",
+    "dist/directory.js": "7bc16191830eeed64f204eac9cf3b364cefd489943cc0954cf644203a1dc4d5e",
+    "dist/extra-fhir.js": "4e0302da983b21043b547ae84b38ed253dd6ab821a39b309b9b83905780517e9",
+    "dist/graph.js": "0cb34b51820746110fb8cf41cdbe63c78ddb99ce064805aa847d939bce4b1f9e",
+    "dist/histories.js": "e4a9c723db74f15af003518cd8e9f1b0aa9c131cb91112a0be47e86eb1e57ece",
+    "dist/icons.js": "b7c13137812a71307f7a8e61ba4b41dc158f4a3781939bde2023e44c22743759",
+    "dist/identity.js": "18016111278db735066ec935e4dd3d14e6814a81a900cec940602d1de5faba08",
+    "dist/index.html": "7cc66e38127e957317b15259b55c0633afc95f5a3d1a2c9325d7a8cf401ab31e",
+    "dist/intake.css": "823fd4a0e5b36e457be6ab08058cb0ebe9f3633582b277ff2aee73aaed9433d2",
+    "dist/intake.js": "35185d132efc2b40c3a515270977effdf0b46f656b65bac68237a9e6bca24e36",
+    "dist/ledger.js": "9ac26cfc9c81c69b391771b74f9543f95ba68dd8d8b6c39f3c6e2fa8fe8ae206",
+    "dist/measurements.js": "ab2fae6a785b07a35ed5e23e337b62f554a35058e0b9597f343e9f2720a069b0",
+    "dist/patient-index.js": "e68718264bb1c35d69ca0f249aa650151e4826e4ef990e4cf4eb0d3e441b6ae5",
+    "dist/patient-scope.js": "49565175324cdbdb1f005bea7108168583c4cbc7c4fdc82957d53bec935ee505",
+    "dist/patient.css": "c94f7a1d19d2777d1c3fa9737fdc330c9900ada697cd2322ae0b262eb3487265",
+    "dist/patient.js": "d6baaeae9dd26c2dee8db78a571290bdae55f09ebc0e4e213fc57d32e620d4be",
+    "dist/portal.js": "16f1efa6e0a52ed0a931feaf8be1cb7d1e4277a6865b2bdea09118aeac5b1782",
+    "dist/ranking.js": "1917a86f7887b7eeea1d6aad5d7750e96ecd5499ac5630e98e9293313e7c2198",
+    "dist/read-note.js": "eb0309030b6c27bd6dff6193387208d5da467c5c7031e8f68875c1b79d5c6036",
+    "dist/reranker.js": "513f4deb52c504c6949136227cac8bb276c15978a3e6780d662ee7ad2874961a",
+    "dist/research-ask.js": "5404e590d3c1ae17e2f95a0d33a45a2a6fe8c2ad49c335f185c509823f62d913",
+    "dist/research-panel-data.js": "e4c37b2696e18dcd9153812aaef208a87fc8b64f586620bffc8fb422f0121fe1",
+    "dist/research-panels.js": "d79a7040d1315da9d68ac67f6d1e9b039d11632a3db52b19ace522ede1c27695",
+    "dist/research.css": "444afe3b9cbddc89590455319a0a02adb6f5f63c754bb467437e3cdd42199e16",
+    "dist/research.html": "d5eeb6363211856294e5533ef2078c7f34076a0928d1c8f20305663313ef15ad",
+    "dist/research.js": "01ccfea0d610070bc0c6af551932d3a941f2fa4a3064bf3bf2e472a967023179",
+    "dist/review.css": "6ee7780d54bb9e6e77ed02a2ce6c72cbc2fc0047bee54bb890e84151e32a02d6",
+    "dist/review.html": "70a59d4dcba6f3af63bf49c39a41ac146bb8b92c839b97fc2b5561a91a3d9086",
+    "dist/review.js": "cfa4e6430b5e67fa5a7e04f69c50973a3e290d214263f32d46d202e3535ac3ac",
+    "dist/source-body.js": "655b53c0afa24ae2e847b47f6bfe786fc0c5e693d66477c42b2ad32491348925",
+    "dist/static-portal.js": "c12aa4bf6cecdc335176d5f714a9f0da5ffaa13ff57c3638d3342ab86e7d94d8",
+    "dist/stories.html": "f69fb20b4539fd080865bc13ba20725ca9245ee7781eaf2c6c969a8210c65b6d",
+    "dist/stories.js": "ac1cc8ceb6ac48e6de9dd998e536713eab3076a5bc2a8c0ca9fc2c08b80b9716",
+    "dist/study-data.js": "203b3b088af9157156a970815ff168883614a82d9c1a2585fff75b12a3d46a65",
+    "dist/study.css": "7e213c182a2f6fa4c4630a7f73e97e6e28b4ce667d7b919774c553cb3414a710",
+    "dist/study.html": "904671452d00d46c24e7641ab3a764462605f10a4485ba965aadcd3bfa6978a1",
+    "dist/study.js": "05d1429377c8a55caaeb35110778ba3d36e7b4ed94c394907ea443c809927bb6",
+    "dist/style.css": "3cf5cbd2620b7f5be8dcf9d35d338fa790d53a2465b883eb258177ded04d671f",
+    "dist/table.css": "2c75716499b0e2d736fbd9531e043419b766004f0251e497b367533bc8573d65",
+    "dist/views.js": "e267a2f99d89b9df70f40081d457a5a65b5f8ac54f025838646397ea1a5cf881",
+    "dist/welcome.js": "e11669cff973765cf731fb48e956eb624a8240dba8c1d48b2b7b74caabeff34c",
+    "dist/wiki-sample.js": "dcb560d9e7ca51fab9707e70f4f09a39c128d6e4db10630c9f39890dac4e179a",
+    "dist/wiki-search.js": "8594cf1a9ae38841bb1b53f16eb9e6f8538ebf42eddddae7afbd161396c0609e",
+    "dist/wiki-smart.js": "66d50a7c0286c6e25955efbeb3590b4f9a559ddd10ee6744fc87b3d47399f9b9",
+    "dist/wiki-text.js": "fc43e8e00fe79a83b82c6db44999bafa71663e4b78d98586220859bad940b872",
+    "dist/wiki-vectors.js": "fcab37b980e6def4179d90e38f9905471ced5d877173f0f8204cb33313f36c87",
+    "dist/workspace.html": "6d9d7216e9e71ca6612644d061cb324e499e06ce6e653f358b838a421e375674",
+    "backend/ask-saved.cjs": "bb929b750646fd0e3b0e03e2171b2755d1195f2dc7dff74ba477ca9724c0e6ea",
+    "backend/audit-additional.cjs": "7016d8bbc756989c07836466136306f13bb971020fab604d8ad4fba9ea315690",
+    "backend/audit-public.cjs": "8d03896b518f3747883df53ac85effbdb5ada0b37c97c30bd42b2e03996a4d73",
+    "backend/autostart.cjs": "68ce23c19c0bd8670767a09f5e4dc4470ef489f642649acd583e78ef2246718f",
+    "backend/bench.cjs": "8640449b7f809cd9242d56734f613f639dd5c48b18f8c8b86e332fdb8121bafa",
+    "backend/cohort-counts.cjs": "a50f2311fae8eb326117c5b8919ba99767a9f2d4a34c3b4c6f07ff45b5ad4a6d",
+    "backend/credentials.cjs": "a9f397486683b589468309f07067498345121656e3d9adb854f0328876b91701",
+    "backend/embed.cjs": "7bfb014ade5715d0ba770d11f5f2c63f2f4416d50847247a63a2734931378c16",
+    "backend/extract.cjs": "31edd7268ddf4d49b04a2ddd39baf0e1de311b99315a833c4dcc8e8448780675",
+    "backend/fast-index.cjs": "1fdf8fdee9ff008d56ac39d9a9b78abfaece63d06181e872c4308a8ef3c798b2",
+    "backend/fast-index.py": "2f8126a0c8f3940fb08b211aecc60aa1b3b9c2425a0affd1366649bfdd6a8ae3",
+    "backend/import-cohort.cjs": "16649fd232872f92cb2b088a5294a5c2917929ac47e3dca1e808e3715e0d5205",
+    "backend/local-model.cjs": "e4cfcd85c55b1827bfe4d2b3869a9a7cedf2fe6fce0047bfd3c6bf324322394f",
+    "backend/panel-eval.cjs": "3bfa031adca80925311883a9938e4f02dc1ac27b5938a1772868c79dfe891c0a",
+    "backend/panel-eval.py": "13058afd9352f0bcfe858ee4cb6e63252d9cebbae938f12152ff5207f03fb8be",
+    "backend/patient.cjs": "619861140ce6552d75a963f3e806a760340f88d27f0a76a1a2ed86f6e1068440",
+    "backend/pool.cjs": "7ffcb3b04d67e6eb80a4febe92e3fae290674fe4fc18b41e6432af6f65372ac2",
+    "backend/pull-cohort.cjs": "e772d5c4855c0ac141b4b312758a4485fc1cbd87981c6ac2a965170cb0a0dc9e",
+    "backend/rebuild.cjs": "ccf26d0cf5c002f9a82ef159aaae7381ed12587ba291635bd86f4efe3e9032a1",
+    "backend/replay.cjs": "b2fa680f78b81de3f49214cef07bf561108f85b682a350b3775e1bfcfc170bbf",
+    "backend/research-panels.cjs": "75931aa678f161e2e67556d923b3b9edb553298fd4f56d7962311b15540719c7",
+    "backend/review-provider.cjs": "632269a198aa9ee4a1730debb1c00ef4a25181e6facb9d042e9fda6a92f5d77d",
+    "backend/review.cjs": "12297fef28834882ef4ffde93cd5b7504ab5ec10efc11c66ea63a2e931e39cfd",
+    "backend/search.py": "3a1c99ea014a07d45fd910f6007f45d92a27b0b448de8cd600556fac2aed3c8b",
+    "backend/store.cjs": "2e6a2003b365a66404894adb72766a47ad518d4bebd847e6cb059159acd71d0c",
+    "backend/threadatlas/__init__.py": "d19aec55d88f74beb08597c900ed395b4a7b8305ef8407a180b6857ffbf300b5",
+    "backend/threadatlas/config.py": "6f0f6935feb136caf532b62f16a6af2fcf60ffb8186dc0edff8df3a611d9f0c2",
+    "backend/threadatlas/retrieval.py": "32176f240d7f673ee21965ee603f81c0093e45482f1489d5c5632059d341c4b6",
+    "backend/threadatlas/store.py": "0171d4f451eb2a9e3f8acbc6bac5792d0d25fcd85176a4c16b6cfe757f64474a",
+    "evaluation/answer-review/observations.cjs": "371f255239916687f30bf8ea2e809526c78f88d29192ded9eafc07c46e7a8875",
+    "evaluation/answer-review/score.cjs": "bd5fccbb1c445fcc1886c5831a25698ac213429589dbd7092fa3223d4198e530",
+    "evaluation/answer-review.cjs": "fff8d82187b2782a9cc9d6f265b8319ec6dce8b1e9b7c32d3276c230e1df250d",
+    "evaluation/answer-review.test.cjs": "b9d20c4820e9148833ecad24e1c5289ad91d740cf0ccd14b5e7456efe391828f",
+    "evaluation/check-drafts.cjs": "1a4dc66c798ac0a76411492feca47c7cff3e8e1e32fb15dec2008eaf2c847f08",
+    "evaluation/corpus.test.cjs": "6cdeab6e345a7172798b571a834ef76c92bac2e52dbe3e1a1c4845c8c9d2cba4",
+    "evaluation/extraction-coverage.cjs": "f492b0022afa62fc9e3cf0165e07e0c66f6784d4ff4729d1d8f75cabaea75641",
+    "evaluation/extraction-metrics.cjs": "949df43acd55612c714b74799a5179d1975eff6857bbbff55b6ba15774035195",
+    "evaluation/extraction-recovery.cjs": "6d9c3bfe9197519d4c87fead38a863b177c7dde00ddf409c2de9ae058c864047",
+    "evaluation/extraction-replay.cjs": "c09d008b3b278e6dd6af04bcdc47d3d7cfe9499e26a6d2b75b6a0a4727048e35",
+    "evaluation/generate.cjs": "e3ba80dc14b1c86a9a443792b9d08d7726bd00f4f57de59579e26041b10602cc",
+    "evaluation/import.cjs": "7b1f6ff65eff33364b03c3d00d0fb8518b73c04699376d4bb0b13bf6f0a8bb72",
+    "evaluation/mutations.cjs": "e452d9afe53dca8e0fdcd5ce77734d2a1e0fe9e4861b6bca791518189709a1c9",
+    "evaluation/population.cjs": "67251eb3b18cf323a18196d6d5214962aa28c59c9e079bc37f80360aaafd42ce",
+    "evaluation/preview.cjs": "07e240fa877291c4d2bbbaeb0ef996505b65fd5164203cf926419cb09bdfbb2a",
+    "evaluation/replicate.cjs": "87f000b29d193d722a0edec5857514c257c6aaa286b3c605e4f5b8a5aa8bd56e",
+    "evaluation/replication/replication.test.cjs": "a7e315401144a63adc5ae2c8a791467e62e786daeb45a0d46ba76d3a58289803",
+    "evaluation/retrieval-metrics.cjs": "4c53f2ec2649cbd57d8f0dd79ddae7e49dbdf1657fa391b4a17021774c6ee05d",
+    "evaluation/retrieval.cjs": "f4d42c69631421a0643d9adfdd0e10365e5f4a3ed8b7f768b562dfcc748928e3",
+    "evaluation/review-replay.cjs": "302e64397f457d7e6cd578b302095391d6d6e90986f2d25fe62d4bb21ce0e429",
+    "evaluation/timing.cjs": "cb48dc949c82394779d68b83d3f8c180437abbe5560ecbe970e0fa0313878012",
+    "evaluation/timing.test.cjs": "237d6ccd7db99b74657286e516296a37eb98abe7618094eb95edfbdcc64b58a9",
+    "serve.cjs": "8947bec82a0b8f97c220ac205d0fad1eb1f18dc544498167d02185ae1b5d6d57"
+  }
+}

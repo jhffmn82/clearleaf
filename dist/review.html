@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Readmission review · Clearleaf</title><link rel="icon" href="leaf.svg"><link rel="stylesheet" href="review.css">
+</head><body><header><div class="wrap bar"><a class="brand" href="./"><img src="leaf.svg" width="30" height="30" alt="">Clearleaf</a><span>Local research · Synthetic data</span><a href="./workspace.html" id="home">Research directory</a></div></header>
+<main class="wrap">
+<nav><a aria-current="page" href="#cohort">Readmission review</a><a href="research.html">Aggregate explorer</a></nav>
+<section class="lead"><div class="kicker">Quality improvement</div><h1>Between discharge and return</h1><p>Investigate a question across the notes of every patient readmitted within 30 days. Compare accounts and document what the record can support.</p>
+<p class="fine">Local synthetic workspace only. Anyone with access to this service can see its records. No clinical decisions.</p></section>
+<div id="status" role="status">Reading the local study database…</div>
+<form id="cohort" class="box">
+<div class="invest"><label>Discharge month<input id="month" type="month" value="2026-01" required></label>
+<label>Yes or no question about the time between visits<textarea id="question" maxlength="480" required rows="2">Did transportation difficulties interfere with attending a follow-up appointment after discharge?</textarea></label></div>
+<div class="actions"><button>Build cohort</button><button id="assess" type="button" class="plain" hidden>Run local model</button><button class="plain" type="button" id="sample" hidden>Load eight fictional histories</button><button type="button" id="cancel" hidden>Pause after this case</button></div>
+<details class="sub"><summary>Eligibility and evidence rules</summary><p>SQL selects the first completed inpatient discharge in the month and the next completed inpatient stay starting more than zero and at most 30 days later. Each patient appears once. Notes from discharge through readmission are included. Ambiguous dates are flagged. No note is required for eligibility.</p>
+<p>The local model labels each passage for this question. The server keeps opposing accounts as a conflict. Missing information stays unknown. Reviewed decisions override provisional labels. Changing the question, source or time window invalidates a prior decision for that case.</p></details>
+</form>
+<section id="report"></section>
+<footer>Similarity uses BGE embeddings of the question, selected case and other eligible notes. MiniLM scores the best passages from up to 32 other patients. The five suggestions combine both rankings and may describe different outcomes. They do not determine the totals.</footer>
+</main><script src="review.js"></script></body></html>

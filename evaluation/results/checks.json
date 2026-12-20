@@ -1,0 +1,145 @@
+{
+  "run": "23b1bbcd8668 \u00b7 Windows CPU \u00b7 AI-assisted pilot review \u00b7 synthetic only",
+  "checks": {
+    "01.1": {
+      "state": "open",
+      "note": "June Ellis rehearsal 00:28\u201301:45. The live free route cited four dated notes and the May and July links opened the correct highlighted text. This case was authored outside SMART. A comparable case under an actual patient grant remains unverified."
+    },
+    "01.2": {
+      "state": "fail",
+      "note": "Devon Park rehearsal 01:45\u201302:38 distinguishes the knee and shin and leaves the swab result unknown. All 12 held-out infection pairs failed. Question 36 attached a later observation to an operation note."
+    },
+    "01.3": {
+      "state": "pass",
+      "note": "Rehearsal 02:38\u201303:38, SQL membership in both cohorts, two 32-person model runs, manual evidence review and similar histories. Blank charts remain eligible. This checks the investigation workflow only. The classification accuracy gate failed."
+    },
+    "01.4": {
+      "state": "open",
+      "note": "Real loopback HTTP tests deny review.html, /api/review and /api/synthea/review even with a patient handle. Closed handles, mismatched charts and A citations under B are rejected. UI logout and late-work tests simulate SMART. A fresh A-to-B real sandbox browser run is outstanding."
+    },
+    "02.1": {
+      "state": "pass",
+      "note": "Clinical and cohort imports submitted 516 resources one by one. The challenge replay reconciled 520 inputs as 517 additions, two revisions and one duplicate. Unassigned and linked revisions are in recovery.sqlite.trace.json. One placeholder remains in the separate challenge."
+    },
+    "02.2": {
+      "state": "pass",
+      "note": "170 live Qwen extractions on eligible notes completed, zero failed or empty. Simulated interruption and HTTP 503 were followed by a real local retry and deduplication checks. See evaluation/results/recovery.sqlite.trace.json. This does not cover the older 625-patient snapshot."
+    },
+    "02.3": {
+      "state": "open",
+      "note": "Replayed archived outputs in chronological order and seeds 7, 19 and 42, with a correction first in one run. Identical versions, graph, index, active facts and source references. Corrections removed stale evidence in the follow-up. Before and after generated answers are untested."
+    },
+    "02.4": {
+      "state": "fail",
+      "note": "Only 82/206 expected facts meet the required subject, assertion, day, source and span. At best 38.9% precision and 39.8% recall before event review. 120 assertion and 17 subject mismatches overlap. See extraction-metrics.json."
+    },
+    "02.5": {
+      "state": "pass",
+      "note": "Every current record has the correct lexical posting and at least one BGE vector. 232 facts, 170 chunks, 261 narratives and 64 abstracts. 1,015 source pointers checked. All eight sampled lexical and BGE retrieval probes hit the intended row. Citation semantics for model answers are scored separately."
+    },
+    "03.1": {
+      "state": "open",
+      "note": "Separate synthetic development, demonstration and test records. Digests and overlap checks pass. Independent human review of both keys is pending. An ankle operation points to an earlier encounter. Keep this version frozen for audit."
+    },
+    "03.2": {
+      "state": "pass",
+      "note": "clearleaf-holdout-1 contains 12 patient and 12 infection cases. Each group has four supported, four confusable or conflicting, and four insufficient cases. Two phrasings each. Dates, speakers, spans, and exclusions appear in the scoring ledger."
+    },
+    "03.3": {
+      "state": "pass",
+      "note": "Integrity and reference SQL tests exercised the difficult-record controls, 32 eligible cases and eight exclusions. Four original and two replication cases had no usable notes. The replication contains another 40 patients."
+    },
+    "04.1": {
+      "state": "open",
+      "note": "Model-free tests covered a dated measurement and a count backed by fixed SQL. Browser demonstrations showed scoped narrative retrieval. A single end-to-end outage trace across ranking and generation modes remains unverified."
+    },
+    "04.2": {
+      "state": "fail",
+      "note": "Original role-by-wording macro recall was 79.17% and 71.94% for patient questions and 98.33% twice for infection review. Overall 193/220 spans. Revised development replay 216/220. The follow-up used the same cases. See final-macro-metrics.json and revised-metrics.json."
+    },
+    "04.3": {
+      "state": "open",
+      "note": "Original MiniLM first-five results fell from 119 to 102 of 170. Two-tier ranking restored 119. Revised selection gained 23 passages over disabling expansion and one over disabling reranking. The generic graph walk gave zero gain. Fresh confirmation is pending."
+    },
+    "04.4": {
+      "state": "fail",
+      "note": "0/24 pairs passed. Of 47 calls there were 25 drafts and 22 rejected replies. One question lacked evidence. 11 drafts covered the core facts, none had all required dates. A wrong citation on question 36 triggered a stricter post-run check. Human grading and a fresh answer run remain open."
+    },
+    "04.5": {
+      "state": "open",
+      "note": "Revised mutation test retained all required passages on the five original, corrected and decoy checks, and four applicable removal checks. Three decoys reached the prompt. No stale version. Generated answer and classification sensitivity are untested."
+    },
+    "05.1": {
+      "state": "fail",
+      "note": "Original 13/20 matches. Replication 13/20 with BGE, 14/20 after reranking, below 16. Individual results and paired selected passages appear in the portal and results files. No prevalence claim."
+    },
+    "05.2": {
+      "state": "pass",
+      "note": "January 2026 UTC first finished inpatient discharge followed by a distinct admission within 720 hours. Independent SQL and app selected exactly 32 of 40 people in each dataset, including people without notes."
+    },
+    "05.3": {
+      "state": "fail",
+      "note": "Local Qwen 7/32. Free route replication 26/32 after a rate-limit retry with no pending or failed cases remaining. Supported 6/8, denied 7/8, conflict 8/8 and unknown 5/8. Two unknowns were misclassified as denials. The two populations and configurations differ."
+    },
+    "05.4": {
+      "state": "pass",
+      "note": "evaluation/review-replay.observed.json retains all original drafts. With one scripted addition, duplicate and correction, counts went 32 \u2192 33 \u2192 33 \u2192 33. A duplicate preserves the saved decision. A corrected source invalidates it. Separate provisional and reviewed sums reconcile to SQL. The added decisions were simulated."
+    },
+    "06.1": {
+      "state": "open",
+      "note": "The planned four-method comparison and 128 randomized allocations are in evaluation/timing. No reviewer observations, ratings or independent assessments have been entered."
+    },
+    "06.2": {
+      "state": "open",
+      "note": "Zero timed human trials. The 16.0 s median local model call is a machine latency figure and provides no estimate of time saved after reading and verification."
+    },
+    "06.3": {
+      "state": "open",
+      "note": "Import reports contain timings and file sizes. Clean replays reused model responses. Repeating all inference from scratch, establishing billed costs and representative concurrency are still open. No million-chart claim."
+    },
+    "07.1": {
+      "state": "open",
+      "note": "Automated Chrome checks passed at 1380 \u00d7 875 and 390 \u00d7 840. Highlighted notes, Escape, changed questions, case switching, manual review and peer links worked. No uncoached first-time reviewer or full keyboard-only live SMART run."
+    },
+    "07.2": {
+      "state": "open",
+      "note": "README and About describe the new workflows, service boundaries and known limitations. Four Mermaid diagrams rendered. Shared Pages assets match dist. The deployed revision was left unchanged, so the external links do not yet show this build."
+    },
+    "07.3": {
+      "state": "open",
+      "note": "Clearleaf-case-review.mp4 is a 4:28 synthetic walkthrough with 73 aligned captions. It shows the patient draft, source checks, missing result, review and working code. Edited browser footage and generated Fionnait narration. A live sandbox segment and a final learner recording are outstanding."
+    },
+    "HL7.1": {
+      "state": "open",
+      "note": "Problem, audience and improvement described in README and rehearsal. Learner demonstration pending."
+    },
+    "HL7.2": {
+      "state": "open",
+      "note": "README and SMART tests cover the request path. The new rehearsal uses authored records. A real authorized FHIR retrieval must be demonstrated."
+    },
+    "HL7.3": {
+      "state": "open",
+      "note": "Launch configuration, scopes, callback and authorization code are documented. Live grant, token exchange and patient context still need to appear in the learner recording without exposing credentials."
+    },
+    "HL7.4": {
+      "state": "open",
+      "note": "The swab example covers missing evidence. The recording still needs to show missing allergy data and explain its meaning."
+    },
+    "HL7.5": {
+      "state": "open",
+      "note": "The synthetic data, local model requirement for identified records and source verification are discussed. A final recording and submission review remains open."
+    },
+    "HL7.6": {
+      "state": "pass",
+      "note": "The README heading is \u201cRequirement 6: Not applicable\u201d. No patient sharing feature was added."
+    },
+    "HL7.7": {
+      "state": "open",
+      "note": "The original Pages version remains published. Matching candidate deployment, fresh launch and reviewer access remain unverified."
+    },
+    "HL7.8": {
+      "state": "open",
+      "note": "No learner OBS microphone recording, uploaded YouTube link, signed-out playback check or completed submission. The local rehearsal does not fulfill this check."
+    }
+  }
+}

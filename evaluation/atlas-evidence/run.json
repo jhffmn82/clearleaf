@@ -1,0 +1,669 @@
+{
+  "scenario": "Two fictional notes. Captured model replies only. The second run uses eight saved OpenRouter replies and two local Qwen replies.",
+  "freshExtractionCalls": 0,
+  "modelRequestsBlocked": 0,
+  "uniqueCaptures": 12,
+  "steps": [
+    {
+      "packageId": "5197407d3b3b232308848e37d46e87bce10ca69e4623b78bd7573cde55b4aa2b",
+      "sourceCount": 1,
+      "trace": [
+        {
+          "stage": "entities",
+          "unit": 1,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "210eb1b50ade27ec154bb199121246d4fdd2aa31db3ae68112dce77d5b844215"
+        },
+        {
+          "stage": "facts",
+          "unit": 1,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-lightning:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "39342f795d39ddabacbda625b1385aff768e07aee2815051da55f87ef9d230ed"
+        },
+        {
+          "stage": "cells",
+          "unit": 1,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "ac4e6e9e72f25b889ee1abdcbb143c7df8f7bfd7434314dbbeec2c32cc94b700"
+        },
+        {
+          "stage": "reconciliation-vectors",
+          "model": "BAAI/bge-small-en-v1.5",
+          "count": 4
+        },
+        {
+          "stage": "support",
+          "unit": null,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "bb52e4ba8608e65623a6aea47e34ab0a4e3b95af2e4f31f67714e40da3af2a17"
+        },
+        {
+          "stage": "correct",
+          "unit": null,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "c1d16b65a34cc6f54da1a606d8060df9442cb6ef9539f58136b9a9c3e37f0174"
+        }
+      ],
+      "storedRaw": 3,
+      "withheld": [],
+      "projectedFacts": [
+        {
+          "claim": "Mara Lake is a person",
+          "source": "DocumentReference/atlas-visit-1",
+          "quote": "Mara Lake reported headaches."
+        },
+        {
+          "claim": "Mara Lake received prescription propranolol",
+          "source": "DocumentReference/atlas-visit-1",
+          "quote": "Mara Lake received a prescription for propranolol."
+        },
+        {
+          "claim": "Mara Lake has headaches",
+          "source": "DocumentReference/atlas-visit-1",
+          "quote": "Mara Lake reported headaches."
+        }
+      ],
+      "counts": [
+        {
+          "kind": "abstract",
+          "total": 4,
+          "vectors": 4,
+          "fts": 4
+        },
+        {
+          "kind": "cell",
+          "total": 4,
+          "vectors": 4,
+          "fts": 4
+        },
+        {
+          "kind": "fact",
+          "total": 3,
+          "vectors": 3,
+          "fts": 3
+        }
+      ],
+      "rejected": [
+        {
+          "record": "rejection",
+          "stage": "verify",
+          "unit_id": "5197407d3b3b232308848e37d46e87bce10ca69e4623b78bd7573cde55b4aa2b:u1",
+          "category": "unsupported",
+          "subject": "Mara Lake",
+          "predicate": "planned_to_start",
+          "object": "propranolol",
+          "quote": "Mara Lake planned to start after her trip.",
+          "why": "the passage does not state it and it could not be corrected"
+        }
+      ],
+      "completion": {
+        "units": 1,
+        "entities": 4,
+        "majors": 3,
+        "minors": 1,
+        "mentions": 6,
+        "facts_kept": 4,
+        "facts_stored": 3,
+        "facts_no_major": 0,
+        "facts_rejected": 1,
+        "cells": 4,
+        "empty_units": 0,
+        "units_excluded": 0,
+        "demoted": 0,
+        "adjudicated_facts": 0,
+        "attributes": 0,
+        "contradictions": 0,
+        "contradictions_resolved": 0,
+        "adjudications_rejected": 0,
+        "support_calls": 1,
+        "facts_flagged": 1,
+        "facts_upheld": 0,
+        "facts_corrected": 0,
+        "facts_dumped": 1,
+        "has_abstract": true,
+        "document_facts": 2,
+        "facts_mentioned": 0
+      }
+    },
+    {
+      "packageId": "9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631",
+      "sourceCount": 2,
+      "trace": [
+        {
+          "stage": "entities",
+          "unit": 1,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "210eb1b50ade27ec154bb199121246d4fdd2aa31db3ae68112dce77d5b844215"
+        },
+        {
+          "stage": "facts",
+          "unit": 1,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-lightning:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "39342f795d39ddabacbda625b1385aff768e07aee2815051da55f87ef9d230ed"
+        },
+        {
+          "stage": "cells",
+          "unit": 1,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "ac4e6e9e72f25b889ee1abdcbb143c7df8f7bfd7434314dbbeec2c32cc94b700"
+        },
+        {
+          "stage": "entities",
+          "unit": 2,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-lightning:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "67e59bde0961ee56b80ff8095d375038cbbd928b19245df3b465c151290f96e1"
+        },
+        {
+          "stage": "facts",
+          "unit": 2,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "acb67817dd22b3a0e96e82d8447c0bcfdc5a9eed0f539434833c6293c84dcc5a"
+        },
+        {
+          "stage": "cells",
+          "unit": 2,
+          "tier": "derive",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "43429aa05bd7089260b2597d1e481da55466ab939bb7a3be760fefb80d82fdd1"
+        },
+        {
+          "stage": "reconciliation-vectors",
+          "model": "BAAI/bge-small-en-v1.5",
+          "count": 8
+        },
+        {
+          "stage": "judge",
+          "unit": null,
+          "tier": "judge",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "2284920bad18e8689dbaf6ffb7a1694883b23551472231e0c00002972aecd984"
+        },
+        {
+          "stage": "fold",
+          "unit": null,
+          "tier": "judge",
+          "attempt": 1,
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "71dbb38036352124f373769bd99a1c6e32f67382d5da4f5231552b44422ce829"
+        },
+        {
+          "stage": "entity_abstract",
+          "unit": null,
+          "tier": "judge",
+          "attempt": 1,
+          "model": "qwen2.5-0.5b-instruct",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "3bd013a664d7c444250d0bd8756f84449b29ccfd194ffcf9c38eba166aaa2474"
+        },
+        {
+          "stage": "adjudicate",
+          "unit": null,
+          "tier": "judge",
+          "attempt": 1,
+          "model": "qwen2.5-0.5b-instruct",
+          "cached": true,
+          "accepted": true,
+          "promptHash": "5afd49af1b76021778be20e479a4f92ebd8a7bec3a4b55edc1d06a92f18afdf2"
+        }
+      ],
+      "storedRaw": 7,
+      "withheld": [
+        {
+          "predicate": "planned_to_start",
+          "quote": "Mara Lake planned to start after her trip."
+        }
+      ],
+      "projectedFacts": [
+        {
+          "claim": "Mara Lake is a person",
+          "source": "DocumentReference/atlas-visit-1",
+          "quote": "Mara Lake reported headaches."
+        },
+        {
+          "claim": "Mara Lake received prescription propranolol",
+          "source": "DocumentReference/atlas-visit-1",
+          "quote": "Mara Lake received a prescription for propranolol."
+        },
+        {
+          "claim": "Mara Lake has headaches",
+          "source": "DocumentReference/atlas-visit-1",
+          "quote": "Mara Lake reported headaches."
+        },
+        {
+          "claim": "Mara Lake took propranolol [for nine days]",
+          "source": "DocumentReference/atlas-visit-2",
+          "quote": "Mara Lake took propranolol for nine days."
+        },
+        {
+          "claim": "Mara Lake stopped propranolol [because she felt lightheaded]",
+          "source": "DocumentReference/atlas-visit-2",
+          "quote": "Mara Lake stopped propranolol because she felt lightheaded."
+        },
+        {
+          "claim": "Mara Lake never picked up topiramate [because of the copay]",
+          "source": "DocumentReference/atlas-visit-2",
+          "quote": "Mara Lake never picked up topiramate because of the copay."
+        }
+      ],
+      "counts": [
+        {
+          "kind": "abstract",
+          "total": 4,
+          "vectors": 4,
+          "fts": 4
+        },
+        {
+          "kind": "cell",
+          "total": 8,
+          "vectors": 8,
+          "fts": 8
+        },
+        {
+          "kind": "fact",
+          "total": 6,
+          "vectors": 6,
+          "fts": 6
+        }
+      ],
+      "rejected": [],
+      "completion": {
+        "units": 2,
+        "entities": 6,
+        "majors": 4,
+        "minors": 2,
+        "mentions": 14,
+        "facts_kept": 8,
+        "facts_stored": 7,
+        "facts_no_major": 1,
+        "facts_rejected": 0,
+        "cells": 8,
+        "empty_units": 0,
+        "units_excluded": 0,
+        "demoted": 0,
+        "adjudicated_facts": 0,
+        "attributes": 0,
+        "contradictions": 0,
+        "contradictions_resolved": 0,
+        "adjudications_rejected": 0,
+        "support_calls": 0,
+        "facts_flagged": 0,
+        "facts_upheld": 0,
+        "facts_corrected": 0,
+        "facts_dumped": 0,
+        "has_abstract": true,
+        "document_facts": 2,
+        "facts_mentioned": 0
+      }
+    }
+  ],
+  "reverseBurstIdentical": true,
+  "retrieval": {
+    "question": "What did I actually try for my headaches, why did I stop, and what kept me from trying the other medicine?",
+    "semantic": true,
+    "reranker": "MS MARCO MiniLM-L6-v2",
+    "tiered": true,
+    "candidates": [
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:doc:1",
+        "via": "Keyword + semantic",
+        "kind": "cell",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:doc:2",
+        "via": "Keyword + semantic",
+        "kind": "cell",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:n0:1",
+        "via": "Keyword + semantic",
+        "kind": "cell",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:n0:2",
+        "via": "Keyword + semantic",
+        "kind": "cell",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "DocumentReference/atlas-visit-2",
+        "via": "Keyword + semantic",
+        "kind": "chunk",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:abstract:9f9b36dd:n4",
+        "via": "Keyword + semantic",
+        "kind": "abstract",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:abstract:9f9b36dd:n1",
+        "via": "Keyword + semantic",
+        "kind": "abstract",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "DocumentReference/atlas-visit-1",
+        "via": "Keyword + semantic",
+        "kind": "chunk",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:n4:2",
+        "via": "Keyword + semantic",
+        "kind": "cell",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:n2:2",
+        "via": "Keyword + semantic",
+        "kind": "cell",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:abstract:9f9b36dd:doc",
+        "via": "Keyword + semantic",
+        "kind": "abstract",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:abstract:9f9b36dd:n2",
+        "via": "Keyword + semantic",
+        "kind": "abstract",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:n1:1",
+        "via": "Keyword + semantic",
+        "kind": "cell",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:9f9b36dd:u1:f4",
+        "via": "Keyword + semantic",
+        "kind": "fact",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:9f9b36dd:u2:f3",
+        "via": "Keyword + semantic",
+        "kind": "fact",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:9f9b36dd:u2:f1",
+        "via": "Keyword + semantic",
+        "kind": "fact",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:9f9b36dd:u2:f2",
+        "via": "Semantic",
+        "kind": "fact",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "Encounter/atlas-visit-2",
+        "via": "1 hop",
+        "kind": "cell",
+        "bundle": "Encounter/atlas-visit-2"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:9f9b36dd:u1:f1",
+        "via": "1 hop",
+        "kind": "fact",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:n2:1",
+        "via": "Keyword",
+        "kind": "cell",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:9f9b36dd:u1:f2",
+        "via": "Semantic",
+        "kind": "fact",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "Encounter/atlas-visit-1",
+        "via": "Semantic",
+        "kind": "cell",
+        "bundle": "Encounter/atlas-visit-1"
+      },
+      {
+        "rid": "abstract",
+        "via": "Semantic",
+        "kind": "abstract",
+        "bundle": "Patient/atlas-lake"
+      }
+    ],
+    "bundles": [
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:doc:2",
+        "via": "Keyword + semantic",
+        "bundle": "DocumentReference/atlas-visit-2",
+        "priorRank": 2,
+        "rank": 1,
+        "relevance": -7.821295261383057
+      },
+      {
+        "rid": "ta:9f9b36dd56012433b44a049bb4b09280dc4cfbd1a8e8f051b2e7514d5036c631:cell:9f9b36dd:doc:1",
+        "via": "Keyword + semantic",
+        "bundle": "DocumentReference/atlas-visit-1",
+        "priorRank": 1,
+        "rank": 2,
+        "relevance": -8.500801086425781
+      },
+      {
+        "rid": "Encounter/atlas-visit-2",
+        "via": "1 hop",
+        "bundle": "Encounter/atlas-visit-2",
+        "priorRank": 3,
+        "rank": 3,
+        "relevance": -9.645498275756836
+      },
+      {
+        "rid": "abstract",
+        "via": "Semantic",
+        "bundle": "Patient/atlas-lake",
+        "priorRank": 5,
+        "rank": 4,
+        "relevance": -9.645498275756836
+      },
+      {
+        "rid": "Encounter/atlas-visit-1",
+        "via": "Semantic",
+        "bundle": "Encounter/atlas-visit-1",
+        "priorRank": 4,
+        "rank": 5,
+        "relevance": -9.921680450439453
+      }
+    ],
+    "promptEvidence": [
+      {
+        "alias": "P1",
+        "date": "2026-04-19",
+        "kind": "Document",
+        "text": "Mara Lake took propranolol for nine days. Mara Lake stopped propranolol because she felt lightheaded. Mara Lake never picked up topiramate because of the copay. Her sister had nausea while taking topiramate."
+      },
+      {
+        "alias": "P1",
+        "date": "2026-04-02",
+        "kind": "Document",
+        "text": "Mara Lake reported headaches. Mara Lake received a prescription for propranolol. Mara Lake planned to start after her trip."
+      }
+    ]
+  },
+  "withoutExtraction": {
+    "question": "What did I actually try for my headaches, why did I stop, and what kept me from trying the other medicine?",
+    "semantic": true,
+    "reranker": "MS MARCO MiniLM-L6-v2",
+    "tiered": true,
+    "candidates": [
+      {
+        "rid": "DocumentReference/atlas-visit-2",
+        "via": "Keyword + semantic",
+        "kind": "chunk",
+        "bundle": "DocumentReference/atlas-visit-2"
+      },
+      {
+        "rid": "DocumentReference/atlas-visit-1",
+        "via": "Keyword + semantic",
+        "kind": "chunk",
+        "bundle": "DocumentReference/atlas-visit-1"
+      },
+      {
+        "rid": "Encounter/atlas-visit-1",
+        "via": "Semantic",
+        "kind": "cell",
+        "bundle": "Encounter/atlas-visit-1"
+      },
+      {
+        "rid": "abstract",
+        "via": "Semantic",
+        "kind": "abstract",
+        "bundle": "Patient/atlas-lake"
+      },
+      {
+        "rid": "Encounter/atlas-visit-2",
+        "via": "Semantic",
+        "kind": "cell",
+        "bundle": "Encounter/atlas-visit-2"
+      }
+    ],
+    "bundles": [
+      {
+        "rid": "DocumentReference/atlas-visit-2",
+        "via": "Keyword + semantic",
+        "bundle": "DocumentReference/atlas-visit-2",
+        "priorRank": 1,
+        "rank": 1,
+        "relevance": -7.595139026641846
+      },
+      {
+        "rid": "DocumentReference/atlas-visit-1",
+        "via": "Keyword + semantic",
+        "bundle": "DocumentReference/atlas-visit-1",
+        "priorRank": 2,
+        "rank": 2,
+        "relevance": -7.896382808685303
+      },
+      {
+        "rid": "abstract",
+        "via": "Semantic",
+        "bundle": "Patient/atlas-lake",
+        "priorRank": 4,
+        "rank": 3,
+        "relevance": -9.708694458007812
+      },
+      {
+        "rid": "Encounter/atlas-visit-2",
+        "via": "Semantic",
+        "bundle": "Encounter/atlas-visit-2",
+        "priorRank": 5,
+        "rank": 4,
+        "relevance": -9.708694458007812
+      },
+      {
+        "rid": "Encounter/atlas-visit-1",
+        "via": "Semantic",
+        "bundle": "Encounter/atlas-visit-1",
+        "priorRank": 3,
+        "rank": 5,
+        "relevance": -10.026975631713867
+      }
+    ],
+    "promptEvidence": [
+      {
+        "alias": "P1",
+        "date": "2026-04-02",
+        "kind": "Document",
+        "text": "Mara Lake reported headaches. Mara Lake received a prescription for propranolol. Mara Lake planned to start after her trip."
+      },
+      {
+        "alias": "P1",
+        "date": "2026-04-19",
+        "kind": "Document",
+        "text": "Mara Lake took propranolol for nine days. Mara Lake stopped propranolol because she felt lightheaded. Mara Lake never picked up topiramate because of the copay. Her sister had nausea while taking topiramate."
+      }
+    ]
+  },
+  "generation": {
+    "model": "qwen2.5-0.5b-instruct",
+    "mode": "fresh, loopback",
+    "claims": [
+      {
+        "text": "Mara Lake received a prescription for propranolol. Mara Lake planned to start after her trip.",
+        "sources": [
+          2
+        ]
+      },
+      {
+        "text": "Mara Lake took propranolol for nine days. Mara Lake stopped propranolol because she felt lightheaded.",
+        "sources": [
+          1
+        ]
+      },
+      {
+        "text": "Mara Lake never picked up topiramate because of the copay.",
+        "sources": [
+          1
+        ]
+      }
+    ]
+  }
+}

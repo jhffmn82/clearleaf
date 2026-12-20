@@ -17,9 +17,35 @@
   function discard(){
     generation++;lookup++;chartToken++;clearTimeout(filterTimer);request?.abort();request=null;answerState=null;
   }
+  // Only a single selected chart can use local free-form generation.
+  const localNotice='Search and note extraction run on this computer. Free-form answers are unavailable in the local research workspace.';
+  const atlasNotice='Free-form answers are unavailable across charts or in the Library. Open one patient to review the sources and ask the local Qwen model.';
+  const noticeFor=status=>status?.threadatlas?atlasNotice:localNotice;
+  function chartRoute(status,scope){
+    if(Portal.staticMode||Portal.cohort||status?.threadatlas!==true||!scope||
+      ['patients','library','about'].includes(s.page)||scope!==s.pid||scope!==s.chart?.patient?.key)return '';
+    if(status.localModel===true&&status.keySaved===false)return 'ask-local-chart';
+    if(!status.localModel&&status.keySaved===true)return 'ask-saved-chart';
+    return '';
+  }
+  const localChart=(status,scope)=>chartRoute(status,scope)==='ask-local-chart';
+  const unknownNotice='Could not verify model settings. You can review the sources here. Search again to retry.';
+  function searchLabels(notice){
+    if(!notice)return;
+    const hint=app.querySelector('.askHome small');
+    if(hint)hint.textContent=notice;
+    const ask=app.querySelector('[data-a="ask"]');
+    if(ask)ask.textContent='Find evidence';
+    const input=app.querySelector('#search input');
+    if(input&&s.page!=='library'){
+      input.placeholder='Search this chart…';
+      input.setAttribute('aria-label','Search this chart');
+    }
+  }
   function render(){
     discard();app.innerHTML=main(s,current());
     if($('#cohortAsk'))$('#cohortAsk').innerHTML=AskView.home(s);
+    if(s.stats?.localModel&&!localChart(s.stats,s.pid))searchLabels(noticeFor(s.stats));
     if(!Portal.staticMode&&s.page==='patients')$('.dir-actions [data-a=importpatient]')?.insertAdjacentHTML('beforebegin',Intake.button(s.stats?.extractions));
     if(s.query)runSearch().catch(()=>{if($('#matches'))$('#matches').textContent='Search unavailable. Check the local server.';});
     if(s.page==='about'&&s.stats){
@@ -28,11 +54,15 @@
   }
   function statsLine(){
     const m=s.stats;
+    if(Portal.staticMode)return Intake.status(m);
     return Intake.status(m)+`<section class="card"><h2>${icon('source')}SQLite index</h2><p>${m.patients} patients · ${m.fact} facts · ${m.cell} narratives · ${m.chunk} passages · ${m.abstract} abstracts</p>
-      <small>${m.pending} records awaiting vectors · ${m.unpublished} wiki pages awaiting publication · ${m.python?'ThreadAtlas worker connected':'Keyword fallback'}</small></section>`;
+      <small>${m.pending} records awaiting vectors · ${m.unpublished} wiki pages awaiting publication · ${m.python?'Search worker connected':'Keyword fallback'}</small></section>`;
   }
-  function extractionStatus(counts,saved,canSaveKey){
-    if(s.stats){s.stats.keySaved=saved;s.stats.canSaveKey=canSaveKey;}
+  function extractionStatus(counts,saved,canSaveKey,localModel,threadatlas){
+    if(s.stats){
+      s.stats.keySaved=saved;s.stats.canSaveKey=canSaveKey;s.stats.localModel=localModel;s.stats.threadatlas=threadatlas;
+      if(localModel&&!localChart(s.stats,s.pid))searchLabels(noticeFor(s.stats));
+    }
     if(!s.stats||JSON.stringify(counts)===JSON.stringify(s.stats.extractions))return;
     s.stats.extractions=counts;
     const launcher=app.querySelector('.dir-actions .job-launch');
@@ -90,7 +120,8 @@
   }
   function setChart(page,pid){
     const chart=hydrate(page);
-    s.chart={...chart,provisional:!!(page.provisional||page.graph?.provisional||chart.provisional)};
+    s.chart={...chart,provisional:!!(page.provisional||page.graph?.provisional||chart.provisional),
+      sourceOnly:!!page.sourceOnly,extractionNotice:page.extractionNotice};
     s.rows=page.rows;s.pid=pid;s.patient=chart.patient.r;
   }
   async function checkIndex(control){
@@ -100,6 +131,7 @@
     try{
       const page=await api('wiki',{pid});
       if(id!==chartToken||!control.isConnected)return;
+      if(page.sourceOnly){setChart(page,pid);render();return notify(page.extractionNotice);}
       if(!page.ready||page.provisional||page.graph?.provisional)return notify('Indexing is still in progress.');
       setChart(page,pid);
       render();
@@ -125,8 +157,9 @@
     }catch{if(id===chartToken){go('patients');notify('Chart unavailable or still indexing. Check Workspace status for progress.');}}
   }
   function openExtractionLink(){
-    if(location.hash!=='#openrouter'||Portal.staticMode)return;
+    if(location.hash!=='#openrouter'||Portal.staticMode||!s.stats)return;
     history.replaceState(null,'',location.pathname+location.search);
+    if(s.stats.localModel)return notify('Local extraction is active. No API key is needed.');
     if(!$('#jobs'))push('extractions');
     const field=$('#job-key');
     field?.scrollIntoView({block:'center'});
@@ -154,24 +187,36 @@
   }
 
   function settings(){
+    if(Portal.staticMode)return '<h2>Data & settings</h2>'+Intake.fields();
+    const atlas=!!s.stats?.threadatlas;
+    const title=atlas?'ThreadAtlas':Portal.cohort?'Synthea · Legacy mentions':'Demo charts · Legacy mentions';
+    if(s.stats?.localModel)return `<h2>Data & settings</h2><h3>Local research · ${title}</h3>
+      <p>Use synthetic data only. This single-user SQLite workspace keeps records and indexes on disk. Anyone with access to the local service can read the data. Keep the service private.</p>
+      ${Intake.fields(true,false,true,atlas)}
+      <p>Open processing history to inspect failures or retry queued notes.</p>
+      ${Intake.button(s.stats.extractions)}
+      <h3>Search and answers</h3><p>${atlas?'Qwen runs on this computer. Search one patient’s chart, review the numbered excerpts, then select Generate answer. Each claim links to the original record. Directory and Library searches only return evidence.':localNotice}</p>`;
     const saved=s.stats?.keySaved;
-    return `<h2>Data & settings</h2><h3>Local research · ${Portal.cohort?'Synthea':'Demo charts'}</h3>
+    return `<h2>Data & settings</h2><h3>Local research · ${title}</h3>
       <p>Use synthetic data only. This single-user SQLite workspace keeps imports and indexes on disk. Anyone with access to the local service can use its data and saved key. Keep the service private.</p>
       <h3>${saved?'Automatic extraction is on':'No saved OpenRouter key'}</h3>
-      <p>${saved?'Eligible text in new imports goes to OpenRouter and its providers automatically. Use Extract notes → Forget key to remove the shared key.':'Eligible text waits in the local queue. Structured fields and original passages remain searchable without a key.'}</p>
-      ${s.stats?.canSaveKey?`<p>Saving a key starts all queued and failed notes in this workspace, including Library. Windows protects the key for your account. It persists across restarts and is shared with the other local workspace and local patient service. The patient service can automatically send eligible synthetic notes when a patient connects.</p>`:'<p>Key storage requires Windows. Here a supplied extraction key lasts for one run.</p>'}
-      <p><b>Processing history</b> shows status and errors. Use <b>Stop after this note</b> to pause a run. Removing a key cannot recall text already sent.</p>
+      <p>${saved?'Imports use the saved key. Use Extract notes → Forget key to remove the shared key.':'Eligible text waits in the local queue. Structured fields and original passages remain searchable without a key.'}</p>
+      <p>With a key, ${Intake.scope(false,atlas)}</p>
+      ${s.stats?.canSaveKey?'<p>'+keyStorage+'</p>':'<p>Key storage requires Windows. Here a supplied extraction key lasts for one run.</p>'}
+      <p><b>Processing history</b> shows status and errors. Use <b>Stop after this ${atlas?'package':'note'}</b> to pause a run. Removing a key cannot recall text already sent.</p>
       ${Intake.button(s.stats?.extractions)}
       <h3>Search and answers</h3>
       <p>Search runs locally. <b>Generate answer</b> sends your question and reviewed excerpts to OpenRouter and its providers ${saved?'using the saved key':'using a key for one request'}. Excerpts can contain names. Both AI features use <code>openrouter/free</code> with no paid fallback.</p>
       <p><a href="./research.html" target="_blank" rel="noopener noreferrer">Query aggregate counts</a> from the separate Synthea snapshot. For education only. No clinical advice.</p>`;
   }
+  const keyStorage='Windows protects the saved key for your account across restarts. Saving it starts all queued and failed notes here, including Library, and enables automatic extraction on future imports. Other local workspaces and the patient service share this key. Connecting or refreshing a patient chart can send all its eligible synthetic notes to OpenRouter and its model providers.';
   function importKey(){
-    if(s.stats?.keySaved)return Intake.fields(true,true);
+    const atlas=!!s.stats?.threadatlas;
+    if(Portal.staticMode||s.stats?.localModel||s.stats?.keySaved)return Intake.fields(true,!!s.stats?.keySaved,!!s.stats?.localModel,atlas);
     const note=s.stats?.canSaveKey
-      ?'A new key is saved under your Windows account and shared with the local patient service. It starts every queued and failed note here, including Library, and enables automatic extraction on future uploads.'
-      :'A key applies to this import only. This system does not support Windows key storage.';
-    return `<div class="job-auth"><strong>Optional note extraction</strong><p>Leave blank to queue eligible text locally. Entering a key sends eligible synthetic text to OpenRouter and its providers.</p>
+      ?keyStorage
+      :'This key applies to one extraction run. This system does not support Windows key storage.';
+    return `<div class="job-auth"><strong>Optional note extraction</strong><p>Leave blank to queue eligible text locally. With a key, ${Intake.scope(false,atlas)}</p>
       <label>OpenRouter API key (optional)<input type="password" id="job-key" autocomplete="new-password" spellcheck="false" maxlength="1024" placeholder="sk-or-…"></label>
       <small class="job-storage">${note}</small></div>`;
   }
@@ -182,7 +227,7 @@
       if(id!==generation||panel.open)return;
       s.stats=status;
       push(page);
-    }catch{notify('Cannot check key settings. Check the local service and try again.');}
+    }catch{notify('Cannot check extraction settings. Check the local service and try again.');}
   }
   function entryForm(type='note'){
     const raw=type==='json';
@@ -194,7 +239,7 @@
       <label>Document date (optional)<input id="day" type="date"></label>`}
     <label>${raw?'FHIR JSON':'Original text'}<textarea id="body" spellcheck="false" rows="6" placeholder="Paste ${raw?'FHIR JSON':'a note'} here…"></textarea></label>
     ${raw?'':'<div class="actions">'+button('sample','Use example','inline')+'</div>'}</div>
-    <div id="destination"></div>${importKey()}<div class="error" role="alert"></div><div class="actions">${button('close','Cancel','outline')}<button class="primary" type="submit">${s.stats?.keySaved?'Import and extract':'Import records'}</button></div></form>`;
+    <div id="destination"></div>${importKey()}<div class="error" role="alert"></div><div class="actions">${button('close','Cancel','outline')}<button class="primary" type="submit">${s.stats?.localModel||s.stats?.keySaved?'Import and extract':'Import records'}</button></div></form>`;
   }
   function incoming(){
     const form=$('#import');
@@ -218,7 +263,7 @@
   }
   async function save(form){
     if(s.page!=='patients')return;
-    const key=Intake.take(form);if(key===null)return;
+    const key=s.stats?.localModel?'':Intake.take(form);if(key===null)return;
     Intake.refreshImport(form);
     const submit=form.querySelector('[type=submit]');submit.disabled=true;
     try{
@@ -227,12 +272,13 @@
       // Another local tab can change the shared key while a file is open.
       const status=await api('status');
       if(!form.isConnected)return;
-      if(!!s.stats?.keySaved!==!!status.keySaved){
+      if(!!s.stats?.localModel!==!!status.localModel||!!s.stats?.keySaved!==!!status.keySaved||
+         !!s.stats?.threadatlas!==!!status.threadatlas||!!s.stats?.canSaveKey!==!!status.canSaveKey){
         s.stats=status;
         form.querySelector('.job-auth').outerHTML=importKey();
         Intake.refreshImport(form);
         submit.disabled=false;
-        form.querySelector('.error').textContent='The shared key changed. Review the extraction setting before importing.';
+        form.querySelector('.error').textContent='Extraction settings changed. Review them before importing.';
         return;
       }
       const persist=key&&status.canSaveKey;
@@ -247,7 +293,7 @@
       if(!form.isConnected)return;
       const jobs=result.jobs||[],saved=result.added+' added · '+result.revised+' revised · '+result.ignored+' unchanged.';
       let message='';
-      if(result.autoError)message='Records saved. The saved key could not be read. Replace it to retry.';
+      if(result.autoError)message=status.localModel?'Records saved. Check the local model and extraction queue.':'Records saved. The saved key could not be read. Replace it to retry.';
       else if(key&&!persist&&jobs.length){
         try{await api('run-extraction',{ids:jobs,key});result.autoQueued=jobs.length;}
         catch{message='Records saved. Check the extraction queue.';}
@@ -264,6 +310,16 @@
   async function assign(form){
     const patient=$('#owner').value.trim();
     if(patient&&!/^Patient\/[A-Za-z0-9.-]+$/.test(patient)){notify('Use Patient/id as shown in the directory.');return;}
+    if(!Portal.staticMode){
+      const status=await api('status');
+      if(!form.isConnected)return;
+      if(!!s.stats?.threadatlas!==!!status.threadatlas||!!s.stats?.localModel!==!!status.localModel||!!s.stats?.keySaved!==!!status.keySaved){
+        s.stats=status;
+        form.querySelector('.error').textContent='Extraction settings changed. Reopen this panel to review them before saving.';
+        form.querySelector('button').disabled=true;
+        return;
+      }
+    }
     await api('link',{key:form.dataset.id,patient});
     await go('patients');notify('Record assignment updated.');
   }
@@ -285,15 +341,17 @@
       case 'visit':if(n)show('Encounter',visitPanel(n));break;
       case 'importpatient':if(s.page==='patients')show('Research intake',entryForm());break;
       case 'extractions':{
-        show('Note processing',Intake.dialog(id),true);
+        const local=!!s.stats?.localModel,atlas=!!s.stats?.threadatlas;
+        show('Note processing',Intake.dialog(id,local,atlas),true);
         const storage=panel.querySelector('.job-storage');
-        if(storage&&s.stats?.canSaveKey)storage.textContent='Windows protects this persistent key for your account. It starts all queued and failed notes here and automatic extraction on future imports. The local patient service also uses the key for eligible synthetic notes when someone connects.';
-        Intake.open(extractionStatus);
+        if(storage&&s.stats?.canSaveKey)storage.textContent=keyStorage;
+        Intake.open(extractionStatus,local,atlas);
       }break;
       case 'assign':if(n&&!ChartGraph.declared(n.r))show('Library',`<h2>Review patient link</h2>
         <p>${e(n.title)} · ${dt(n.date)}</p><div class="bodytext">${e(n.body||n.title)}</div>
         <form id="assign" data-id="${e(n.key)}"><label>Existing patient reference<input id="owner" value="${e(n.owner)}" placeholder="Patient/maya"></label>
         <p>Use the exact patient ID from the directory. An empty field returns a document to the Library.</p>
+        ${s.stats?.threadatlas?'<p>'+(s.stats.localModel||s.stats.keySaved?'Saving triggers automatic extraction. '+Intake.scope(!!s.stats.localModel,true):'Saving queues all eligible notes in affected charts for extraction.')+'</p>':''}
         <label class="check"><input type="checkbox" required>I verified this selection against the source.</label>
         <div class="error"></div><button class="primary">Save link</button></form>`);break;
     }
@@ -301,23 +359,46 @@
   async function runSearch(){
     const id=generation,out=$('#matches'),q=s.query;
     const scope=s.page==='patients'?null:s.page==='library'?'':s.pid;
-    // A setting can change in another tab. Only fetch availability here.
-    const hasKey=scope!==''&&!Portal.staticMode
-      ?api('status').then(status=>status.keySaved===true).catch(()=>false):false;
+    // A service restart can change the model while this tab stays open.
+    const settings=scope!==''&&!Portal.staticMode?api('status').catch(()=>null):s.stats;
     out.innerHTML=`<h2>${icon('search')}Searching ${scope===null?'all indexed patients':scope?'this patient':'the library'}…</h2>`;
-    const data=await api('search',{question:q,pid:scope});
-    const keySaved=await hasKey;
+    let data=await api('search',{question:scope?AskView.searchText(q):q,pid:scope});
+    const status=await settings;
     if(id!==generation)return;
-    answerState=AskView.build(data,scope,q);
-    answerState.keySaved=keySaved;
+    if(status)s.stats=status;
+    // Reuse the patient portal's version checks and local cross-encoder only
+    // inside one selected chart. Directory and library retain separate scopes.
+    const chart=scope?s.chart:null;
+    if(scope){
+      if(chart?.patient?.key!==scope)throw Error('context');
+      const hits=PatientIndex.shortlist(data.hits,chart);
+      const task=request=new AbortController();
+      if(hits.length>1)out.innerHTML=`<h2>${icon('search')}Reranking ${hits.length} sources on this device…</h2>`;
+      try{
+        const order=await PatientIndex.rerank(q,hits,task.signal);
+        if(id!==generation||task.signal.aborted)return;
+        data={...data,...order};
+      }catch(error){
+        if(id!==generation||task.signal.aborted)return;
+        throw error;
+      }finally{if(request===task)request=null;}
+    }
+    answerState=AskView.build(data,scope,q,chart);
+    answerState.keySaved=status?.keySaved===true;
+    answerState.localModel=!!status?.localModel;
+    answerState.chartRoute=chartRoute(status,scope);
+    answerState.blocked=answerState.localModel&&!localChart(status,scope)?noticeFor(status):
+      !Portal.staticMode&&typeof status?.keySaved!=='boolean'?unknownNotice:'';
     const summary=scope===null?'All patients':scope===''?'Library only':name(s.patient);
     out.innerHTML=`<div class="intro"><span class="eyebrow">${e(summary)}</span><h1>${scope===null?'Across the directory':'Search results'}</h1>
       ${scope===null?AskView.home(s)+button('go',icon('back',15)+'Return to directory','inline','patients'):''}
-      <p>${data.semantic?'Keyword + BGE semantic retrieval':'Keyword retrieval'}${data.approximate?' · Approximate vector candidates':''} · Ranked matches can miss ${scope===null?'patients':'records'}.</p>
+      <p>${data.semantic?'Keyword + BGE semantic retrieval':'Keyword retrieval'}${data.approximate?' · Approximate vector candidates':''}${scope?AskView.rankingLabel(data):''} · Ranked matches can miss ${scope===null?'patients':'records'}.</p>
       ${data.pending?'<div class="warning">'+data.pending+' records still being embedded. Search again once indexing completes.</div>':''}</div>
-      ${AskView.form(answerState,q,s.asking)}
+      ${scope?AskView.summary(answerState):''}
+      ${!answerState.blocked?AskView.form(answerState,q,s.asking):scope?`<p class="card">${answerState.blocked}</p>`:''}
       ${scope?Views.trendCard(Measurements.match(s.chart.trends,q)):''}
       <div id="ranked">${AskView.listHTML(answerState)}</div>`;
+    searchLabels(answerState.blocked);
   }
   async function openCitation(index){
     const state=answerState, x=state?.targets[index];
@@ -334,9 +415,20 @@
     viewer=g;
     push('source',x.id,x.version,x);
   }
+  async function askVerifiedChart(state,question){
+    if(state.chartRoute!==chartRoute(s.stats,state.scope)||state.evidence.some(x=>x.patient!==state.scope||x.alias!=='P1'||
+      s.chart.nodes.get(x.source)?.row.current!==x.version))throw Error('stale');
+    const evidence=state.evidence.map(WikiAnswers.excerpt);
+    const refs=state.evidence.map(({source,version,id,start,end})=>({source,version,id,start:start??null,end:end??null}));
+    const body={pid:state.scope,scope:'chart',question,evidence,refs};
+    if(state.panel)body.panel=refs.map(x=>x.source);
+    const result=await api(state.chartRoute,body);
+    return WikiAnswers.parse(JSON.stringify(result),evidence);
+  }
   async function generate(form){
     const state=answerState;
-    if(!state||state.scope===''||!state.evidence.length||request||!form.isConnected)return;
+    if(!state||state.blocked||state.scope===''||!state.evidence.length||request||!form.isConnected)return;
+    if(state.localModel?!localChart(s.stats,state.scope):s.stats?.localModel)return;
     const saved=state.keySaved===true&&!Portal.staticMode;
     const field=form.querySelector('#answer-key'),key=field?.value.trim(),submit=form.querySelector('button');
     if(field)field.value='';
@@ -344,11 +436,34 @@
     const task=new AbortController();request=task;
     form.querySelector('.error').textContent='';
     try{
-      const claims=saved?await WikiAnswers.askSaved(s.query,state.evidence,state.scope,task.signal)
+      if(!Portal.staticMode){
+        const status=await api('status').catch(()=>null);
+        if(request!==task||state!==answerState||!form.isConnected)return;
+        const changed=state.localModel?!localChart(status,state.scope)||!localChart(s.stats,state.scope):
+          status?.localModel||s.stats?.localModel||status?.keySaved!==saved;
+        if(changed||state.chartRoute!==chartRoute(status,state.scope)||state.chartRoute!==chartRoute(s.stats,state.scope)){
+          state.blocked=typeof status?.keySaved==='boolean'?'Model or key settings changed. Search again before generating an answer.':unknownNotice;
+          if(status)s.stats=status;
+          form.closest('.answerOptions').textContent=state.blocked;
+          searchLabels(state.blocked);
+          return;
+        }
+      }
+      const claims=state.chartRoute?await askVerifiedChart(state,s.query):saved?await WikiAnswers.askSaved(s.query,state.evidence,state.scope,task.signal)
         :await WikiAnswers.ask(s.query,state.evidence,key,task.signal);
-      if(state===answerState&&form.isConnected)$('#generated').innerHTML=AskView.answer(state,claims);
+      if(request===task&&state===answerState&&form.isConnected)$('#generated').innerHTML=AskView.answer(state,claims);
     }catch(err){
-      if(form.isConnected)form.querySelector('.error').textContent=err.message;
+      if(state===answerState&&form.isConnected){
+        let message=err.message;
+        if(state.chartRoute){
+          if(message==='stale')message='The chart changed. Reopen it and search again.';
+          else if(state.localModel)message='The local model did not return a verified answer. Check the selected sources or try again.';
+          else if(message==='rate_limit')message='OpenRouter rate limited this free model request (HTTP 429). Try again later. Your reviewed sources are still available.';
+          else if(message==='credentials')message='Could not read the saved OpenRouter key. Check Data & settings and search again.';
+          else message='OpenRouter did not return a verified answer. Check the selected sources or try again.';
+        }
+        form.querySelector('.error').textContent=message;
+      }
     }finally{
       if(request===task)request=null;
       submit.disabled=false;submit.textContent='Generate answer';
@@ -381,7 +496,9 @@
         else go(s.page,input.value,true);break;
       }
 
-      case 'settings':case 'importpatient':openControls(a);break;
+      case 'settings':case 'importpatient':case 'extractions':
+        if(panel.open)push(a);else openControls(a);
+        break;
       case 'tab':show('Research intake',entryForm(id));break;
       case 'sample':
         $('#title').value='Consultation summary';

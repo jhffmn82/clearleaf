@@ -1,0 +1,62 @@
+{
+  "210eb1b50ade27ec154bb199121246d4fdd2aa31db3ae68112dce77d5b844215": {
+    "stage": "entities",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "text": "{\"entities\": [{\"name\": \"Mara Lake\", \"named\": true, \"kind\": \"person\", \"salience\": \"major\", \"surface_forms\": [\"Mara Lake\"]}, {\"name\": \"headaches\", \"named\": false, \"kind\": \"topic\", \"salience\": \"major\", \"surface_forms\": [\"headaches\"]}, {\"name\": \"propranolol\", \"named\": true, \"kind\": \"object\", \"salience\": \"major\", \"surface_forms\": [\"propranolol\"]}, {\"name\": \"trip\", \"named\": false, \"kind\": \"event\", \"salience\": \"minor\", \"surface_forms\": [\"trip\"]}]}"
+  },
+  "39342f795d39ddabacbda625b1385aff768e07aee2815051da55f87ef9d230ed": {
+    "stage": "facts",
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "text": "{\n  \"facts\": [\n    {\n      \"subject\": \"Mara Lake\",\n      \"predicate\": \"is_a\",\n      \"object\": \"person\",\n      \"qualifiers\": null,\n      \"quote\": \"Mara Lake reported headaches.\",\n      \"valid_from\": null\n    },\n    {\n      \"subject\": \"Mara Lake\",\n      \"predicate\": \"received_prescription\",\n      \"object\": \"propranolol\",\n      \"qualifiers\": null,\n      \"quote\": \"Mara Lake received a prescription for propranolol.\",\n      \"valid_from\": null\n    },\n    {\n      \"subject\": \"Mara Lake\",\n      \"predicate\": \"planned_to_start\",\n      \"object\": \"propranolol\",\n      \"qualifiers\": \"after her trip\",\n      \"quote\": \"Mara Lake planned to start after her trip.\",\n      \"valid_from\": null\n    },\n    {\n      \"subject\": \"Mara Lake\",\n      \"predicate\": \"has\",\n      \"object\": \"headaches\",\n      \"qualifiers\": null,\n      \"quote\": \"Mara Lake reported headaches.\",\n      \"valid_from\": null\n    }\n  ]\n}"
+  },
+  "ac4e6e9e72f25b889ee1abdcbb143c7df8f7bfd7434314dbbeec2c32cc94b700": {
+    "stage": "cells",
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "text": "{\"summary\": \"Mara Lake reported headaches. Mara Lake received a prescription for propranolol. Mara Lake planned to start taking the medication after her trip.\", \"cells\": [{\"entity\": \"Mara Lake\", \"text\": \"Mara Lake reported headaches and received a prescription for propranolol, planning to start taking it after her trip.\"}, {\"entity\": \"headaches\", \"text\": \"Mara Lake reported headaches.\"}, {\"entity\": \"propranolol\", \"text\": \"Mara Lake received a prescription for propranolol.\"}]}"
+  },
+  "bb52e4ba8608e65623a6aea47e34ab0a4e3b95af2e4f31f67714e40da3af2a17": {
+    "stage": "support",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "text": "{\"unsupported\": [3]}"
+  },
+  "c1d16b65a34cc6f54da1a606d8060df9442cb6ef9539f58136b9a9c3e37f0174": {
+    "stage": "correct",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "text": "{\"corrections\": [{\"number\": 1, \"verdict\": \"drop\"}]}"
+  },
+  "67e59bde0961ee56b80ff8095d375038cbbd928b19245df3b465c151290f96e1": {
+    "stage": "entities",
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Mara Lake\",\n      \"named\": true,\n      \"kind\": \"person\",\n      \"salience\": \"major\",\n      \"surface_forms\": [\"Mara Lake\"]\n    },\n    {\n      \"name\": \"propranolol\",\n      \"named\": false,\n      \"kind\": \"object\",\n      \"salience\": \"major\",\n      \"surface_forms\": [\"propranolol\"]\n    },\n    {\n      \"name\": \"topiramate\",\n      \"named\": false,\n      \"kind\": \"object\",\n      \"salience\": \"major\",\n      \"surface_forms\": [\"topiramate\"]\n    },\n    {\n      \"name\": \"sister\",\n      \"named\": false,\n      \"kind\": \"person\",\n      \"salience\": \"minor\",\n      \"surface_forms\": [\"sister\"]\n    }\n  ]\n}"
+  },
+  "acb67817dd22b3a0e96e82d8447c0bcfdc5a9eed0f539434833c6293c84dcc5a": {
+    "stage": "facts",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "text": "{\"facts\": [{\"subject\": \"Mara Lake\", \"predicate\": \"took\", \"object\": \"propranolol\", \"qualifiers\": \"for nine days\", \"quote\": \"Mara Lake took propranolol for nine days.\", \"valid_from\": null}, {\"subject\": \"Mara Lake\", \"predicate\": \"stopped\", \"object\": \"propranolol\", \"qualifiers\": \"because she felt lightheaded\", \"quote\": \"Mara Lake stopped propranolol because she felt lightheaded.\", \"valid_from\": null}, {\"subject\": \"Mara Lake\", \"predicate\": \"never_picked_up\", \"object\": \"topiramate\", \"qualifiers\": \"because of the copay\", \"quote\": \"Mara Lake never picked up topiramate because of the copay.\", \"valid_from\": null}, {\"subject\": \"sister\", \"predicate\": \"had\", \"object\": \"nausea\", \"qualifiers\": \"while taking topiramate\", \"quote\": \"Her sister had nausea while taking topiramate.\", \"valid_from\": null}]}"
+  },
+  "43429aa05bd7089260b2597d1e481da55466ab939bb7a3be760fefb80d82fdd1": {
+    "stage": "cells",
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "text": "{\"summary\": \"Mara Lake took propranolol for nine days and then stopped because she felt lightheaded. She never picked up topiramate due to the copay. Her sister experienced nausea while taking topiramate.\", \"cells\": [{\"entity\": \"Mara Lake\", \"text\": \"Mara Lake took propranolol for nine days and stopped because she felt lightheaded.\"}, {\"entity\": \"propranolol\", \"text\": \"Mara Lake took propranolol for nine days and then stopped taking it.\"}, {\"entity\": \"topiramate\", \"text\": \"Mara Lake never picked up topiramate because of the copay, and her sister had nausea while taking it.\"}]}"
+  },
+  "2284920bad18e8689dbaf6ffb7a1694883b23551472231e0c00002972aecd984": {
+    "stage": "judge",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "text": "{\"verdicts\": [{\"pair\": 1, \"verdict\": \"same\", \"reason\": \"Both dossiers name the same drug propranolol and associate it with Mara Lake, indicating they refer to the same individual thing.\"}]}"
+  },
+  "71dbb38036352124f373769bd99a1c6e32f67382d5da4f5231552b44422ce829": {
+    "stage": "fold",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "text": "{\"summary\": \"Mara Lake reported headaches, received propranolol, and planned to start after her trip; she took it for nine days, stopped due to lightheadedness, never picked up topiramate due to copay, and her sister experienced nausea on topiramate.\"}"
+  },
+  "3bd013a664d7c444250d0bd8756f84449b29ccfd194ffcf9c38eba166aaa2474": {
+    "stage": "entity_abstract",
+    "model": "qwen2.5-0.5b-instruct",
+    "text": "{\"summary\": \"Mara Lake reported headaches and received a prescription for propranolol, planning to start taking it after her trip.\", \"kind\": \"person\"}"
+  },
+  "5afd49af1b76021778be20e479a4f92ebd8a7bec3a4b55edc1d06a92f18afdf2": {
+    "stage": "adjudicate",
+    "model": "qwen2.5-0.5b-instruct",
+    "text": "{\"facts\": [  ], \"attributes\": [], \"contradictions\": [], \"unsupported\": [] }"
+  }
+}

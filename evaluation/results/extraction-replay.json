@@ -1,0 +1,211 @@
+{
+  "prompt": "local-mentions-5",
+  "model": "qwen2.5-0.5b-instruct",
+  "method": "Replayed previously captured model outputs, keyed by exact raw source and decoded body. No new inference. Verified SQLite records, FTS, graph links, versions, original text and derived evidence. No vector or browser QA in this run.",
+  "charts": 64,
+  "remaining": 0,
+  "additionalIntakeChallenge": 1,
+  "inputs": 520,
+  "runs": [
+    {
+      "seed": null,
+      "correctionForcedFirst": false,
+      "orderedInputs": "ebb50104c8cd1599f81bfffa0d78e68ecc0122ac413b516958e56956a82d6241",
+      "correctionFirst": false,
+      "added": 517,
+      "revised": 2,
+      "ignored": 1,
+      "unassignedInputs": 2,
+      "replayedResponses": 173,
+      "correctionTrace": [
+        {
+          "received": "1",
+          "active": "1",
+          "sourceText": "5a29f538d8c29048e88902fdc9e7a3cecd8fa2a200ef704e8e9f4135c96004ac",
+          "citations": {
+            "fact": 2,
+            "cell": 0,
+            "chunk": 1,
+            "abstract": 1
+          }
+        },
+        {
+          "received": "2",
+          "active": "2",
+          "sourceText": "7e4ebcab0df7509a9b6ec44654dda978a8b07bae3e8d45469fcc537bc70182f8",
+          "citations": {
+            "fact": 2,
+            "cell": 0,
+            "chunk": 1,
+            "abstract": 1
+          }
+        }
+      ],
+      "verified": {
+        "resources": 517,
+        "placeholders": 1,
+        "graphNodes": 518,
+        "sourceLinks": 382,
+        "graph": "396c8cb9ce1a5911f6602103e3942a8d959a5b064360c51f703669320381c86d",
+        "records": 730,
+        "edges": 1895,
+        "references": 1018,
+        "currentJobs": 171,
+        "modelFacts": 212,
+        "versions": "fdf57665351d2067e6a54bc7f228e8aab93d3f2f4c4c35a2d969bb529787b329",
+        "index": "aa76d47df31cf6463c0e6b9a5296f57d0b7f6b6b8445891e5e7b3eff32357605",
+        "facts": "5d01174728639511867167550249644a8a79b4fb37d0015a0600fa193bbaf68a"
+      }
+    },
+    {
+      "seed": 7,
+      "correctionForcedFirst": true,
+      "orderedInputs": "e73dbabb45a5223e3ba0967058aa30c847b3cdfb915c0ef0224c51b008a30f53",
+      "correctionFirst": true,
+      "added": 517,
+      "revised": 2,
+      "ignored": 1,
+      "unassignedInputs": 1,
+      "replayedResponses": 172,
+      "correctionTrace": [
+        {
+          "received": "2",
+          "active": "2",
+          "sourceText": "7e4ebcab0df7509a9b6ec44654dda978a8b07bae3e8d45469fcc537bc70182f8",
+          "citations": {
+            "fact": 2,
+            "cell": 0,
+            "chunk": 1,
+            "abstract": 1
+          }
+        },
+        {
+          "received": "1",
+          "active": "2",
+          "sourceText": "7e4ebcab0df7509a9b6ec44654dda978a8b07bae3e8d45469fcc537bc70182f8",
+          "citations": {
+            "fact": 2,
+            "cell": 0,
+            "chunk": 1,
+            "abstract": 1
+          }
+        }
+      ],
+      "verified": {
+        "resources": 517,
+        "placeholders": 1,
+        "graphNodes": 518,
+        "sourceLinks": 382,
+        "graph": "396c8cb9ce1a5911f6602103e3942a8d959a5b064360c51f703669320381c86d",
+        "records": 730,
+        "edges": 1895,
+        "references": 1018,
+        "currentJobs": 171,
+        "modelFacts": 212,
+        "versions": "fdf57665351d2067e6a54bc7f228e8aab93d3f2f4c4c35a2d969bb529787b329",
+        "index": "aa76d47df31cf6463c0e6b9a5296f57d0b7f6b6b8445891e5e7b3eff32357605",
+        "facts": "5d01174728639511867167550249644a8a79b4fb37d0015a0600fa193bbaf68a"
+      }
+    },
+    {
+      "seed": 19,
+      "correctionForcedFirst": false,
+      "orderedInputs": "23c0f14423f3abdbb94fafb2d625d3e28842fceeb8b5d887f8c6a6b8542d00e3",
+      "correctionFirst": false,
+      "added": 517,
+      "revised": 2,
+      "ignored": 1,
+      "unassignedInputs": 1,
+      "replayedResponses": 173,
+      "correctionTrace": [
+        {
+          "received": "1",
+          "active": "1",
+          "sourceText": "5a29f538d8c29048e88902fdc9e7a3cecd8fa2a200ef704e8e9f4135c96004ac",
+          "citations": {
+            "fact": 2,
+            "cell": 0,
+            "chunk": 1,
+            "abstract": 1
+          }
+        },
+        {
+          "received": "2",
+          "active": "2",
+          "sourceText": "7e4ebcab0df7509a9b6ec44654dda978a8b07bae3e8d45469fcc537bc70182f8",
+          "citations": {
+            "fact": 2,
+            "cell": 2,
+            "chunk": 1,
+            "abstract": 0
+          }
+        }
+      ],
+      "verified": {
+        "resources": 517,
+        "placeholders": 1,
+        "graphNodes": 518,
+        "sourceLinks": 382,
+        "graph": "396c8cb9ce1a5911f6602103e3942a8d959a5b064360c51f703669320381c86d",
+        "records": 730,
+        "edges": 1895,
+        "references": 1018,
+        "currentJobs": 171,
+        "modelFacts": 212,
+        "versions": "fdf57665351d2067e6a54bc7f228e8aab93d3f2f4c4c35a2d969bb529787b329",
+        "index": "aa76d47df31cf6463c0e6b9a5296f57d0b7f6b6b8445891e5e7b3eff32357605",
+        "facts": "5d01174728639511867167550249644a8a79b4fb37d0015a0600fa193bbaf68a"
+      }
+    },
+    {
+      "seed": 42,
+      "correctionForcedFirst": false,
+      "orderedInputs": "8fe99c9515f8ad0b8d44ac4c93330b0a95da1a3424601f7981a9b87bede76fc9",
+      "correctionFirst": false,
+      "added": 517,
+      "revised": 2,
+      "ignored": 1,
+      "unassignedInputs": 0,
+      "replayedResponses": 172,
+      "correctionTrace": [
+        {
+          "received": "1",
+          "active": "1",
+          "sourceText": "5a29f538d8c29048e88902fdc9e7a3cecd8fa2a200ef704e8e9f4135c96004ac",
+          "citations": {
+            "fact": 2,
+            "cell": 2,
+            "chunk": 1,
+            "abstract": 1
+          }
+        },
+        {
+          "received": "2",
+          "active": "2",
+          "sourceText": "7e4ebcab0df7509a9b6ec44654dda978a8b07bae3e8d45469fcc537bc70182f8",
+          "citations": {
+            "fact": 2,
+            "cell": 2,
+            "chunk": 1,
+            "abstract": 0
+          }
+        }
+      ],
+      "verified": {
+        "resources": 517,
+        "placeholders": 1,
+        "graphNodes": 518,
+        "sourceLinks": 382,
+        "graph": "396c8cb9ce1a5911f6602103e3942a8d959a5b064360c51f703669320381c86d",
+        "records": 730,
+        "edges": 1895,
+        "references": 1018,
+        "currentJobs": 171,
+        "modelFacts": 212,
+        "versions": "fdf57665351d2067e6a54bc7f228e8aab93d3f2f4c4c35a2d969bb529787b329",
+        "index": "aa76d47df31cf6463c0e6b9a5296f57d0b7f6b6b8445891e5e7b3eff32357605",
+        "facts": "5d01174728639511867167550249644a8a79b4fb37d0015a0600fa193bbaf68a"
+      }
+    }
+  ]
+}

@@ -37,6 +37,14 @@ test('Directory shows actual chart counts, separates unassigned documents and op
   assert.doesNotMatch(html, /Library only|Disconnect SMART/);
 });
 
+test('the empty ThreadAtlas store prompts for synthetic records and never presents itself as seeded demo charts',()=>{
+  const s={directory:{items:[],total:0},stats:{threadatlas:true}};
+  assert.match(Directory.html(s),/Local research · ThreadAtlas/);
+  assert.match(Directory.html(s),/Use Add records to import synthetic/);
+  assert.doesNotMatch(Directory.html(s),/Demo charts|Synthea/);
+  assert.doesNotMatch(Directory.html({...s,stats:{}}),/ThreadAtlas/);
+  assert.match(Directory.html({...s,filter:'missing'}),/No patients match/);
+});
 test('Generated charts use escaped names, clear provenance and explicit date gaps', () => {
   const s = state([
     { resourceType: 'Patient', id: 'derived-1', generated: true, name: [{ text: 'A <chart> & "B"' }] },

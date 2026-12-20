@@ -21,51 +21,72 @@
   class E,F evidence`
     },
     visit: {
-      label: 'How different sources can describe one visit',
-      description: 'In this fictional example, a visit has a report and a note. Follow a citation to check a measurement linked to the report or read a passage in the original note.',
+      label: 'What happened after the prescription?',
+      description: 'The first visit records a prescription. A later call describes use and a follow-up note reports a change. Check each statement against a dated source.',
       code: `flowchart LR
-  V("Visit") --> R("Lab report")
-  V --> N("Visit note")
-  R -->|result| O("Observation")
-  O --> F("Value and unit")
-  N --> T("Readable text")
-  T --> Q("Quoted passage")
-  T -. "Optional AI" .-> M("Checked mention")
-  class V focus
-  class N,R source
-  class F,Q evidence
-  class M optional`
+  V("First visit") --> R("Prescription")
+  N("Later phone call") --> T("Reported use")
+  F("Follow-up visit") --> Q("Change in symptoms")
+  R --> E("Check dates and sources")
+  T --> E
+  Q --> E
+  E --> C("Questions for the visit")
+  class V,N,F source
+  class E focus
+  class R,T,Q evidence`
+    },
+    atlas: {
+      label: 'How the local service processes one chart with ThreadAtlas',
+      description: 'A language model reads each note for entities, relationships and narratives. ThreadAtlas reconciles names, summarizes the chart and checks claims. Clearleaf validates quotations before indexing the results with their original passages.',
+      code: `flowchart LR
+  N("Dated notes") --> E("Entities")
+  E --> F("Quoted facts")
+  F --> C("Note narratives")
+  C --> M("Reconcile names")
+  M --> A("Chart and entity abstracts")
+  A --> V("Check support")
+  V -->|Flagged| R("Second reading")
+  R --> V2("Recheck or drop")
+  V --> Q("Validate source spans")
+  V2 --> Q
+  Q --> I("SQLite + BGE")
+  I --> W("Chart view")
+  class N source
+  class V,Q focus
+  class I,W evidence`
     },
     ask: {
       label: 'Patient search and optional answer generation',
-      description: 'Start with a test and date. Rerank search matches on this device and look up the precise measurement. Follow its report to the other results. Inspect the original evidence or request a cited summary.',
+      description: 'Search one chart, reorder candidate sources on this device, then check original passages and linked records. Review the excerpts before optionally requesting a cited draft.',
       code: `flowchart LR
   Q("Patient question") --> K("Keywords + BGE")
   K --> L("Rank fusion + chart links")
   L --> R("MiniLM reranker")
-  R --> T("Test and date")
-  T --> G("Linked lab report")
-  G --> P("Referenced results")
-  P --> C("Source preview")
-  C -. "Optional model" .-> A("Cited answer")
+  R --> T("Original passages")
+  R --> G("Linked records")
+  G --> P("Check the source")
+  T --> P
+  P --> C("Review excerpts")
+  C -. "Optional model" .-> A("Cited draft")
   class Q source
   class P focus
   class C evidence
   class A optional`
     },
     cohort: {
-      label: 'A separate research dataset',
-      description: 'One synthetic import feeds two views. Linked reports let us compare two dates within a chart. A separate count export supports totals. Each comparison can be traced to its original measurements.',
+      label: 'Reviewing follow-up after discharge',
+      description: 'The local research workspace identifies eligible inpatient returns in a separate fictional database. Review notes between discharge and readmission. Patients without usable notes remain in the count.',
       code: `flowchart LR
-  S("Synthetic import") --> I("Report references")
-  I --> R("Complete lipid panels")
-  R --> E("Two dates per chart")
-  Q("Comparison") --> T("Matching charts")
-  E --> T
-  T --> D("Source values")
-  D -. "Optional model" .-> A("Cited examples")
-  S --> N("Aggregate counts")
-  class S,Q source
+  S("Fictional charts") --> I("Inpatient discharges")
+  I --> E("Return within 30 days")
+  E --> T("Notes in the interval")
+  E --> N("No usable notes")
+  N --> U("Unknown")
+  T -. "Local model" .-> A("Draft labels")
+  A --> D("Review citations")
+  D --> C("Updated totals")
+  U --> C
+  class S,I source
   class E focus
   class T evidence
   class A optional`
@@ -157,7 +178,7 @@
     const hosted = s.hosted === true;
     const walkthrough = hosted ? `
       <section class="card about-step">
-        <span class="eyebrow">Captioned video</span>
+        <span class="eyebrow">Earlier panel demonstration</span>
         <h2><a href="./Clearleaf-feedback.mp4?v=panels" target="_blank" rel="noopener noreferrer">Watch the narrated walkthrough</a></h2>
         <p>Follow a result to a lab report, inspect the evidence for a generated answer, then compare paired reports in a separate research dataset. The recording uses the local edition and fictional data.</p>
       </section>` : '';
@@ -168,7 +189,8 @@
       <div class="intro">
         <span class="eyebrow">About Clearleaf</span>
         <h1>Empowering Patients Through Knowledge Extraction and RAG</h1>
-        <p>Clearleaf builds a patient portal and a knowledge graph from structured results and the text in clinical notes. Search in your own words, then follow each citation back to a highlighted passage or measurement.</p>
+        <p>What did I try, and what changed afterward? Search across visits, then follow each citation to its original note or measurement. You can compare a prescription with what the patient later reported taking.</p>
+        <p><a href="./stories.html" target="_blank" rel="noopener noreferrer">Try a separate fictional case →</a> These authored examples work without SMART sign-in. They never use your connected chart.</p>
         <p><b>Synthetic data only.</b> This is an educational demonstration. Do not use it for clinical decisions.</p>
       </div>
       ${walkthrough}
@@ -191,39 +213,46 @@
 
       <section class="card about-step">
         ${step('02', 'Trace a finding back to the record')}
-        <blockquote class="about-quote">“Did the note and the lab report describe <mark>the same test</mark>?”
+        <blockquote class="about-quote">“Which medicines did I <mark>actually try</mark>, and why did I stop?”
           <cite>Illustrative question · Fictional example</cite>
         </blockquote>
-        <p>A visit can link to a report and a note. The report can point to an individual measurement that the note also describes. Check the collection date, value, units and reference before counting two tests.</p>
+        <p>An order records a prescription. A phone call may tell you whether it was filled or stopped. Check who made each statement. A relative’s experience can appear in the same note as the patient’s.</p>
         ${figure('visit')}
         <div class="about-points">
-          <div><h3>Recorded values</h3><p>The graph may round a measurement. <b>Source evidence</b> highlights the exact recorded number and unit. Check the date, status and category when available.</p></div>
+          <div><h3>Recorded values</h3><p>The graph may round a measurement. <b>Source evidence</b> highlights the exact recorded number and unit. Check the collection date, status and category when available.</p></div>
           <div><h3>Written notes</h3><p>Read the highlighted passage in the original note. Words like “possible” and “denies” change the meaning. For HTML, positions refer to the displayed plain text.</p></div>
-          <div><h3>Linked visits</h3><p>Open the encounter to see the other records linked to that visit. Fixed rules select entries for summaries, so relevant details can be omitted.</p></div>
+          <div><h3>Linked visits</h3><p>Open the encounter to see the other records linked to that visit. A generated summary can omit a detail or describe a plan as an event. Check the dated notes.</p></div>
         </div>
         <details><summary>What does the evidence table contain?</summary>
           <p>The <b>Evidence table</b> shows the date, row type, searchable text and linked sources for this chart. Filter by text, row type or category. Compare a fact or mention with the source passage, visit narrative or chart abstract. Several rows can describe the same event.</p>
-          <p>Structured entries come from FHIR fields. Optional AI extraction proposes individual mentions from prose. Clearleaf checks the exact quote and highlighted phrase against the source. A valid quote can still be mislabeled, refer to a relative or describe a future plan.</p>
+          <p>Structured entries come from FHIR fields. Search also covers original passages. On GitHub Pages, a temporary key enables a simpler mention labeler. The Python extraction pipeline below requires the local service.</p>
+        </details>
+        <h3>How the local service builds the chart</h3>
+        <p>With a model configured, ThreadAtlas treats each eligible note as a dated part of one patient’s record. It reads each note for people, medicines and other entities, then extracts relationships with quotations and writes narratives. A new note can change which names refer to the same thing and how the chart is summarized.</p>
+        ${figure('atlas')}
+        <details><summary>Which statements can I verify?</summary>
+          <p>ThreadAtlas checks proposed facts against passages and can revisit or discard a claim. Clearleaf checks the record version and the exact characters behind a quotation. If a fact names a linked medicine but its quote says only “planned to start,” Clearleaf keeps the passage and withholds that fact.</p>
+          <p>Generated narratives and abstracts link to contributing notes. Those links show the material the model read. They cannot establish that every sentence is accurate. The search can match a generated row, then send the original wording to the answer model.</p>
         </details>
       </section>
 
       <section class="card about-step">
         ${step('03', 'Ask about the same patient')}
-        <p>Try “What other tests were on the same panel as my total cholesterol?” Include a date from your chart. Search runs on this device and needs no key. Open a result to check the measurement, report and visit.</p>
+        <p>Use a medicine, symptom or test named in your chart. Ask what happened at a later visit. Search runs on this device without a key. If a note is missing from the preview, inspect <b>All sources</b> and try another term.</p>
         ${figure('ask')}
         <div class="about-points">
-          <div><h3>Find evidence</h3><p>The first search ranks up to <b>20 distinct sources</b>. For a panel, Clearleaf looks up the requested test and date, follows its report and checks the other results explicitly linked to that report.</p></div>
+          <div><h3>Find evidence</h3><p>The first search ranks up to <b>20 distinct sources</b>. Clearleaf can recover a later passage from the same document or a care plan linked to the diagnosis.</p></div>
           <div><h3>Review the preview</h3><p><b>Ask AI</b> gathers up to 20 excerpts within a budget of about 26,000 characters. Open <b>How the evidence was found</b> to see the ranking and additional links. Review the dates and wording before you send anything.</p></div>
           <div><h3>Check citations</h3><p><b>Generate answer</b> requests a draft based on those excerpts. Follow each numbered citation. A citation alone cannot establish accuracy.</p></div>
         </div>
         <details><summary>How do ThreadAtlas and retrieval-augmented generation work?</summary>
           <p>BM25 ranks keyword matches. A local BGE model splits long passages into overlapping windows and converts each window to a vector of 384 numbers. A record’s strongest matching window supplies its similarity score. Reciprocal rank fusion combines both lists. The search can follow links up to two steps away, then groups evidence by source.</p>
-          <p>A second model, a MiniLM cross-encoder, reads your question together with text from each of up to 20 candidate sources. It runs in the browser and reranks them by relevance. Compare the original and new positions under <b>How the evidence was found</b>. If the model is unavailable, the original order stays visible.</p>
+          <p>A second model, a MiniLM cross-encoder, reads your question together with text from each of up to 20 candidate sources. It runs in the browser. For narrative questions, it reorders the first five matches and the remaining sources separately. A single sort pushed useful notes down in an early test. Measurements and panels still use a single sort. Compare the original and new positions under <b>How the evidence was found</b>. If MiniLM is unavailable, the original order stays visible.</p>
           <p>A higher rank is a search suggestion. Clearleaf checks the actual test, date and report references before grouping results. A verified link can add a result the search missed.</p>
           <p>The hosted portal uses a browser adaptation of <a href="https://github.com/jhffmn82/threadatlas" target="_blank" rel="noopener noreferrer">ThreadAtlas</a>. The local patient server runs the Python retrieval code against the same tab’s isolated SQLite database and FTS5 index. Keyword search can still work when vector ranking is unavailable.</p>
-          <p>Retrieval-augmented generation (RAG) sends selected evidence with the question. For a panel, the evidence includes the first measurement, its report and the other referenced results. A test performed on the same day can belong to a different report. The patient search and answer stay scoped to one chart. No other patient’s records are added from the research dataset.</p>
+          <p>Retrieval-augmented generation (RAG) sends the patient’s question with the selected excerpts. For “What did I actually try?”, a prescription can establish the plan. A later call can explain how long you took a medicine, why you stopped and whether you picked up the next one. Check whose experience each citation describes. The patient search and answer stay scoped to one chart.</p>
         </details>
-        <p><a href="./study.html" target="_blank" rel="noopener noreferrer">Compare rankings across 12 synthetic charts →</a></p>
+        <p>For a lab example, ask “What other tests were on the same panel as my total cholesterol?” Include a date from the chart. <a href="./study.html" target="_blank" rel="noopener noreferrer">Compare rankings across 12 synthetic charts →</a></p>
         <details><summary>Did report links improve retrieval?</summary>
           <p>In a <a href="https://github.com/jhffmn82/clearleaf/blob/main/PANEL-EVAL.md" target="_blank" rel="noopener noreferrer">12-chart synthetic test</a>, the first 20 results contained 33 of 36 expected companion measurements. A general two-step graph search found the same 33. Following the specific report references brought all 36 into the evidence previews.</p>
           <p>We also checked the first five sources per chart, including the requested measurement and report. MiniLM moved the requested measurement higher in eight charts and lower in one, with three unchanged. Before and after reranking, 44 of 60 positions contained an expected source. The linked previews contained all 60 by following the same references used to define the test. This small study measures retrieval, not answer accuracy.</p>
@@ -231,7 +260,7 @@
         </details>
         <details><summary>What leaves this device?</summary>
           <p>The SMART sandbox receives the authorization and record requests. In OpenRouter mode, optional extraction sends eligible text to OpenRouter and its model providers. For an answer, <b>Generate answer</b> sends your question, a patient alias, source types, dates, excerpts and any AI labels. Names can still occur in text. Both use <code>openrouter/free</code> with no paid fallback.</p>
-          <p>The presentation uses the local edition with Qwen running on the same computer. In that mode the patient chart and research explorer in the walkthrough use a local model for answers. A small model can select the wrong result, mislabel a quote or fail to extract text. Check the original record.</p>
+          <p>The authored cases use a separate index. In browser mode an optional answer uses a one-time OpenRouter key. With the local Qwen patient server, extraction and answers run on the same computer. A model can select the wrong result, mislabel a quote or fail to extract text. Check the original record.</p>
           <p>${storage}</p>
           <p>The SMART client uses tab session storage for authorization. The portal signs out after 15 minutes of inactivity. Keep credentials, tokens and callback URLs out of shared material. Sign-out cannot recall text already sent.</p>
           <p>For identified patient data we would require an <b>in-house language model</b> inside the healthcare organization’s controlled environment, with access limited to authorized records. This prototype does not provide that environment.</p>
@@ -239,9 +268,16 @@
       </section>
 
       <section class="card about-step">
-        ${step('04', 'Explore a separate research dataset')}
-        <p>The <a href="./research.html" target="_blank" rel="noopener noreferrer">cohort explorer</a> uses a separate import of <b>625 fictional Synthea charts</b>. This dataset excludes SMART sessions. It contains aggregate totals and selected dated measurements under anonymous chart numbers. Names, source identifiers and note text stay out of this export.</p>
+        ${step('04', 'Review evidence across cases')}
+        <p>In the <a href="./stories.html#infection" target="_blank" rel="noopener noreferrer">fictional procedure review</a>, follow a patient’s phone call and later examinations. Check the wound site and the speaker. A planned swab does not establish a result. A professional makes the final determination.</p>
+        <p>A separate local workspace can investigate barriers to follow-up after discharge. A database query identifies patients who returned within 30 days. A reviewer checks the original passages, records a decision and explains the reason. A missing note leaves the answer unknown.</p>
         ${figure('cohort')}
+        <details><summary>How do I replay the readmission review?</summary>
+          <p>In one synthetic test the local model matched 7 of 32 reference labels. In another, a free OpenRouter route matched 26 of 32 after retries. Two unknown cases became explicit denials. The groups and models differed. Treat both as provisional and check the notes. The SQL worklist keeps missing cases in the denominator.</p>
+          <p>To find similar histories, BGE compares the question and selected notes with passages from other eligible patients. MiniLM scores the leading passage for each of up to 32 candidates. The two rankings select five examples. These examples cannot establish a rate across a population.</p>
+          <p>Start the local model and workspace with <code>node serve.cjs --workspace --local-model</code>. Open <code>http://127.0.0.1:4177/review.html</code>. Load the eight examples and select January 2026. Check the passages between discharge and the next inpatient admission. The local model can miss a denial or mistake a transportation problem for the reason a visit was missed.</p>
+        </details>
+        <p>The earlier <a href="./research.html" target="_blank" rel="noopener noreferrer">cohort explorer</a> uses a separate import of <b>625 fictional Synthea charts</b>. This dataset excludes SMART sessions. It contains aggregate totals and selected dated measurements under anonymous chart numbers. Names, source identifiers and note text stay out of this export.</p>
         <p>Try “Where did LDL and triglycerides move in opposite directions?” The exporter followed each report to its four measurements. Of 433 charts with complete panels, 408 have a usable pair. The app compares the two most recent qualifying dates per chart. Open a citation to see the dated source values. A change on a chart cannot explain its cause.</p>
         <details><summary>How is the larger table organized?</summary>
           <p>Each local index row in <code>record</code> links a chart (<code>pid</code>) and an entry (<code>rid</code>) to a source (<code>bundle</code>). The <code>kind</code> identifies a fact, passage, visit narrative or chart abstract. The row also holds searchable text (<code>body</code>), relationships (<code>edges</code>) and citations (<code>evidence</code>).</p>
