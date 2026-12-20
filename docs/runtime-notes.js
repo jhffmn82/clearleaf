@@ -13,7 +13,7 @@
       const {title,date,type}=SourceOnly.display(r);
       const kind=doc?.kind||SourceOnly.labels[type]||type;
       const n={key,type,owner:pid,r,kind,date:doc?.date||date||'',state:r.status||'',runtime:true,
-        title:key===pid?ChartGraph.name(r):doc?.title||title||kind,
+        title:key===pid?ChartGraph.portalName(r):doc?.title||title||kind,
         body:doc?.body||'',hasNote:!!doc?.hasNote,visits:[],requested:[],linked:[],narrative:[],facts:[],
         row:{current:0,versions:[{raw:r}]}};
       if(type==='Encounter')n.reason=r.reasonCode?.map(c=>c.text||c.coding?.[0]?.display).filter(Boolean).join(', ');

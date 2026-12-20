@@ -47,7 +47,7 @@
         ${button('leave','Sign out','outline')}</div>
       <main class="welcome-main">
         <section class="hero"><div class="identity"><span class="eyebrow">My records · Read only</span>
-          <h1>${e(ChartGraph.name(patient))}</h1></div></section>
+          <h1>${e(ChartGraph.portalName(patient))}</h1></div></section>
         <div class="source-note indexing" role="status">${icon('info',20)}
           <span class="stretch"><strong>A prepared chart is unavailable for these records.</strong>
             You can read the current records below. No saved summary is shown.</span>

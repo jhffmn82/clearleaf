@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const {categories, name, describe}=ChartGraph;
+const {categories, name, portalName, describe}=ChartGraph;
 const e = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const format = (d,short=false) => {
   if(!d)return 'Date unavailable';
@@ -17,7 +17,7 @@ function recordedAt(item){
   return date+' · '+clock;
 }
 const stamp=item=>e(recordedAt(item));
-const initial=p=>name(p).split(' ').map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase();
+const initial=(p,smart=false)=>(smart?portalName(p):name(p)).split(' ').map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase();
 const button=(action,label,cl='',id='',at='')=>`<button type="button" class="${cl}" data-a="${action}" data-id="${e(id)}" ${at}>${label}</button>`;
 const actionLink=(id,text)=>button('go',text+' '+icon('arrow',15),'inline',id);
 const tag=(s,cl='')=>`<span class="tag ${cl}">${s}</span>`;
@@ -108,8 +108,8 @@ function side(s,g) {
   if(s.smart)return `<aside class="patient-side" aria-label="My chart navigation">
     <div class="brand"><i class="leaf"></i>Clearleaf</div>
     <nav class="sidescroll" aria-label="My chart">
-      <div class="patient-person"><span class="avatar" aria-hidden="true">${e(initial(p))}</span>
-        <span class="stretch"><small>My chart</small><strong>${e(name(p))}</strong></span>
+      <div class="patient-person"><span class="avatar" aria-hidden="true">${e(initial(p,true))}</span>
+        <span class="stretch"><small>My chart</small><strong>${e(portalName(p))}</strong></span>
       </div>
       ${nav('overview')}${nav('encounters',g.visits.length)}${nav('documents',g.docs.length)}${nav('sources',g.sources.length)}
       ${g.runtime?'':whole('table','grid','Evidence table')}
@@ -161,9 +161,10 @@ function header(s){
 }
 function hero(g,s={}){
   const n=g.patient,p=n.r;
-  if(s.sample)return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${e(n.title)}</h1><span class="bio sample-bio">Fictional patient · ${g.visits.length} visits · ${g.docs.length} documents</span>`,'identity')}</section>`;
+  const label=e(s.smart?portalName(p):n.title);
+  if(s.sample)return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${label}</h1><span class="bio sample-bio">Fictional patient · ${g.visits.length} visits · ${g.docs.length} documents</span>`,'identity')}</section>`;
   const gender=typeof p.gender==='string'&&p.gender?p.gender[0].toUpperCase()+p.gender.slice(1):'Gender unavailable';
-  return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${e(n.title)}</h1><span class="bio">${line(p.birthDate?'Born '+dt(p.birthDate):'Birth date unavailable',e(gender), 'ID '+e(p.id))}</span>`,'identity')}</section>`;
+  return `<section class="hero">${src(n,`<span class="eyebrow">Patient overview</span><h1>${label}</h1><span class="bio">${line(p.birthDate?'Born '+dt(p.birthDate):'Birth date unavailable',e(gender),s.smart?'':'ID '+e(p.id))}</span>`,'identity')}</section>`;
 }
 function abstract(g){
   const summary=g.summary;
@@ -196,7 +197,7 @@ function timeline(g,s,brief){
     <div class="heading"><h2>${brief?'Recent completed visits':'Encounter timeline'}</h2>${brief?actionLink('encounters','View all'):button('order',s.oldest?'Oldest first':'Newest first','inline')}</div>
     ${visits.length?visits.slice(0,brief?3:visits.length).map(v=>encounter(v,brief)).join(''):empty(brief?'No completed visits recorded.':'No encounter records available.')}</section>`;
 }
-function network(g) {
+function network(g,smart=false) {
   // A compact sample with stable, separated targets. Keep the full chart
   // available via visit links and the source browser, even on dense charts.
   const pts=new Map(), links=[], circles=[];
@@ -233,10 +234,10 @@ function network(g) {
     add(center,n,visits.length?freeSlots[i]:[160+Math.cos(angle)*120,101+Math.sin(angle)*76]);
   });
   for(const n of g.docs)for(const result of n.results)if(pts.has(n.key)&&pts.has(result.key))edge(pts.get(n.key),pts.get(result.key),'#d7ccea',.7);
-  return `<svg viewBox="0 0 320 202" class="network" aria-label="Linked sources for this patient">${links.join('')}${circles.join('')}<g class="vertex" tabindex="0" role="button" data-a="source" data-id="${e(g.patient.key)}"><title>${e(g.patient.title)}</title><circle cx="160" cy="101" r="21" fill="#c2ebdf"/><circle cx="160" cy="101" r="17.5" fill="#086a58"/><text x="160" y="105" fill="white" text-anchor="middle" font-size="11" font-weight="700">${e(initial(g.patient.r))}</text></g></svg>`;
+  return `<svg viewBox="0 0 320 202" class="network" aria-label="Linked sources for this patient">${links.join('')}${circles.join('')}<g class="vertex" tabindex="0" role="button" data-a="source" data-id="${e(g.patient.key)}"><title>${e(smart?portalName(g.patient.r):g.patient.title)}</title><circle cx="160" cy="101" r="21" fill="#c2ebdf"/><circle cx="160" cy="101" r="17.5" fill="#086a58"/><text x="160" y="105" fill="white" text-anchor="middle" font-size="11" font-weight="700">${e(initial(g.patient.r,smart))}</text></g></svg>`;
 }
-function mapCard(g){
-  return `<section class="card map"><div class="heading"><h2>Record map</h2>${button('map',icon('expand',17),'mini','','aria-label="Expand record map"')}</div>${network(g)}
+function mapCard(g,smart){
+  return `<section class="card map"><div class="heading"><h2>Record map</h2>${button('map',icon('expand',17),'mini','','aria-label="Expand record map"')}</div>${network(g,smart)}
   <small>Preview of recent records. ${g.visits.length?'Select a green point to open a visit.':'Select a point to see its source.'}</small>
   <div class="legend">${[['encounters','Encounters',g.visits.length],['documents','Documents',g.docs.length],['all','Facts',g.facts.length+g.records.filter(r=>r.atlas&&r.kind==='fact').length]].map(([id,label,count])=>button('go',`<b>${count}</b><span><i></i>${label}</span>`,'stat',id)).join('')}</div></section>`;
 }
@@ -275,7 +276,7 @@ function sourceHighlights(g){
     }).join('')}</div></section>`;
 }
 function overview(g,s){
-  return hero(g,s)+`<div class="patient-search">${searchTools(s,false,true)}${s.anchor && g.nodes.has(s.anchor)?`<div class="scope-row">Questions cover ${e(g.nodes.get(s.anchor).title)} and linked visits ${button('unfocus','Use entire chart','inline')}</div>`:''}</div>${s.smart&&s.query?'<div id="matches" aria-live="polite"></div>':''}<div class="columns"><div>${g.runtime?'':abstract(g)+atlasRows(g.records.filter(r=>r.atlas),true)}${sourceHighlights(g)}${timeline(g,s,true)}</div><div>${g.runtime?'':mapCard(g)}
+  return hero(g,s)+`<div class="patient-search">${searchTools(s,false,true)}${s.anchor && g.nodes.has(s.anchor)?`<div class="scope-row">Questions cover ${e(g.nodes.get(s.anchor).title)} and linked visits ${button('unfocus','Use entire chart','inline')}</div>`:''}</div>${s.smart&&s.query?'<div id="matches" aria-live="polite"></div>':''}<div class="columns"><div>${g.runtime?'':abstract(g)+atlasRows(g.records.filter(r=>r.atlas),true)}${sourceHighlights(g)}${timeline(g,s,true)}</div><div>${g.runtime?'':mapCard(g,s.smart)}
   <section class="card"><div class="heading"><h2>Recent documents</h2>${actionLink('documents','View all')}</div>
   ${g.docs.length?g.docs.slice(0,4).map(n=>doc(n,true)).join(''):empty('No documents available.')}</section></div></div>`;
 }
@@ -365,7 +366,7 @@ function sources(s,g){
   if(requests)options.push(['requests','All requests',requests]);
   for(const {type,label,count} of [...counts.values()].sort((a,b)=>a.label.localeCompare(b.label)))options.push([type,label,count]);
   const order=[['newest','Newest first'],['oldest','Oldest first'],['type','Group by type']];
-  return `<div class="intro"><span class="eyebrow">${e(g.patient.title)}</span><h1>All sources</h1>
+  return `<div class="intro"><span class="eyebrow">${e(s.smart?portalName(g.patient.r):g.patient.title)}</span><h1>All sources</h1>
     <p>${g.sources.length} record${g.sources.length===1?'':'s'} across ${counts.size} source type${counts.size===1?'':'s'}. Select a record to review the original fields and related visits.</p></div>
     <section class="card source-browser"><div class="source-tools">
       <label>Filter records<span>${icon('search',17)}<input id="source-filter" type="search" maxlength="160" autocomplete="off" placeholder="Title, type, date or ID" value="${e(s.sourceFilter)}"></span></label>
@@ -395,7 +396,7 @@ function article(s,g) {
     intro.documents='Open a note or report to read the original text.';
     for(const k of Object.keys(categories))intro[k]='Select a record to see the original fields and date.';
   }
-  const start=`<div class="intro"><span class="eyebrow">${id==='library'?'Workspace':e(name(s.patient))}</span><h1>${titles[id]||'Facts and mentions'}</h1><p>${intro[id]||'Includes chart entries and quoted mentions. AI labels can be wrong. Check the source for context, date and status.'}</p></div>`;
+  const start=`<div class="intro"><span class="eyebrow">${id==='library'?'Workspace':e(s.smart?portalName(s.patient):name(s.patient))}</span><h1>${titles[id]||'Facts and mentions'}</h1><p>${intro[id]||'Includes chart entries and quoted mentions. AI labels can be wrong. Check the source for context, date and status.'}</p></div>`;
   if(id==='encounters')return start+timeline(g,s,false);
   const list=id==='documents'?g.docs:id==='library'?g.sources:g.buckets[id]||g.facts;
   const trend=id==='results'?trendCard(g.trends[s.series]||g.trends[0],g.trends):'';
@@ -621,7 +622,7 @@ function evidence(n,entry,vi,span,smart=false) {
     <div class="bodytext">${excerpt}</div>${exact?`<small>${line(e(topic(f)),...new Set(fields.map(x=>passageLabel(x.path))),f.date?dt(f.date):'','characters '+(f.start+1)+'–'+f.end)}</small>`:''}`:'';
   const rev=row.versions.length>1?`<label>Source version<select id="version" data-key="${e(n.key)}">${row.versions.map(({raw},i)=>`<option value="${i}" ${i===index?'selected':''}>${i+1} · ${e(raw.meta?.lastUpdated||raw.meta?.versionId||'Import '+(i+1))} ${i===row.current?'(current)':''}</option>`).join('')}</select></label>`:'';
   return `<div class="srcmeta">${tag(e(d.kind))} ${stamp(d)}</div>
-    <h2>${e(d.title)}</h2>${rev}
+    <h2>${e(smart&&d.type==='Patient'?portalName(r):d.title)}</h2>${rev}
     ${d.inactive||!active?'<div class="warning">This version is excluded from current facts.</div>':''}
     ${stale?'<div class="warning">This citation could not be verified against the selected source version. Run the search again.</div>':''}
     ${detail}
@@ -670,7 +671,7 @@ function results(s,g,scores,mode) {
     return `<section class="card match"><div class="heading">${src(n,e(n.title),'visitname')}${tag(e(via))}</div><small>${line(dt(n.date),e(n.kind),n.visits[0]?button('visit',e(n.visits[0].title),'inline',n.visits[0].key):'')}</small>
     ${excerpt.map(x=>x.source?fact(x,false):src(x,e([x.title,x.reason,x.who,x.state].filter(Boolean).join(' · '))+' '+icon('link',15),'entry')).join('')}</section>`;
   };
-  return `<div class="intro"><span class="eyebrow">${lib?'Library only':e(name(s.patient))+' · Patient only'}</span><h1>${lib?'Library search':'Chart search'}</h1>
+  return `<div class="intro"><span class="eyebrow">${lib?'Library only':e(s.smart?portalName(s.patient):name(s.patient))+' · Patient only'}</span><h1>${lib?'Library search':'Chart search'}</h1>
     <p id="progress">${e(mode)}</p></div>
     ${trendCard(Measurements.match(g.trends,s.query))}
     ${!hits.length?'<div class="warning">No direct word matches. Related passages may be irrelevant.</div>':''}

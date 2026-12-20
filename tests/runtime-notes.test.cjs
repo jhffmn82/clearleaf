@@ -54,6 +54,33 @@ function setup(t,{saved=true}={}) {
   return {index,service,calls,respond:fn => { generate=fn; }};
 }
 
+test('patient views keep the resource key for ownership and navigation without printing it',async t => {
+  const {index}=setup(t);
+  const id='private-chart-42';
+  const profile={...patient,id,birthDate:'1982-06-10',gender:'female'};
+  const record={...observation,subject:{reference:'Patient/'+id}};
+  const visible=html=>html.replace(/<[^>]+>/g,' ');
+  const placeholders=[id,'Patient '+id,'Patient/'+id,'https://example.org/fhir/Patient/'+id+'/_history/3'];
+  for(const name of [patient.name,undefined,...placeholders.map(text=>[{text}])]){
+    const list=[{...profile,name},record];
+    const {pid,chart}=await index.sync(list);
+    assert.equal(pid,'Patient/'+id);
+    assert.equal(chart.nodes.get('Observation/lab').owner,pid);
+    assert.equal(chart.patient.r.id,id);
+    const expected=name===patient.name?/Synthetic Name/:/Name unavailable/;
+    const render=page=>Views.main({smart:true,page,pid,chart,query:'',series:0},chart);
+    const home=render('overview');
+    assert.match(home,/data-a="source" data-id="Patient\/private-chart-42"/);
+    assert.match(visible(home),/Born Jun 10, 1982.*Female/);
+    const panel=Views.evidence(chart.patient,undefined,undefined,undefined,true);
+    for(const html of [home,render('sources'),render('documents'),render('results'),panel,SourceOnly.html(list)]){
+      assert.match(visible(html),expected);
+      assert.doesNotMatch(visible(html),/private-chart-42|Patient\//);
+    }
+  }
+  assert.equal(ChartGraph.name({id}),'Patient '+id);
+});
+
 test('a matched sentence beyond 4096 characters cites the original span while the model reads the whole note',async t => {
   const {index,calls} = setup(t);
   const {chart} = await index.sync(chartRows);

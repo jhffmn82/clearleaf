@@ -8,7 +8,15 @@
   const arr = v => Array.isArray(v) ? v : [];
   const str = v => ['number','string','boolean'].includes(typeof v) ? String(v) : '';
   const concept = c => str(c?.text) || str(c?.coding?.[0]?.display) || str(c?.coding?.[0]?.code);
-  const name = p => str(p?.name?.[0]?.text) || [...arr(p?.name?.[0]?.given), p?.name?.[0]?.family].map(str).filter(Boolean).join(' ') || 'Patient ' + p.id;
+  const recordedName = p => str(p?.name?.[0]?.text) || [...arr(p?.name?.[0]?.given), p?.name?.[0]?.family].map(str).filter(Boolean).join(' ');
+  // The workspace can disambiguate unnamed records by ID. The portal has one chart.
+  const name = p => recordedName(p) || 'Patient ' + p.id;
+  function portalName(p) {
+    const label=recordedName(p).trim();
+    return !label || label===p.id || label==='Patient '+p.id ||
+      /^(?:https?:\/\/\S+\/|\/)?Patient\/[A-Za-z0-9.-]+(?:\/_history\/[A-Za-z0-9.-]+)?$/.test(label)
+      ? 'Name unavailable' : label;
+  }
   const ref = (v,type) => {
     const value = str(v?.reference).replace(/\/_history\/[a-zA-Z0-9.-]+$/,'');
     const prefix = value.replace(/^https?:\/\/r4\.smarthealthit\.org\/|^https:\/\/launch\.smarthealthit\.org\/v\/r4\/sim\/[^/]+\/fhir\/|^\//,'');
@@ -383,5 +391,5 @@
     const atlas=attachAtlas(nodes,records,connect);
     return {people,patient,nodes,sources,visits,docs,facts,buckets,records,trends,atlas};
   }
-  globalThis.ChartGraph={build,attachAtlas,currentAtlasHit,describe,name,categories,patientRef,ownerFields,declared,ref,newest,timeOf,visitSummary};
+  globalThis.ChartGraph={build,attachAtlas,currentAtlasHit,describe,name,portalName,categories,patientRef,ownerFields,declared,ref,newest,timeOf,visitSummary};
 })();
