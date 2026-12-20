@@ -97,12 +97,7 @@
  function link(i){return '<button type="button" class="cite" data-evidence="'+i+'" aria-label="Read source '+(i+1)+'">['+(i+1)+']</button>'}
  function open(n,x){
   if(!n||n.owner!==view.pid||x&&n.row.current!==x.version)return;
-  let html=n.body?e(n.body):x?'<mark>'+e(x.text)+'</mark>':e(n.title);
-  if(x&&n.body){
-   const start=x.start??n.body.indexOf(x.text),end=x.end??start+x.text.length;
-   if(start>=0&&end>start&&end<=n.body.length&&n.body.slice(start,end)===x.text)
-    html=e(n.body.slice(0,start))+'<mark>'+e(n.body.slice(start,end))+'</mark>'+e(n.body.slice(end));
-  }
+  const html=n.body?Views.highlighted(n.body,x):e(n.title);
   $('original').innerHTML='<div class="kicker">'+e(n.date)+' · '+e(n.kind)+'</div><h2>'+e(n.title)+'</h2><p class="full">'+html+'</p>';
   $('source').showModal();
  }

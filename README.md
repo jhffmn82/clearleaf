@@ -73,7 +73,7 @@ The [launch settings and authorization code](dist/wiki-smart.js) use the bundled
 ## Requirement 4 · Understandable answers and evidence
 
 1. The browser turns supported [inline text](dist/source-body.js) into readable notes, retains the location of each sentence and makes structured fields searchable in their original record context. The reader skips remote attachments, scans and PDFs.
-2. [Retrieval](dist/note-rag.js) combines exact words with [BGE Small](dist/wiki-vectors.js) semantic similarity. The browser computes embeddings in memory on demand. A [MiniLM reranker](dist/reranker.js) compares the question with the best matching passage from each candidate source.
+2. [Retrieval](dist/note-rag.js) combines exact words with [BGE Small](dist/wiki-vectors.js) semantic similarity. The browser computes embeddings in memory on demand. A [MiniLM reranker](dist/reranker.js) compares the question with up to three matching passages from each candidate source.
 3. The [answer model](dist/answers.js) receives the question and each selected source once. A sentence match brings the full readable note. A structured match brings the individual readable record. Up to 20 sources fit within 60,000 characters. Excess sources are omitted whole.
 4. A numbered citation opens the source and highlights the match. The app checks citation numbers and numerical claims. A valid citation can still support a mistaken interpretation. Check who spoke, the date, units, negation and whether an action was planned or completed.
 

@@ -385,6 +385,6 @@ if (require.main === module) {
   });
   server.listen(Number(process.env.PORT || (workspace?4177:4176)), '127.0.0.1', () =>
     console.log('Clearleaf at http://127.0.0.1:' + server.address().port + '/ · '+
-      (threadatlas?'ThreadAtlas ingestor 1.14':'legacy mention extraction')+
+      (!workspace?'Session-only patient search':threadatlas?'ThreadAtlas ingestor 1.14':'legacy mention extraction')+
       (localModel?' · local model':' · OpenRouter free route when configured')));
 }

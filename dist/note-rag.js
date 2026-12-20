@@ -45,6 +45,8 @@
     const glucose = /\b(?:blood sugar|glucose)\b/i;
     const allergy = /\ballerg(?:y|ies|ic|ens?)\b/i;
     const medicine = /\b(?:meds?|medications?|medicines?|prescriptions?|prescribed|drugs?|pills?)\b/i;
+    const useHistory = medicine.test(question) &&
+      /\b(?:try|tried|take|taken|taking|took|start|stop|stopped|quit|discontinue)\b/i.test(question);
     const tests = globalThis.Measurements?.identities(question) || [];
     const terms = [question.replace(/\bblood (pressure|sugar)\b/gi, '$1'), ...tests];
     const targets = [];
@@ -62,15 +64,18 @@
       terms.push('allergy allergies allergic');
       targets.push(doc => doc.id.startsWith('AllergyIntolerance/'));
     }
+    if (/\b(?:ride|taxi|transportation|bus|transport|driver)\b/i.test(question))
+      terms.push('transportation bus taxi driver ride drove travel');
     if (medicine.test(question)) {
       terms.push('medication prescription prescribed');
-      if (/\b(?:try|tried|take|taken|taking|took|start|stop|stopped|quit|discontinue)\b/i.test(question))
-        terms.push('took taking stopped discontinued picked');
+      if (useHistory) terms.push('took taking stopped discontinued picked');
       if (/\b(?:latest|most recent|last|newest|prescribed|prescriptions?)\b/i.test(question))
         targets.push(doc => doc.id.startsWith('MedicationRequest/'));
     }
     return {
-      terms:terms.join(' ').replace(/\b(a|an|the|my|me|i|it|and|or|in|to|of|at|on|for|from|with|that|this|what|how|which|who|where|when|why|is|are|was|were|did|do|does|has|have|had|please|show|tell|chart|patient|latest|most|recent|last|documented|recorded|records?|notes?|describe|status)\b/gi, ' '),
+      terms:terms.join(' ').replace(/\b(a|an|the|my|me|i|it|and|or|in|to|of|at|on|for|from|with|that|this|what|how|which|who|where|when|why|is|are|was|were|did|do|does|has|have|had|please|show|tell|chart|patient|latest|most|recent|last|documented|recorded|records?|notes?|describe|status|up|getting|mention)\b/gi, ' '),
+      notes:/\b(?:which|what|find|show|search)\s+(?:(?:my|the|clinical|visit|all|progress)\s+)*notes?\b/i.test(question),
+      useHistory,
       period:globalThis.Measurements?.period(question) || '',
       latest:/\b(?:latest|most recent|last|newest)\b/i.test(question),
       target:doc => doc.structured && targets.some(matches => matches(doc))
@@ -145,6 +150,9 @@
       for (const doc of graph.documents) {
         if (allowed && !allowed.has(doc.id)) continue;
         if (query.period && !doc.date?.startsWith(query.period)) continue;
+        // A bare encounter header can say "follow-up" without containing
+        // any prose about the reason for the visit.
+        if ((query.notes || query.useHistory) && doc.structured && !doc.hasNote && doc.kind === 'Encounter') continue;
         docs.set(doc.id, doc);
       }
       // Preserve original score positions across procedure and date filters.
@@ -169,8 +177,14 @@
     for (const seed of seeds) seed.doc = {...seed.doc};
     if (seeds.length && rerank) {
       try {
-        const passages = seeds.map(({doc,best}) =>
-          [[doc.date,doc.kind,doc.title].filter(Boolean).join(' · '),best.text].filter(Boolean).join('\n'));
+        // Supply neighboring evidence to the cross-encoder. A short stop
+        // reason can refer back to a medicine with only the word "it".
+        const passages = seeds.map(({doc,best,hits}) => {
+          const context = hits.filter(h => h === best || h.keyword || h.cosine >= best.cosine - 0.04)
+            .sort((a,b) => a.start-b.start).map(h => h.text).join(' ');
+          return [[doc.date,doc.kind,doc.title].filter(Boolean).join(' · '),
+            context.length <= 900 ? context : best.text].filter(Boolean).join('\n');
+        });
         const logits = await rerank(question, passages, signal);
         signal?.throwIfAborted();
         if (validScores(logits, seeds.length)) {

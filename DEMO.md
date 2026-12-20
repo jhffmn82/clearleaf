@@ -84,7 +84,7 @@ I’ll ask, “Which headache medicines did I actually try, and why did I stop?�
 
 Here’s what happens before the assistant answers. Clearleaf searches by keyword and by meaning. Exact words help with a drug name. A small model called BGE can also match a question about cost with a sentence about a high copay. The browser computes those comparisons in memory when I ask.
 
-A second model, MiniLM, reads my question alongside the strongest match from each candidate record. That helps put the most relevant sources first. The first search can take a little longer while the models load.
+A second model, MiniLM, reads my question alongside the strongest matching passages from each candidate record. That helps put the most relevant sources first. The first search can take a little longer while the models load.
 
 ## 6:55–7:55 · Verify the answer
 

@@ -550,12 +550,29 @@ function passageLabel(path){
   if(path==='description')return 'Description';
   return 'Source passage';
 }
+// Include the other matched sentences supplied to the reranker. Invalid
+// secondary ranges never expand a citation or conceal the original text.
+function highlighted(body,span){
+  if(!span||!Number.isInteger(span.start)||!Number.isInteger(span.end)||span.start<0||
+    span.end<=span.start||span.end>body.length||body.slice(span.start,span.end)!==span.text)return e(body);
+  const ranges=span.claimOf==null&&Array.isArray(span.matches)?span.matches:[];
+  const ordered=[span,...ranges.filter(r=>r&&Number.isInteger(r.start)&&Number.isInteger(r.end)&&
+    r.start>=0&&r.end<=body.length&&r.start<r.end&&(r.end<=span.start||r.start>=span.end))]
+    .sort((a,b)=>a.start-b.start);
+  let out='',offset=0;
+  for(const {start,end} of ordered){
+    if(start<offset)continue;
+    out+=e(body.slice(offset,start))+'<mark>'+e(body.slice(start,end))+'</mark>';
+    offset=end;
+  }
+  return out+e(body.slice(offset));
+}
 function evidence(n,entry,vi,span,smart=false) {
   if(n.runtime){
     const match=span&&span.source===n.key&&span.patient===n.owner&&span.version===0&&
       Number.isInteger(span.start)&&Number.isInteger(span.end)&&span.start>=0&&span.end>span.start&&
       span.end<=n.body.length&&span.text===n.body.slice(span.start,span.end);
-    const text=match?e(n.body.slice(0,span.start))+'<mark>'+e(span.text)+'</mark>'+e(n.body.slice(span.end)):e(n.body);
+    const text=highlighted(n.body,match?span:null);
     const detail=readableFields(n.r,n,null,false,true);
     return `<div class="srcmeta">${tag(e(n.kind))} ${stamp(n)}</div><h2>${e(n.title)}</h2>
       ${span&&!match?'<p class="warning">The original text has changed. Ask your question again.</p>':''}
@@ -659,5 +676,5 @@ function results(s,g,scores,mode) {
     ${related.length?'<details><summary>Related passages · '+related.length+'</summary><p>These are nearby in the graph or similar in wording. They may not answer the question.</p>'+related.map(render).join('')+'</details>':''}
     ${!matches.length?empty('Try a term used in the source records.'):''}`;
 }
-globalThis.Views={main,readableFields,results,sourceResults,visitPanel,evidence,network,e,format,button,tag,empty,dt,initial,doc,fact,src,trendCard,entryContent,mention,atlasLabel};
+globalThis.Views={main,highlighted,readableFields,results,sourceResults,visitPanel,evidence,network,e,format,button,tag,empty,dt,initial,doc,fact,src,trendCard,entryContent,mention,atlasLabel};
 })();

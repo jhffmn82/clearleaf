@@ -32,7 +32,7 @@ test('exact UTF-16 sentence offsets, one MiniLM pair per matched document, whole
     async rerank(q,passages,s){
       assert.equal(q,question);
       assert.equal(s,signal);
-      assert.deepEqual(passages,['2026-03-01 · Document · Note 0\n'+b.text,'2026-03-01 · Document · Note 1\n'+d.text]);
+      assert.deepEqual(passages,['2026-03-01 · Document · Note 0\n'+b.text+' '+c.text,'2026-03-01 · Document · Note 1\n'+d.text]);
       return [-2,5];
     }});
   assert.equal(result.reranked,true);
@@ -98,7 +98,7 @@ test('rank at most twenty distinct parent notes and count omitted documents once
   const g=chart('one',...Array.from({length:23},(_,i)=>['A'+i,'B'+i]));
   const scores=rows(g).map((r,i)=>.5+i/100);
   const result=await retrieve({question,graphs:[g],scores,rerank:async(q,passages)=>{
-    assert.deepEqual(passages.map(t=>t.split('\n').at(-1)),Array.from({length:20},(_,i)=>'B'+(22-i)));
+    assert.deepEqual(passages.map(t=>t.split('\n').at(-1)),Array.from({length:20},(_,i)=>'A'+(22-i)+' B'+(22-i)));
     return passages.map(()=>1);
   }});
   assert.equal(result.reranked,true);
@@ -214,4 +214,30 @@ test('runtime BGE, BM25 and MiniLM preserve the prescription, actual use and unf
     assert.match(text,/never picked up.*copay.*Her sister .*nausea/);
     assert.deepEqual(await ask(graph,'What is my blood pressure?'),[]);
   }
+});
+
+test('structured medication orders and administrative headers do not displace relevant patient reports',async()=>{
+  const {encode}=require('../backend/embed.cjs');
+  const {PROMPT}=require('../dist/wiki-vectors.js');
+  const {score}=require('../dist/reranker.js');
+  const graphs=[histories.patient,histories.infection,histories.atlas,...histories.population]
+    .map(h=>build([h.patient,...h.resources],{structured:true}));
+  const embeddings=await encode(graphs.flatMap(g=>NoteGraph.embeddingRows(g,rows(g))).map(r=>r.text));
+  async function search(question,selected){
+    const [query]=await encode([PROMPT+question]);
+    const count=selected.reduce((n,g)=>n+rows(g).length,0);
+    const scores=embeddings.slice(0,count).map(v=>v.reduce((sum,x,j)=>sum+x*query[j],0));
+    const result=await retrieve({question,graphs:selected,scores,rerank:score});
+    assert.equal(result.reranked,true);
+    return result.evidence;
+  }
+  const meds=await search('Which headache medicines did I actually try, and why did I stop?',graphs.slice(0,1));
+  assert.match(meds[0].text,/stopped it because I felt lightheaded/);
+  assert.ok(meds[0].matches.some(x=>meds[0].text.slice(x.start,x.end).includes('stopped it')));
+  assert.ok(meds.some(x=>x.kind==='Prescription'&&x.text.includes('Propranolol')));
+  assert.ok(meds.some(x=>x.text.includes('never picked up')));
+  const rides=await search('Which notes mention a problem getting a ride to follow-up?',graphs);
+  assert.ok(!rides.some(x=>x.kind==='Encounter'));
+  const top=rides.slice(0,8).map(x=>x.text).join(' ');
+  for(const term of ['ride did not arrive','denied','taxi','bus','no way to get there']) assert.ok(top.includes(term),term);
 });

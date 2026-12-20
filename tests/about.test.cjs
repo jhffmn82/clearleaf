@@ -19,7 +19,7 @@ test('About keeps diagrams independent of the chart and the session', () => {
   const [connect,retrieve,answer]=diagrams;
   assert.match(connect,/Check ownership/);
   assert.match(connect,/One chart in this tab/);
-  for (const phrase of ['Note sentences','Record fields','Keywords','BGE similarity','Best hit per source','MiniLM'])
+  for (const phrase of ['Note sentences','Record fields','Keywords','BGE similarity','Group matches by source','MiniLM'])
     assert.ok(retrieve.includes(phrase),phrase);
   assert.match(answer,/Whole sources/);
   assert.match(answer,/Check citations/);

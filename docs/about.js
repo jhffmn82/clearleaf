@@ -19,13 +19,13 @@
     },
     retrieve: {
       label: 'Find the most relevant sources',
-      description: 'Keyword and semantic searches compare the question with note sentences and readable fields from structured records. MiniLM reorders the candidates using each source’s best match.',
+      description: 'Keyword and semantic searches compare the question with note sentences and readable fields from structured records. MiniLM reorders the candidates using the strongest matching passages in each source.',
       code: `flowchart LR
   A("Note sentences") --> B("Search this chart")
   C("Record fields") --> B
   B --> D("Keywords")
   B --> E("BGE similarity")
-  D --> F("Best hit per source")
+  D --> F("Group matches by source")
   E --> F
   F --> G("MiniLM reranking")
   class A,C source
@@ -155,7 +155,7 @@
         <p>Keyword search finds exact terms such as a drug name. A model called BGE Small compares meanings, so “too expensive” can match “the copay was too high.” The search runs on this device. The first question can take longer while the browser loads the models and builds the index.</p>
         ${figure('retrieve')}
         <details><summary>How are sources selected?</summary>
-          <p>The app compares your question with note sentences and readable fields from individual FHIR records, such as a medication order or a lab reading. MiniLM compares the question with each candidate’s strongest match to refine the order.</p>
+          <p>The app compares your question with note sentences and readable fields from individual FHIR records, such as a medication order or a lab reading. MiniLM compares the question with up to three matching passages per record to refine the order.</p>
           <p>Clearleaf includes each selected note or readable record once, up to 20 sources and 60,000 characters in total. A source that will not fit is skipped whole. A relevant source can be missed, so check the original chart if a detail matters.</p>
         </details>
       </section>
