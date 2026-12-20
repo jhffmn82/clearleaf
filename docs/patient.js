@@ -216,8 +216,18 @@
     form.querySelector('.error').textContent='';
     try{
       if(s.shared&&globalThis.navigator?.onLine===false)throw Error('You’re offline. Reconnect to ask again or review the sources below.');
-      const claims=s.shared ? await SampleAccess.answer(s.sample,s.query,state,task.signal)
-        :await index.answer(s.query,state,key,task.signal);
+      const question=s.query;
+      let claims=s.shared ? await SampleAccess.answer(s.sample,question,state,task.signal)
+        :await index.answer(question,state,key,task.signal);
+      // One retry for a mismatched free-route answer only. Do not repeat
+      // a user's keyed request or allow stale results to cross chart changes.
+      if(s.shared&&state===answerState&&form.isConnected&&active()&&WikiAnswers.offTopic(question,claims,state.evidence)){
+        submit.textContent='Checking the answer against your records…';
+        claims=await SampleAccess.answer(s.sample,question,state,task.signal);
+      }
+      if(state===answerState&&WikiAnswers.offTopic(question,claims,state.evidence)){
+        throw Error('The response may have missed your question. Check the original sources below or ask again.');
+      }
       if(state===answerState&&form.isConnected&&active()){
         const box=$('#generated');
         box.innerHTML=AskView.agentAnswer(state,claims);

@@ -21,6 +21,46 @@ const ask = (rows = evidence, key = apiKey, signal = new AbortController().signa
   WikiAnswers.ask(question, rows, key, signal);
 const reply = content => Response.json({ choices: [{ message: { content } }] });
 
+test('a valid citation can still ignore the question and the strongest matching source',()=>{
+  const q='Was any fever reported by phone, and did anyone examine the incision during the call?';
+  const rows=[
+    {text:'Devon reported a wet patch on the right knee dressing after getting home. The patient denied fever. No wound examination was possible by phone.'},
+    {text:'The nurse documented intact wound edges and no visible drainage from the right knee incision.'},
+    {text:'Right knee arthroscopy was performed. The incision was dry at discharge.'},
+    {text:'The surgeon observed a small opening at the right knee incision with a drop of clear fluid. A swab was planned.',date:'2026-01-13'}
+  ];
+  const wrong={text:'The surgeon observed a small opening at the right knee incision with a drop of clear fluid on 2026-01-13. A swab was planned.',sources:[4]};
+  const parsed=WikiAnswers.parse(JSON.stringify({claims:[wrong]}),rows);
+  assert.deepEqual(parsed,[wrong]);
+  assert.equal(WikiAnswers.offTopic(q,parsed,rows),true);
+  assert.equal(WikiAnswers.offTopic(q,[{text:'There was no elevated temperature. An exam was impossible remotely.',sources:[1]}],rows),false);
+  assert.equal(WikiAnswers.offTopic(q,[wrong,{text:'This was a phone assessment.',sources:[1]}],rows),false);
+  assert.equal(WikiAnswers.offTopic(q,[{text:'There was no fever.',sources:[4]}],rows),false);
+  assert.equal(WikiAnswers.offTopic(q,[wrong],[rows[1],rows[0],...rows.slice(2)]),false);
+});
+
+test('off-topic warnings require distinctive terms and no support in any cited source or claim',()=>{
+  const q='How did transportation costs affect clinic attendance?';
+  const rows=[{text:'Transportation costs made attendance difficult.'},{text:'The clinic ordered a medication.'}];
+  const draft=[{text:'A prescription was sent.',sources:[2]}];
+  const check=(question,claims=draft,evidence=rows)=>WikiAnswers.offTopic(question,claims,evidence);
+  assert.equal(check(q),true);
+  assert.equal(check(q,[...draft,{text:'The visit was missed.',sources:[3]}],
+    [...rows,{text:'Transportation costs prevented the trip.'}]),false);
+  assert.equal(check(q,draft,[rows[0],{text:'Clinic attendance was affected by a missed ride.'}]),false);
+  assert.equal(check(q,draft,[...rows,{text:'Transportation costs changed.'}]),false);
+  assert.equal(check(q,draft,[{...rows[0],alias:'P1'},{...rows[1],alias:'P2'}]),false);
+  assert.equal(check(q,[{text:'Clinic attendance changed.',sources:[2]}]),false);
+  assert.equal(check('Transportation? Transportation!'),false);
+  assert.equal(check('What did the patient report during this visit?'),false);
+  assert.equal(check('Any headaches?'),false);
+  assert.equal(check(''),false);
+  assert.equal(check(q,[]),false);
+  assert.equal(check(q,draft,[]),false);
+  assert.equal(check(q,[{text:'Missing source.',sources:[99]}]),false);
+  assert.equal(WikiAnswers.offTopic(),false);
+});
+
 test('sends only display evidence and the question, keeping targets and credentials out of the body', async t => {
   const mock = t.mock.method(globalThis, 'fetch', async () => reply(JSON.stringify({ claims: [claim] })));
   assert.deepEqual(await ask(), [claim]);

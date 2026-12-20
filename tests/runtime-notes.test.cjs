@@ -180,3 +180,14 @@ test('an in-flight search cannot return after refresh and a closed tab cannot re
   await assert.rejects(index.answer(question,state));
   assert.equal(calls.upstream.length,1);
 });
+
+test('two statements citing the same whole note can open different original sentences',()=>{
+  const a='The review mentioned a change to daytime hours.', b='She kept a headache diary.';
+  const full=a+' '+b,source='DocumentReference/same',pid='Patient/sample';
+  const original={index:0,start:a.length+1,end:full.length,id:source,source,patient:pid,version:0,text:full};
+  const state={scope:pid,wholeNotes:true,evidence:[original],targets:[{...original,text:b}]};
+  const html=AskView.agentAnswer(state,[{text:'The schedule changed to daytime hours.',sources:[1]},{text:'She had a headache diary.',sources:[1]}]);
+  assert.match(html,/data-id="1"/);assert.match(html,/data-id="0"/);
+  assert.equal(state.targets[1].source,source);
+  assert.equal(state.targets[1].text,a); assert.equal(state.targets[0].text,b);
+});

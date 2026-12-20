@@ -38,6 +38,37 @@
       return {text:c.text.trim(),sources};
     });
   }
+  // A conservative warning for a single ranked chart, separate from citation
+  // validation. Give paraphrases credit for words in any source they cite.
+  const filler = new Set(('about after anyone anything before being chart could describe during from have '+
+    'happened into most notes only other patient please record records reported show some tell that their '+
+    'them then there these they this those were what when where which while with would').split(' '));
+  const terms = text => new Set((text.toLowerCase().match(/\p{L}{4,}/gu)||[]).filter(t=>!filler.has(t)));
+  function offTopic(question,claims,evidence) {
+    if(typeof question!=='string'||!Array.isArray(claims)||!claims.length||
+       !Array.isArray(evidence)||evidence.length<2)return false;
+    const first=evidence[0];
+    if(!evidence.every(row=>typeof row?.text==='string'&&row.alias===first?.alias&&row.patient===first?.patient))return false;
+    const asked=[...terms(question)],top=terms(first.text);
+    const overlap=asked.filter(t=>top.has(t));
+    if(overlap.length<2||overlap.length*3<asked.length)return false;
+    const cited=new Set(),answer=[];
+    for(const claim of claims){
+      if(typeof claim?.text!=='string'||!claim.text.trim()||!Array.isArray(claim.sources)||!claim.sources.length)return false;
+      answer.push(claim.text);
+      for(const n of claim.sources){
+        if(!Number.isInteger(n)||n<=1||n>evidence.length)return false;
+        cited.add(n);
+      }
+    }
+    for(const n of cited)answer.push(evidence[n-1].text);
+    const covered=terms(answer.join(' '));
+    if(overlap.some(t=>covered.has(t))||asked.filter(t=>covered.has(t)).length>1)return false;
+    // At least two distinct query words must point specifically to the
+    // first record. Repetition and terms shared across visits do not count.
+    const rest=terms(evidence.slice(1).map(row=>row.text).join(' '));
+    return overlap.filter(t=>!rest.has(t)).length>=2;
+  }
   // Keep the preview, local relay and direct provider requests in sync.
   // Patient names, source IDs and citation targets stay in the page.
   const excerpt=({date,kind,text,alias})=>({alias:alias||'P1',date:date||'',kind,text});
@@ -142,5 +173,5 @@
     }
     return rows;
   }
-  globalThis.WikiAnswers=Object.freeze({ask,askSaved,collect,combine,parse,excerpt,systemPrompt:SYSTEM});
+  globalThis.WikiAnswers=Object.freeze({ask,askSaved,collect,combine,parse,offTopic,excerpt,systemPrompt:SYSTEM});
 })();

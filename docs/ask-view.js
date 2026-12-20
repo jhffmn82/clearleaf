@@ -526,6 +526,35 @@
   // source span. The ranked row, preview, and all other claims keep their links.
   function claimTarget(state,number,text){
     const original=state.evidence[number-1],t=state.targets[original.index];
+    // A sentence retrieves the whole document. Use the generated statement to
+    // locate its supporting passage, without changing the source list or index.
+    if(state.wholeNotes&&t&&original.text?.slice(t.start,t.end)===t.text&&globalThis.Intl?.Segmenter){
+      const meaningful=s=>new Set((s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>
+        w.length>=4&&!/^(that|this|they|were|been|after|during|then|their|from|with|have|said|reported|patient|about|also|there|record|notes|noted|which|when|while|before|later)$/.test(w)));
+      const wanted=meaningful(text);
+      const parts=Array.from(new Intl.Segmenter('en',{granularity:'sentence'}).segment(original.text),x=>{
+        const value=x.segment.trim(),start=x.index+x.segment.indexOf(value);
+        const hits=[...meaningful(value)].filter(word=>wanted.has(word));
+        return {start,end:start+value.length,hits};
+      });
+      const max=Math.max(0,...parts.map(p=>p.hits.length));
+      const best=parts.findIndex(p=>p.hits.length===max);
+      if(max>=2&&best!==-1){
+        let {start,end}=parts[best];
+        for(const j of [best-1,best+1]){
+          const other=parts[j];
+          if(other&&other.hits.some(w=>!parts[best].hits.includes(w))&&Math.max(end,other.end)-Math.min(start,other.start)<=650){
+            start=Math.min(start,other.start);end=Math.max(end,other.end);
+          }
+        }
+        if(start===t.start&&end===t.end)return original;
+        const prior=state.targets.find(x=>x.claimOf===t.index&&x.start===start&&x.end===end);
+        if(prior)return prior;
+        const target={...t,id:t.source,claimOf:t.index,index:state.targets.length,start,end,text:original.text.slice(start,end)};
+        state.targets.push(target);
+        return target;
+      }
+    }
     if(!t||t.ai||!Number.isInteger(t.start)||t.end-t.start!==t.text.length||
       !text||text.length>=t.text.length||!globalThis.Intl?.Segmenter)return original;
     const at=t.text.indexOf(text);
