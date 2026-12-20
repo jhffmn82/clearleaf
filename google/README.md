@@ -1,0 +1,13 @@
+# Clearleaf fictional case service
+
+The public case viewer runs retrieval and reranking in the browser. The Apps Script web app accepts a 480-character question, one of three case identifiers and an ordered list of up to 20 source identifiers. It resolves each source from a private copy of the published fictional fixtures and preserves the citation order. The service rejects unknown fields, case mismatches, unknown IDs and duplicate IDs before calling OpenRouter. It accepts no uploads, credentials, caller-selected model, system prompt or destination URL.
+
+Only use fictional details. A typed question is free text. Google receives it and the source IDs. OpenRouter and its model provider receive the question and the selected fictional passages. The script stores no questions or answers. Provider processing and quotas still apply. Any visitor can use the public endpoint and exhaust the account’s free allowance. There are no Clearleaf request counters or paid model fallbacks. Keep the script project private because editors can access its Script Properties.
+
+## Deploying your own copy
+
+1. Run `node --test tests/apps-script.test.cjs tests/google-cases.test.cjs tests/story-controls.test.cjs` from the repository root. Run `node google/fixtures.cjs` to generate the complete script from [the handler](Code.gs), [the public histories](../dist/histories.js) and [the answer instructions](../dist/answers.js). Copy the output into Code.gs in a new standalone Apps Script project.
+2. Show the manifest in Project Settings and use [appsscript.json](appsscript.json). It requests external HTTP access and lists only the OpenRouter chat endpoint. Save the OpenRouter key in a private Script Property named `OPENROUTER_API_KEY`. Never insert a key in the generated code or the website.
+3. Deploy a versioned web app running as the owner, accessible to anyone, only if you intend to provide public access to these fictional cases. Review the requested permissions. Keep the editor private.
+4. Put only the HTTPS deployment URL ending in `/exec` in both copies of `demo-endpoint.js` under `dist` and `docs`. For a fork, change the exact origin and path check in both copies of `stories.js` to your published location. Verify the form in a signed-out browser. Ask a question and open its citations. Verify the connected chart and research tools still use separate settings.
+5. When changing the cases or prompt, regenerate the script and publish a new version of the same deployment alongside the browser changes. To turn off public access, archive the deployment in Google and remove the Script Property. Clear the endpoint URL to return the viewer to one-time keys.

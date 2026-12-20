@@ -112,7 +112,7 @@ async function boot({url=base,session=false,fixture={},localConfig}={}){
 }
 
 function signedOut(ui){
-  assert.match(ui.app.innerHTML,/Connect my health records/);
+  assert.match(ui.app.innerHTML,/Open SMART sandbox/);
   assert.doesNotMatch(ui.app.innerHTML,/Test Person|sample-code|dummy-sdk-session|No recent fever|#?patient-table|dir-list|answer-key|patient\/Patient\.read|cohortAsk/);
   assert.equal(ui.panel.open,false);
   assert.equal(ui.panel.innerHTML,'');

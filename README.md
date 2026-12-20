@@ -2,7 +2,7 @@
 
 **[Patient portal](https://jhffmn82.github.io/clearleaf/)** · [Try the two-note demo](https://jhffmn82.github.io/clearleaf/stories.html#atlas) · [Source](https://github.com/jhffmn82/clearleaf) · [Recording guide](DEMO.md) · [Evaluation runbook](evaluation/RUNBOOK.md)
 
-**GitHub Pages.** In the [Mara Lake case](https://jhffmn82.github.io/clearleaf/stories.html#atlas), type your own question. For a generated answer, expand **One-time OpenRouter key**, enter your own key and choose **Ask an AI Agent**. Follow an inline citation to the highlighted note. Expand **Sources** to inspect the dated passages. Without a key you can still read both notes. GitHub Pages supplies no shared credential.
+**Where to start.** Choose **Try the AI demo** for a fictional history without sign-in. Choose **Open SMART sandbox** to simulate patient authorization and explore a full portal built from one chart. **Explore the cohort** opens a separate research view with synthetic counts and linked reports.
 
 **Clearleaf** helps a patient prepare for a visit by tracing a question across dated records. A prescription can show what was ordered. A later phone call can explain what the patient took, why they stopped or why they never filled the next prescription. Open each numbered citation to check the original wording.
 
@@ -27,7 +27,7 @@ Open Mara Lake’s chart. Type a question about what happened after the prescrip
 
 In a live patient portal, the health system authenticates the patient or [authorized proxy](https://playbook.healthit.gov/playbook/pe/glossary/) through their own portal account. They can access only the charts permitted for that account. There is no directory of other patients. [SMART authorization](https://hl7.org/fhir/smart-app-launch/app-launch.html) separately determines what the app may read. Clearleaf receives a scoped access token and patient context for one chart. It never receives the portal password.
 
-1. Open [https://jhffmn82.github.io/clearleaf/](https://jhffmn82.github.io/clearleaf/) in a current browser with JavaScript and tab session storage enabled. Select **Connect my health records**.
+1. Open [https://jhffmn82.github.io/clearleaf/](https://jhffmn82.github.io/clearleaf/) in a current browser with JavaScript and tab session storage enabled. Under **Patient portal**, select **Open SMART sandbox**.
 2. Clearleaf opens the **SMART Health IT R4 sandbox** in **standalone patient** mode. The app supplies the [public configuration](#requirement-3-smart-workflow-and-settings) automatically. Stay in the same tab, choose a fictional patient, then review and approve Clearleaf’s requested read access.
 3. A successful launch opens **Overview** for the selected patient. Check the identity and open a numbered citation if available. **Data & settings** shows retrieval status by resource type. Expand **SMART configuration** to compare requested and granted scopes when the server reports them.
 4. Open **All sources** to search the returned records or **Evidence table** to filter indexed rows. Choose a note, report or measurement to inspect **Source evidence**. To ask a question, return to **Overview**, type it in **Ask about my chart** and press **Enter** or select **Ask an AI Agent**. If prompted, supply your own one-time OpenRouter key for an answer. Follow an inline citation to verify the date and wording. Expand **Sources** for the passages selected for this question.
@@ -35,11 +35,13 @@ In a live patient portal, the health system authenticates the patient or [author
 
 ### Compare notes across visits
 
-Open the [hosted fictional cases](https://jhffmn82.github.io/clearleaf/stories.html) or choose **Try a separate fictional case** on the [local patient server](#local-edition). The [case viewer](dist/stories.js) creates a fresh single-chart index for each history. It reads no SMART token or previously selected patient. Type your own question. For hosted generation, enter your own key under **One-time OpenRouter key**. Select **Ask an AI Agent** to submit. Retrieval runs internally and the answer includes numbered citations. **Sources** stays collapsed until you open it.
+Open the [hosted fictional cases](https://jhffmn82.github.io/clearleaf/stories.html) or choose **Try the AI demo** on the [local patient server](#local-edition). The [case viewer](dist/stories.js) creates a fresh single-chart index for each history. It reads no SMART token or previously selected patient. Type your own question and select **Ask an AI Agent**. Click a numbered citation to see the highlighted passage. **Sources** stays collapsed until you open it.
+
+With the [Google Apps Script service](google/README.md) configured, the three public cases accept questions without a visitor key. Your browser sends the question, case ID and ordered source IDs to Google. The script looks up the corresponding fictional passages and sends them with the question to OpenRouter and a free model provider. Do not enter personal information. The service cannot receive a SMART session through the case viewer. Connected SMART charts and research queries use their own key settings. On copies without the service, **One-time OpenRouter key** enables a single answer.
 
 1. In [Preparing for a visit](http://127.0.0.1:4176/stories.html#treatment), compare the May 29 phone call, the June 14 prescription and the July 12 pharmacy follow-up. Check whose nausea the note describes. Use the **Source record** timeline to inspect visits missing from a draft.
 2. In [Infection prevention](http://127.0.0.1:4176/stories.html#infection), compare the right knee operation with the telephone report and later examinations. Check the site and speaker. A different wound on the left shin can appear in the same note. Verify whether the planned swab has a documented result. The available notes cannot establish a completed test or diagnose an infection.
-3. Follow the inline citations and expand **Sources**. If you omit the key or OpenRouter returns HTTP 429, read the available notes directly. The clinician or infection prevention reviewer makes the determination.
+3. Follow the inline citations and expand **Sources**. If generation is unavailable or OpenRouter returns HTTP 429, read the available notes directly. The clinician or infection prevention reviewer makes the determination.
 
 ### Follow a panel from question to source
 

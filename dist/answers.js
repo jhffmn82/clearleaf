@@ -142,5 +142,5 @@
     }
     return rows;
   }
-  globalThis.WikiAnswers=Object.freeze({ask,askSaved,collect,combine,parse,excerpt});
+  globalThis.WikiAnswers=Object.freeze({ask,askSaved,collect,combine,parse,excerpt,systemPrompt:SYSTEM});
 })();

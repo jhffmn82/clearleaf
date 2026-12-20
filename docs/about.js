@@ -190,14 +190,14 @@
         <span class="eyebrow">About Clearleaf</span>
         <h1>Empowering Patients Through Knowledge Extraction and RAG</h1>
         <p>What did I try, and what changed afterward? Search across visits, then follow each citation to its original note or measurement. You can compare a prescription with what the patient later reported taking.</p>
-        <p><a href="./stories.html" target="_blank" rel="noopener noreferrer">Try a separate fictional case →</a> These authored examples work without SMART sign-in. They never use your connected chart.</p>
+        <p><a href="./stories.html" target="_blank" rel="noopener noreferrer">Try the AI demo →</a> Ask about one of three fictional cases without signing in. The demo never uses your connected chart.</p>
         <p><b>Synthetic data only.</b> This is an educational demonstration. Do not use it for clinical decisions.</p>
       </div>
       ${walkthrough}
 
       <section class="card about-step">
         ${step('01', 'Connect to one chart')}
-        <p><b>Connect my health records</b> opens the SMART Health IT R4 sandbox. Its list of fictional patients simulates sign-in. Never enter a real password in the sandbox.</p>
+        <p><b>Open SMART sandbox</b> takes you to the SMART Health IT R4 simulator. Its list of fictional patients simulates sign-in. Never enter a real password in the sandbox.</p>
         <p>In a real connection you sign in with your health system. It limits access to your chart or one you are authorized to manage, such as a child’s. You review what the app wants to read. Clearleaf receives permission for one authorized patient at a time and never sees your password. <b>Sign out</b> ends the Clearleaf session. Your health system has a separate sign-out.</p>
         ${figure('build')}
         <details><summary>How does SMART authorization work?</summary>
@@ -260,7 +260,8 @@
         </details>
         <details><summary>What leaves this device?</summary>
           <p>The SMART sandbox receives the authorization and record requests. In OpenRouter mode, optional extraction sends eligible text to OpenRouter and its model providers. <b>Ask an AI Agent</b> sends your question, a patient alias, source types, dates, excerpts and any AI labels. Names can still occur in text. Both use <code>openrouter/free</code> with no paid fallback.</p>
-          <p>The authored cases use a separate index. In browser mode an optional answer uses a one-time OpenRouter key. With the local Qwen patient server, extraction and answers run on the same computer. A model can select the wrong result, mislabel a quote or fail to extract text. Check the original record.</p>
+          <p>The three fictional cases use a separate index. When the shared demo is enabled, your browser sends your question, the case ID and selected source IDs to Google Apps Script. The script pairs your question with those fictional passages and asks a free model through OpenRouter. Never enter personal details. The demo has no access to your SMART chart.</p>
+          <p>Copies without the shared service can use a one-time key. With the local Qwen patient server, extraction and answers run on the same computer. A model can select the wrong result, mislabel a quote or fail to extract text. Check the original record.</p>
           <p>${storage}</p>
           <p>The SMART client uses tab session storage for authorization. The portal signs out after 15 minutes of inactivity. Keep credentials, tokens and callback URLs out of shared material. Sign-out cannot recall text already sent.</p>
           <p>For identified patient data we would require an <b>in-house language model</b> inside the healthcare organization’s controlled environment, with access limited to authorized records. This prototype does not provide that environment.</p>

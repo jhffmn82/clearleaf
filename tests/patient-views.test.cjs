@@ -26,15 +26,17 @@ test('signed-out landing has one connect action and no chart data, local workspa
   const html=Welcome.html();
   one(html,/data-a="connect"/g);
   one(html,/class="primary\b/g);
-  assert.match(html,/Connect my health records/);
+  assert.match(html,/Open SMART sandbox/);
+  assert.match(html,/href="\.\/stories\.html"[^>]*>Try the AI demo/);
+  assert.match(html,/href="\.\/research\.html">Explore the cohort/);
+  assert.doesNotMatch(html,/Connect my health records|How to connect|Earlier panel walkthrough/);
   assert.match(html,/data-a="info"/);
   assert.match(html,/https:\/\/github\.com\/jhffmn82\/clearleaf/);
-  assert.match(html,/SMART Health IT sandbox/);
-  assert.match(html,/Empowering Patients Through Knowledge Extraction and RAG/);
-  assert.match(html,/Fictional patients · Read-only access/);
+  assert.match(html,/Simulate a patient sign-in with SMART Health IT/);
+  assert.match(html,/Fictional patients · No sign-in required/);
   assert.match(html,/one fictional chart/);
   assert.match(html,/Never enter a real password/);
-  assert.ok(html.indexOf('sign in through your health system')<html.indexOf('data-a="connect"'));
+  assert.ok(html.indexOf('read-only access')<html.indexOf('data-a="connect"'));
   assert.doesNotMatch(html,/Maya|Eli Brooks|data-a="patients"|directory|Library|<video|<input|OpenRouter/i);
 });
 
@@ -44,7 +46,7 @@ test('only automatic local extraction displays a disclosure and errors are alway
   const html=Welcome.html({local:true,saved:true,error:'<img src=x onerror="bad()"> & \'danger\''});
   assert.match(html,/automatically sends eligible synthetic note text to OpenRouter/);
   assert.ok(html.indexOf('OpenRouter')<html.indexOf('data-a="connect"'));
-  assert.match(html,/aria-describedby="welcome-limits sandbox-help welcome-disclosure"/);
+  assert.match(html,/aria-describedby="sandbox-help welcome-disclosure"/);
   assert.match(html,/role="alert">&lt;img src=x onerror=&quot;bad\(\)&quot;&gt; &amp; &#39;danger&#39;/);
   assert.doesNotMatch(html,/<img|<script/);
 });

@@ -13,13 +13,16 @@ const event=target=>({target,preventDefault(){}});
 
 // Exercise the real graph, in-browser keyword search and evidence assembly.
 // The mock answer never contacts a model provider.
-async function story(hash,{config,error}={}){
-  const el={},attempts=[],events={},searches=[],requests=[],localModes=[];
+const pages='https://jhffmn82.github.io/clearleaf/stories.html';
+const endpoint='https://script.google.com/macros/s/example_123/exec';
+async function story(hash,{config,error,url=pages,deployment='',reply,online=true,status=200}={}){
+  const el={},attempts=[],events={},searches=[],requests=[],localModes=[],calls=[];
   const node=()=>({value:'',textContent:'',setAttribute(){},close(){this.open=false;},showModal(){this.open=true;},
     focus(){this.focused=true;},replaceChildren(){this.innerHTML='';}});
   for(const id of ['atlas','treatment','infection','title','context','intro','ask','search','question','access','key','privacy',
     'original','source','history','who','status','mode','results'])el[id]=node();
   el.privacy.textContent='OpenRouter';
+  el.ask.requestSubmit=()=>el.ask.onsubmit(event(el.ask));
   el.ask.insertAdjacentHTML=()=>{
     el.scope={value:'linked'};el['scope-note']=node();
     el['visit-scope']={remove(){delete el.scope;delete el['scope-note'];delete el['visit-scope'];}};
@@ -35,9 +38,14 @@ async function story(hash,{config,error}={}){
       return [{text:'Test draft',sources:[1]}];
     }
   }
-  const location={hash,hostname:config?'127.0.0.1':'example.invalid'};
-  const context={Views,ChartGraph,ClearleafHistories,PatientIndex:Index,AbortController,location,
-    fetch:async url=>{requests.push(url);return {ok:true,json:async()=>config};},
+  const location=new URL(config?'http://127.0.0.1:4186/stories.html':url);
+  location.hash=hash;
+  const context={Views,ChartGraph,ClearleafHistories,PatientIndex:Index,AbortController,AbortSignal,location,
+    ClearleafDemoEndpoint:deployment,WikiAnswers,navigator:{onLine:online},
+    fetch:async (url,options)=>{
+      requests.push(url);calls.push(options);
+      return {ok:status===200,status,json:async()=>reply?reply():config};
+    },
     document:{getElementById:id=>el[id],addEventListener:(name,fn)=>{events[name]=fn;}},
     window:{addEventListener:(name,fn)=>{events[name]=fn;}},setTimeout(){},clearTimeout(){}};
   runInNewContext(readFileSync(require.resolve('../dist/stories.js'),'utf8'),context);
@@ -46,7 +54,7 @@ async function story(hash,{config,error}={}){
   el.question.value=hash==='#atlas'?'After I was prescribed propranolol for headaches, what did I actually take, what did I stop, and why?':
     hash==='#infection'?'What did the patient report about the right knee incision after surgery, and what did staff observe at later visits?':
     'What does my chart say about propranolol and topiramate, including what I took, stopped or never picked up?';
-  return {el,attempts,searches,events,location,requests,localModes,search:()=>el.ask.onsubmit(event(el.ask))};
+  return {el,attempts,searches,events,location,requests,calls,localModes,search:()=>el.ask.onsubmit(event(el.ask))};
 }
 test('only one question action is shown beside a private one-time key and a transfer notice',()=>{
   const html=readFileSync(require.resolve('../dist/stories.html'),'utf8');
@@ -58,8 +66,11 @@ test('only one question action is shown beside a private one-time key and a tran
   assert.match(form,/type="password" id="key" autocomplete="off"/);
   assert.doesNotMatch(form,/Find evidence|Try another|Generate answer/);
 });
-test('hosted Mara demo matches the OpenRouter notes and returns both original passages without a key',async()=>{
+test('with no shared URL the hosted demo offers a one-time key and still shows both notes without one',async()=>{
   const {el,search,attempts,requests,searches}=await story('#atlas');
+  assert.equal(el.access.hidden,false);
+  assert.equal(el.key.disabled,false);
+  assert.doesNotMatch(el.privacy.textContent,/Google Apps Script/);
   const {notes}=require('../evaluation/atlas-fixture.cjs');
   assert.equal(el.who.textContent,'Mara Lake');
   assert.equal(searches.length,0);
@@ -159,7 +170,7 @@ test('a 429 displays a retry message and preserves collapsed sources without any
 test('loopback checks only on submit, hides a local key prompt and ignores saved cloud credentials',async()=>{
   for(const localModel of [true,false]){
     const config={localModel,keySaved:!localModel};
-    const {el,attempts,requests,search,localModes}=await story('#atlas',{config});
+    const {el,attempts,requests,search,localModes}=await story('#atlas',{config,deployment:endpoint});
     el.question.oninput();
     assert.deepEqual(requests,[]);
     assert.deepEqual(localModes,[false]);
@@ -177,4 +188,108 @@ test('loopback checks only on submit, hides a local key prompt and ignores saved
       assert.match(el.privacy.textContent,/OpenRouter/);
     }
   }
+});
+const cited=(sources=[1],text='The note describes a follow-up.')=>({answer:JSON.stringify({claims:[{text,sources}]})});
+test('hosted Enter submits ordered fictional IDs only once, validates citations and opens the matching passage',async()=>{
+  const {el,events,attempts,searches,requests,calls,search}=await story('#atlas',{deployment:endpoint,reply:()=>cited([2,1])});
+  assert.equal(el.access.hidden,true);
+  assert.equal(el.key.disabled,true);
+  assert.match(el.privacy.textContent,/fictional.*Google Apps Script.*OpenRouter/);
+  el.key.value='ignored';
+  const enter={key:'Enter',preventDefault(){this.prevented=true;}};
+  el.question.onkeydown({...enter,shiftKey:true});
+  el.question.onkeydown({...enter,isComposing:true});
+  assert.equal(searches.length,0);
+  assert.deepEqual(requests,[]);
+  el.question.onkeydown(enter);
+  assert.ok(enter.prevented);
+  assert.equal(el.search.disabled,true);
+  await search();await tick();
+  assert.equal(searches.length,1);
+  assert.deepEqual(requests,[endpoint]);
+  assert.equal(attempts.length,0);
+  const [call]=calls;
+  assert.equal(call.method,'POST');
+  assert.equal(call.credentials,'omit');
+  assert.equal(call.referrerPolicy,'no-referrer');
+  assert.deepEqual(Object.keys(call.headers),['Content-Type']);
+  assert.match(call.headers['Content-Type'],/^text\/plain/);
+  const body=JSON.parse(call.body);
+  assert.deepEqual(Object.keys(body).sort(),['caseId','question','sources']);
+  assert.equal(body.caseId,'atlas');
+  assert.equal(body.question,el.question.value);
+  assert.deepEqual([...body.sources].sort(),['DocumentReference/cldemo-atlas-2026-04-02','DocumentReference/cldemo-atlas-2026-04-19']);
+  assert.doesNotMatch(call.body,/ignored|Patient\/|Mara|Lake/);
+  assert.match(el.results.innerHTML,/The note describes a follow-up.*data-evidence="1".*data-evidence="0".*<summary>Sources/);
+  assert.equal(el.search.disabled,false);
+  events.click({target:{closest:()=>({dataset:{evidence:'1'}})}});
+  assert.ok(el.source.open);
+  assert.ok(el.original.innerHTML.includes(body.sources[1].slice(-10)));
+  assert.match(el.original.innerHTML,/<mark>/);
+});
+test('hosted mode posts only the currently selected case and linked evidence',async()=>{
+  const {el,events,location,calls,search}=await story('#infection',{deployment:endpoint,reply:cited});
+  await search();
+  const linked=JSON.parse(calls[0].body);
+  assert.equal(linked.caseId,'infection');
+  assert.ok(linked.sources.includes('Procedure/cldemo-op#0'));
+  assert.ok(!linked.sources.some(id=>id.includes('2026-01-04')));
+  el.scope.value='chart';el.scope.onchange();
+  el.question.value='What did the preoperative exam say about the left shin and right knee?';
+  await search();
+  assert.ok(JSON.parse(calls[1].body).sources.includes('DocumentReference/cldemo-incision-2026-01-04'));
+  location.hash='#treatment';await events.hashchange();
+  assert.equal(el.results.innerHTML,'');
+  el.question.value='Why did I stop propranolol?';
+  await search();
+  const next=JSON.parse(calls[2].body);
+  assert.equal(next.caseId,'treatment');
+  assert.ok(next.sources.every(id=>!id.includes('incision')&&!id.includes('op#')));
+});
+test('shared service errors and unsupported answers preserve collapsed sources without retrying or requesting keys',async()=>{
+  for(const [data,message] of [
+    [{error:'limit'},/OpenRouter is limiting free requests/],[{error:'invalid'},/Reload the page/],
+    [{error:'provider'},/temporarily unavailable/],[{error:'unavailable'},/temporarily unavailable/],
+    [{error:'unverified'},/could not be verified/],[cited([3]),/could not be verified/],
+    [cited([1],'The patient took 531 tablets.'),/could not be verified/],
+    [{error:'OpenRouter rejected a secret'},/temporarily unavailable/]
+  ]){
+    const {el,attempts,requests,search}=await story('#atlas',{deployment:endpoint,reply:()=>data});
+    await search();
+    assert.deepEqual(requests,[endpoint]);
+    assert.equal(attempts.length,0);
+    assert.match(el.results.innerHTML,message);
+    assert.match(el.results.innerHTML,/<details class="sub"><summary>Sources/);
+    assert.doesNotMatch(el.results.innerHTML,/secret|<h2>Answer|tablets/);
+    assert.equal(el.access.hidden,true);
+    assert.equal(el.access.open,false);
+  }
+});
+test('a Google service error is distinct from an OpenRouter limit and does not prompt for a key',async()=>{
+  const {el,search,requests}=await story('#atlas',{deployment:endpoint,status:429});
+  await search();
+  assert.deepEqual(requests,[endpoint]);
+  assert.match(el.results.innerHTML,/temporarily unavailable/);
+  assert.doesNotMatch(el.results.innerHTML,/OpenRouter|one-time key|request limit/);
+  assert.equal(el.access.hidden,true);
+  assert.equal(el.key.disabled,true);
+});
+test('the shared service stays off on another host, another path, an invalid endpoint or an offline device',async()=>{
+  for(const opts of [{url:'https://other.example/clearleaf/stories.html'},{url:pages.replace('clearleaf','copy')},
+    {deployment:'https://other.example/exec'},{deployment:endpoint+'?key=untrusted'},{online:false}]){
+    const {el,requests,search}=await story('#atlas',{deployment:endpoint,...opts});
+    await search();
+    assert.deepEqual(requests,[]);
+    assert.match(el.results.innerHTML,opts.online===false?/offline/:/one-time key/);
+  }
+});
+test('a pending shared answer cannot populate another case after navigation',async()=>{
+  let done;
+  const {el,events,location,calls,search}=await story('#atlas',{deployment:endpoint,reply:()=>new Promise(r=>{done=r;})});
+  const pending=search();await tick();
+  location.hash='#infection';await events.hashchange();
+  assert.ok(calls[0].signal.aborted);
+  done(cited());await pending;
+  assert.equal(el.results.innerHTML,'');
+  assert.equal(el.who.textContent,'Devon Park');
 });

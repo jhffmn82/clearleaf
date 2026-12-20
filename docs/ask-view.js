@@ -41,8 +41,14 @@
   const allergy=/\ballerg(?:y|ies|ic|ens?|yintolerance)\b/i;
   const infarction=/\b(?:heart attacks?|myocardial infarct(?:ion)?s?|STEMI|NSTEMI)\b/i;
   const stroke=/\b(?:strokes?|cerebrovascular accidents?|cerebral infarction)\b/i;
+  const useAction=/\b(?:tr(?:y|ied)|tak(?:e|en|ing)|took|start(?:ed)?|stop(?:ped)?|discontinu(?:e|ed)|pick(?:ed)? up|quit)\b/i;
+  const medicationHistory=q=>!allergy.test(q)&&/\b(?:meds?|medicines?|medications?|pills?|drugs?|prescriptions?)\b/i.test(q)&&useAction.test(q);
   function searchText(question){
-    return infarction.test(question)?question.replace(infarction,'myocardial infarction heart attack'):question;
+    if(infarction.test(question))return question.replace(infarction,'myocardial infarction heart attack');
+    // Orders, reported use and missed pickups often use different vocabulary.
+    // Expand retrieval only. The reranker and answer model keep the question.
+    return medicationHistory(question)?
+      question+' medicine medication prescription prescribed pharmacy refill took taking stopped discontinued picked':question;
   }
 
   // A ranked source identifies a document, not necessarily the best passage
@@ -54,14 +60,16 @@
   // delivery and its outcome. Require shared concepts or a distinctive anchor
   // in a ranked passage. Temporal proximity alone is insufficient.
   const course=/\b(?:before|after(?:ward)?s?|later|next|then|since|still|originally|history|follow[- ]?up|changed?|improv\w*|recover\w*|stop\w*|quit|ended?|kept|continu\w*)\b/i;
+  const medication=/\b(?:meds?|medicin\w*|medication\w*|drug\w*|dose\w*|tablet\w*|pill\w*|capsule\w*|prescri\w*|pharmac\w*|dispens\w*|refill\w*|pick[- ]?up|spray\w*|mg)\b/i;
   const themes=[
-    /\b(?:medicin\w*|medication\w*|drug\w*|dose\w*|tablet\w*|pill\w*|capsule\w*|prescri\w*|pharmac\w*|dispens\w*|refill\w*|pick[- ]?up|spray\w*|mg)\b/i,
+    medication,
     /\b(?:therap\w*|rehab\w*|sessions?|exercis\w*|stretch\w*|strengthen\w*|mobility|functional|range of motion)\b/i,
     /\b(?:device\w*|equipment|machine\w*|fitting\w*|appliance\w*|mask\w*)\b/i,
     /\b(?:appointment\w*|schedul\w*|cancel\w*|visits?|attend\w*)\b/i
   ];
   function relatedNotes(question,ranked,selected,add){
-    if(!course.test(question)||!/\b(?:and|why|how|whether|compare|history|since)\b/i.test(question))return;
+    const medHistory=medicationHistory(question);
+    if(!medHistory&&(!course.test(question)||!/\b(?:and|why|how|whether|compare|history|since)\b/i.test(question)))return;
     const narrative=n=>['DocumentReference','Composition','ClinicalImpression'].includes(n.type)&&n.chunks?.length;
     const anchors=[...selected.keys()].filter(narrative);
     const anchorText=anchors.slice(0,4).map(n=>n.body.slice(0,1600)).join(' ');
@@ -75,6 +83,8 @@
       // the patient's treatment. Keep the full original quote if selected.
       const family=/\b(?:mother|father|parent|sister|brother|sibling|daughter|son|family|relative)s?\b/i;
       const text=n.body.slice(0,1600).split(/[.!?\n]/).filter(s=>family.test(question)||!family.test(s)).join(' ');
+      // Shared symptoms alone do not connect a follow-up to medication use.
+      if(medHistory&&!medication.test(text)&&!useAction.test(text))continue;
       if(!words(text).some(w=>clues.has(w))&&!related.some(t=>t.test(text)))continue;
       add(n,'Related language in a ranked note');
       if(!--left)break;
@@ -95,10 +105,11 @@
     return episode;
   }
   function sourceEvidence(state,g,question,register,current,inPeriod,factTarget,options){
-    const terms=new Set(words(question));
+    const medHistory=medicationHistory(question);
+    const terms=new Set(words(question).filter(t=>!medHistory||!useAction.test(t)));
     if(!terms.size&&!options.episode)return false;
     const topic=allergy.test(question)?allergy:null;
-    const matches=text=>words(text).some(t=>terms.has(t))||!!topic?.test(text);
+    const matches=text=>words(text).some(t=>terms.has(t))||!!topic?.test(text)||medHistory&&medication.test(text);
     const allowed=n=>current(n)&&inPeriod(n)&&n.type!=='Patient';
     const ranked=new Map(),selected=new Map(),derived=new Map();
     function support(h,record,targets,extra){
@@ -144,7 +155,7 @@
     }
     // Match the title and the source text independently. The title can
     // identify a test, but a title on its own is never a report finding.
-    const relevant=n=>matches([n.title,n.reason].filter(Boolean).join(' '))||
+    const relevant=n=>((!medHistory||n.type!=='Encounter')&&matches([n.title,n.reason].filter(Boolean).join(' ')))||
       (n.chunks||[]).some(c=>matches(n.body.slice(c.start,c.end)))||
       n.facts.some(f=>!f.ai&&(matches(f.text)||topic&&f.category==='allergies'));
     if(options.episode){
@@ -196,7 +207,8 @@
         for(const n of visit.linked){
           if(!allowed(n)||!n.chunks?.length)continue;
           if(relevant(n))add(n,'Matching passage at linked visit');
-          else if(visit.record.edges.conditions?.length===1&&
+          // A shared diagnosis alone does not indicate medication use.
+          else if(!medHistory&&visit.record.edges.conditions?.length===1&&
             conditions.has(byId.get(visit.record.edges.conditions[0]))&&
             ['DocumentReference','Composition','ClinicalImpression'].includes(n.type)){
             add(n,'Note at visit linked to diagnosis');
